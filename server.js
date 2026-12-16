@@ -42,6 +42,12 @@ const PAYPAL_BASE_URL =
     ? "https://api-m.paypal.com"
     : "https://api-m.sandbox.paypal.com";
 
+// Pasarela de tarjeta para República Dominicana (Banco Popular / procesador local)
+const RD_CARD_GATEWAY_URL = String(process.env.RD_CARD_GATEWAY_URL || "").trim();
+const RD_CARD_GATEWAY_KEY = String(process.env.RD_CARD_GATEWAY_KEY || "").trim();
+const RD_SETTLEMENT_CURRENCY = "DOP";
+const RD_SETTLEMENT_BANK = "Banco Popular Dominicano";
+
 const BONUS_PER_PURCHASE = 100;
 
 // Tarifas públicas por segundo (en créditos) para clientes
@@ -371,6 +377,44 @@ function isPayPalConfigured() {
   return Boolean(PAYPAL_CLIENT_ID && PAYPAL_CLIENT_SECRET);
 }
 
+function isRdCardGatewayConfigured() {
+  return Boolean(RD_CARD_GATEWAY_URL && RD_CARD_GATEWAY_KEY);
+}
+
+function detectCountryFromRequest(req) {
+  const headerCandidates = [
+    req.headers["x-country"],
+    req.headers["cf-ipcountry"],
+    req.headers["x-vercel-ip-country"],
+    req.headers["x-geo-country"],
+    req.headers["x-appengine-country"]
+  ];
+
+  for (const val of headerCandidates) {
+    const clean = String(val || "").trim().toUpperCase();
+    if (clean && clean !== "XX" && clean !== "T1" && clean !== "UNKNOWN") {
+      return {
+        country: clean,
+        isDominican: clean === "DO"
+      };
+    }
+  }
+
+  return {
+    country: null,
+    isDominican: false
+  };
+}
+
+function detectCardBrand(cardNumberRaw) {
+  const digits = String(cardNumberRaw || "").replace(/\D+/g, "");
+  if (/^4/.test(digits)) return "Visa";
+  if (/^(5[1-5]|2[2-7])/.test(digits)) return "Mastercard";
+  if (/^3[47]/.test(digits)) return "American Express";
+  if (/^6(?:011|5)/.test(digits)) return "Discover";
+  return "Tarjeta";
+}
+
 async function getPayPalAccessToken() {
   if (!isPayPalConfigured()) {
     throw new Error("Faltan PAYPAL_CLIENT_ID o PAYPAL_CLIENT_SECRET en .env");
@@ -482,7 +526,7 @@ async function capturePayPalOrder(orderId) {
   return captureData;
 }
 
-function applyPurchaseToUser(store, user, summary, paymentRef) {
+function applyPurchaseToUser(store, user, summary, paymentRef, extraMeta = {}) {
   const isPlan = summary.item.id.startsWith("plan-");
   user.credits += summary.totalCredits;
   if (isPlan) {
@@ -502,6 +546,9 @@ function applyPurchaseToUser(store, user, summary, paymentRef) {
     bonusCredits: summary.bonusCredits,
     totalCredits: summary.totalCredits,
     paymentRef: paymentRef || `PP-${Date.now()}`,
+    channel: extraMeta.channel || "paypal",
+    settlementCurrency: extraMeta.settlementCurrency || "USD",
+    settlementBank: extraMeta.settlementBank || null,
     createdAt: new Date().toISOString()
   });
 
@@ -707,6 +754,7 @@ app.get("/api/account", (req, res) => {
   const store = loadStore();
   const user = getAuthenticatedUser(store, req);
   const exclusiveAdmin = Boolean(user && isAdminEmail(user.email));
+  const geo = detectCountryFromRequest(req);
   const resolvedPaypalClientId =
     typeof PAYPAL_CLIENT_ID === "string" && PAYPAL_CLIENT_ID.trim()
       ? PAYPAL_CLIENT_ID.trim()
@@ -716,6 +764,9 @@ app.get("/api/account", (req, res) => {
     authenticated: Boolean(user),
     adminEmail: ADMIN_EMAIL,
     defaultModel: FLASH_MODEL_ID,
+    visitorCountry: geo.country,
+    isDominicanVisitor: geo.isDominican,
+    rdCardGatewayConfigured: isRdCardGatewayConfigured(),
     paypalConfigured: Boolean(isPayPalConfigured() && resolvedPaypalClientId),
     paypalClientId: resolvedPaypalClientId,
     paypalEnv:
@@ -738,6 +789,101 @@ app.get("/api/account", (req, res) => {
     adminRatesPerSecond: ADMIN_RATE_PER_SECOND,
     activeRatesPerSecond: exclusiveAdmin ? ADMIN_RATE_PER_SECOND : CREDIT_RATE_PER_SECOND
   });
+});
+
+// Cobro con tarjeta para clientes de República Dominicana (monto en USD, liquidación en DOP a Banco Popular)
+app.post("/api/rd-card/charge", async (req, res) => {
+  try {
+    const store = loadStore();
+    const user = getAuthenticatedUser(store, req);
+    if (!user) {
+      return res.status(401).json({ error: "Inicia sesión con tu correo y contraseña primero." });
+    }
+
+    if (!isRdCardGatewayConfigured()) {
+      return res.status(503).json({
+        error: "La pasarela de tarjeta para República Dominicana aún no está configurada en el servidor."
+      });
+    }
+
+    const {
+      itemType,
+      itemId,
+      planId,
+      packageId,
+      couponCode,
+      cardholderName,
+      cardNumber,
+      expiry,
+      cvv
+    } = req.body || {};
+
+    const cleanName = String(cardholderName || "").trim();
+    const cleanDigits = String(cardNumber || "").replace(/\D+/g, "");
+    const cleanExpiry = String(expiry || "").trim();
+    const cleanCvv = String(cvv || "").replace(/\D+/g, "");
+
+    if (!cleanName || cleanDigits.length < 13 || cleanDigits.length > 19 || !cleanExpiry || cleanCvv.length < 3) {
+      return res.status(400).json({ error: "Completa correctamente los datos de la tarjeta." });
+    }
+
+    const resolvedType = itemType || (planId ? "plan" : "package");
+    const resolvedId = itemId || planId || packageId;
+    const item = findCatalogItem(resolvedType, resolvedId);
+    if (!item) {
+      return res.status(404).json({ error: "Plan o paquete no encontrado." });
+    }
+
+    const summary = computePricingSummary(item, couponCode);
+    const cardBrand = detectCardBrand(cleanDigits);
+
+    const gatewayRes = await fetch(RD_CARD_GATEWAY_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${RD_CARD_GATEWAY_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        amountUsd: summary.finalPriceUsd,
+        currency: "USD",
+        settlementCurrency: RD_SETTLEMENT_CURRENCY,
+        settlementBank: RD_SETTLEMENT_BANK,
+        cardBrand,
+        cardholderName: cleanName,
+        cardNumber: cleanDigits,
+        expiry: cleanExpiry,
+        cvv: cleanCvv,
+        description: `${item.name} (${summary.totalCredits.toLocaleString()} créditos)`
+      })
+    });
+
+    const gatewayData = await gatewayRes.json().catch(() => ({}));
+    if (!gatewayRes.ok || gatewayData.approved === false) {
+      return res.status(402).json({
+        error: gatewayData.error || gatewayData.message || "El pago con tarjeta no fue aprobado."
+      });
+    }
+
+    const txRef = gatewayData.reference || gatewayData.transactionId || `RD-${Date.now()}`;
+    applyPurchaseToUser(store, user, summary, txRef, {
+      channel: "rd_card",
+      settlementCurrency: RD_SETTLEMENT_CURRENCY,
+      settlementBank: RD_SETTLEMENT_BANK
+    });
+
+    return res.json({
+      success: true,
+      cardBrand,
+      reference: txRef,
+      message: `${item.name} activado: +${summary.totalCredits.toLocaleString()} créditos acreditados.`,
+      addedCredits: summary.totalCredits,
+      bonusCredits: summary.bonusCredits,
+      credits: user.credits,
+      user: sanitizeUser(user)
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err.message || "Error procesando el pago con tarjeta." });
+  }
 });
 
 // Validar cupón activo
