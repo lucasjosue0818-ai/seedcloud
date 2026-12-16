@@ -2464,68 +2464,51 @@ function pollVideoStatus(jobId, taskId = "") {
         if (typeof data.remainingCredits === "number") setCredits(data.remainingCredits);
         else if (typeof data.credits === "number") setCredits(data.credits);
 
-        if (!resp.ok) {const jobId = data.jobId;
-const currentTaskId = data.taskId || data.providerTaskId || "";
-
-if (jobId) {
-  const pollInterval = setInterval(async () => {
-    try {
-      const statusUrl = `/api/video-status/${encodeURIComponent(jobId)}${
-        currentTaskId ? `?taskId=${encodeURIComponent(currentTaskId)}` : ""
-      }`;
-      const statusResp = await fetch(statusUrl, {
-        headers: typeof authHeaders === "function" ? authHeaders() : {}
-      });
-      const statusData = await statusResp.json();
-
-      if (typeof statusData.remainingCredits === "number") {
-        setCredits(statusData.remainingCredits);
-      }
-
-      if (statusData.status === "completed" && statusData.videoUrl) {
-        clearInterval(pollInterval);
-        if (typeof statusBoxEl !== "undefined" && statusBoxEl) {
-          statusBoxEl.style.display = "none";
-        }
-        if (typeof mediaBoxEl !== "undefined" && mediaBoxEl) {
-          mediaBoxEl.innerHTML = `<video src="${statusData.videoUrl}" controls autoplay playsinline style="width:100%;height:100%;object-fit:contain;"></video>`;
-        }
-      } else if (statusData.status === "failed") {
-        clearInterval(pollInterval);
-        if (typeof syncAspectBox === "function") syncAspectBox(false);
-        if (typeof studioStageEl !== "undefined" && studioStageEl) {
-          studioStageEl.classList.remove("active");
-        }
-        if (typeof statusBoxEl !== "undefined" && statusBoxEl) {
-          statusBoxEl.style.display = "";
-          statusBoxEl.textContent = statusData.error || "La generación del video falló.";
-        }
-      }
-    } catch (pollErr) {
-      console.error(pollErr);
-    }
-  }, 4000);
-}
+       if (!resp.ok) {
+          stopPolling();
           syncAspectBox(false);
           studioStageEl.classList.remove("active");
-          statusBoxEl.textContent = JSON.stringify(data, null, 2);
+
+          const errMsg = data.error || data.message || "No tienes créditos suficientes para generar este video.";
+          statusBoxEl.textContent = errMsg;
+
+          const isInsufficientCredits =
+            resp.status === 402 ||
+            /cr[eé]dit|saldo|insufficient|credit/i.test(String(errMsg));
+
+          if (isInsufficientCredits) {
+            switchTab("billing");
+            billingOutputEl.textContent = errMsg;
+            const targetRow = document.getElementById("packagesGrid") || document.getElementById("packagesHeading");
+            if (targetRow) {
+              setTimeout(() => {
+                targetRow.scrollIntoView({ behavior: "smooth", block: "start" });
+              }, 80);
+            }
+          }
           return;
         }
 
-       const currentTaskId = data.taskId || data.providerTaskId || "";
-    const immediateUrl = safeUrl(data.videoUrl || data.url || data.outputUrl || "");
-    if (immediateUrl) {
-      if (typeof statusBoxEl !== "undefined" && statusBoxEl) {
-        statusBoxEl.style.display = "none";
-      }
-      setStageProgress(100, tr.stageDoneTitle, tr.stageDoneStep, true);
-      renderVideoResult(immediateUrl);
-      await loadAccountState();
-    } else if (data.jobId) {
-      setStageProgress(28, tr.stageGenerating, tr.stageStep2, false);
-      pollVideoStatus(data.jobId, currentTaskId);
-    }
-        
+        const currentTaskId = data.taskId || data.providerTaskId || "";
+        const immediateUrl = safeUrl(data.videoUrl || data.url || data.outputUrl || "");
+
+        if (immediateUrl) {
+          if (typeof statusBoxEl !== "undefined" && statusBoxEl) {
+            statusBoxEl.style.display = "none";
+          }
+          setStageProgress(100, tr.stageDoneTitle, tr.stageDoneStep, true);
+          renderVideoResult(immediateUrl);
+          await loadAccountState();
+        } else if (data.jobId) {
+          setStageProgress(28, tr.stageGenerating, tr.stageStep2, false);
+          pollVideoStatus(data.jobId, currentTaskId);
+        } else {
+          stopPolling();
+          syncAspectBox(false);
+          studioStageEl.classList.remove("active");
+          statusBoxEl.textContent = JSON.stringify(data, null, 2);
+        }
+        }
       } catch (err) {
         syncAspectBox(false);
         studioStageEl.classList.remove("active");
