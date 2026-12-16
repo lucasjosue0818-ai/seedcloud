@@ -1167,38 +1167,88 @@ app.post("/api/generate-video", async (req, res) => {
   }
 });
 
-// Consultar estado en vivo y actualizar el proyecto del usuario
+// Consultar estado en vivo y actualizar el proyecto del usuario (con respaldo por taskId si se reinició el store)
 app.get("/api/video-status/:jobId", async (req, res) => {
   try {
     const { jobId } = req.params;
+    const fallbackTaskId = String(req.query.taskId || "").trim();
     const store = loadStore();
-    const job = store.jobs[jobId];
-
-    if (!job) {
-      return res.status(404).json({ error: "Tarea de video no encontrada." });
-    }
-
-    const user = store.users[job.userId];
-    if (!user) {
-      return res.status(404).json({ error: "Usuario no encontrado." });
-    }
-
-    if (job.status === "completed" || job.status === "failed") {
-      return res.json({
-        success: true,
-        ...job,
-        remainingCredits: user.credits,
-        scenes: user.scenes
-      });
-    }
+    let job = store.jobs[jobId];
 
     const apiKey = process.env.BEATAPI_API_KEY || process.env.VIDEO_PROVIDER_API_KEY;
     if (!apiKey) {
       return res.status(400).json({ error: "Falta BEATAPI_API_KEY en .env" });
     }
 
+    if (!job && fallbackTaskId) {
+      const statusResponse = await fetch(
+        `${BEATAPI_TASK_BASE_URL}/${encodeURIComponent(fallbackTaskId)}`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${apiKey}`
+          }
+        }
+      );
+
+      const statusData = await statusResponse.json();
+      if (!statusResponse.ok) {
+        return res.status(statusResponse.status).json({
+          error:
+            statusData.detail ||
+            statusData.message ||
+            statusData.error ||
+            "Error consultando estado de generación"
+        });
+      }
+
+      const current = statusData.data || statusData;
+      const videoUrl = extractVideoUrl(statusData);
+      const normalized = normalizeJobStatus(
+        current.status || current.state,
+        Boolean(videoUrl)
+      );
+
+      const authedUser = getAuthenticatedUser(store, req) || store.users.usr_admin;
+      job = {
+        jobId,
+        providerTaskId: fallbackTaskId,
+        userId: authedUser ? authedUser.id : "usr_admin",
+        status: normalized,
+        progress: normalized === "completed" ? 100 : 50,
+        videoUrl: videoUrl || null,
+        updatedAt: new Date().toISOString(),
+        error: null
+      };
+      store.jobs[jobId] = job;
+      saveStore(store);
+
+      return res.json({
+        success: true,
+        ...job,
+        remainingCredits: authedUser ? authedUser.credits : undefined,
+        scenes: authedUser ? authedUser.scenes : []
+      });
+    }
+
+    if (!job) {
+      return res.status(404).json({ error: "Tarea de video no encontrada." });
+    }
+
+    const user = store.users[job.userId] || getAuthenticatedUser(store, req);
+
+    if ((job.status === "completed" || job.status === "failed") && job.videoUrl) {
+      return res.json({
+        success: true,
+        ...job,
+        remainingCredits: user ? user.credits : undefined,
+        scenes: user ? user.scenes : []
+      });
+    }
+
+    const taskToQuery = job.providerTaskId || fallbackTaskId;
     const statusResponse = await fetch(
-      `${BEATAPI_TASK_BASE_URL}/${encodeURIComponent(job.providerTaskId)}`,
+      `${BEATAPI_TASK_BASE_URL}/${encodeURIComponent(taskToQuery)}`,
       {
         method: "GET",
         headers: {
@@ -1229,7 +1279,9 @@ app.get("/api/video-status/:jobId", async (req, res) => {
     job.videoUrl = videoUrl || job.videoUrl;
     job.updatedAt = new Date().toISOString();
 
-    const sceneItem = user.scenes.find((s) => s.jobId === job.jobId);
+    const sceneItem = user && Array.isArray(user.scenes)
+      ? user.scenes.find((s) => s.jobId === job.jobId)
+      : null;
 
     if (normalized === "completed") {
       job.progress = 100;
@@ -1240,8 +1292,8 @@ app.get("/api/video-status/:jobId", async (req, res) => {
     } else if (normalized === "failed") {
       job.progress = 0;
       job.error = current.error || current.message || "La generación del video falló.";
-      if (!job.refunded) {
-        user.credits += job.creditsCharged;
+      if (!job.refunded && user && Number(job.creditsCharged) > 0) {
+        user.credits += Number(job.creditsCharged);
         job.refunded = true;
       }
       if (sceneItem) {
@@ -1259,8 +1311,8 @@ app.get("/api/video-status/:jobId", async (req, res) => {
     return res.json({
       success: true,
       ...job,
-      remainingCredits: user.credits,
-      scenes: user.scenes
+      remainingCredits: user ? user.credits : undefined,
+      scenes: user ? user.scenes : []
     });
   } catch (err) {
     return res.status(500).json({
