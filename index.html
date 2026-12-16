@@ -1,0 +1,2835 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SeedCloud</title>
+  <style>
+    :root {
+      --bg: #070708;
+      --panel: #111215;
+      --panel-2: #191b20;
+      --text: #ffffff;
+      --muted: #c4cad4;
+      --yellow: #facc15;
+      --yellow-hover: #eab308;
+      --yellow-text: #09090b;
+      --border: #272a33;
+      --danger: #ef4444;
+      --ok: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      font-weight: 500;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* PANTALLA DE ENTRADA (INTRO CON VIDEO HORIZONTAL) */
+    .intro-screen {
+      min-height: calc(100vh - 40px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: radial-gradient(circle at top, rgba(250, 204, 21, 0.14), transparent 55%), var(--bg);
+    }
+
+    .intro-shell {
+      width: 100%;
+      max-width: 940px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    @media (max-width: 860px) {
+      .intro-shell {
+        grid-template-columns: 1fr;
+        max-width: 480px;
+      }
+    }
+
+    .intro-showcase {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .intro-showcase-badge {
+      display: inline-block;
+      background: rgba(250, 204, 21, 0.16);
+      color: var(--yellow);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .intro-showcase-title {
+      margin: 0 0 6px;
+      font-size: 1.3rem;
+      font-weight: 900;
+    }
+
+    .intro-showcase-sub {
+      margin: 0 0 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .intro-video-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #050608;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+    }
+
+    .intro-video-frame video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      cursor: pointer;
+    }
+
+    .intro-card {
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .intro-brand {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .intro-logo {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 10px;
+      border-radius: 16px;
+      background: var(--yellow);
+      color: var(--yellow-text);
+      font-weight: 900;
+      font-size: 1.6rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .intro-title {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 900;
+    }
+
+    .intro-sub {
+      margin: 6px 0 0;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .intro-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--panel-2);
+      padding: 5px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .intro-tab {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-weight: 800;
+      font-size: 0.86rem;
+    }
+
+    .intro-tab.active {
+      background: var(--yellow);
+      color: var(--yellow-text);
+    }
+
+    .pass-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .pass-wrap input {
+      padding-right: 44px;
+    }
+
+    .eye-toggle-btn {
+      position: absolute;
+      right: 6px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 6px 8px;
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .eye-toggle-btn:hover {
+      background: transparent;
+      border: none;
+      color: var(--yellow);
+    }
+
+    .intro-msg {
+      min-height: 20px;
+      margin: 8px 0 12px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--ok);
+    }
+
+    .intro-msg.err {
+      color: var(--danger);
+    }
+
+    .topbar {
+      max-width: 1180px;
+      margin: 0 auto 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: var(--yellow);
+      color: var(--yellow-text);
+      font-weight: 900;
+      font-size: 1.05rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-title {
+      font-weight: 900;
+      font-size: 1.15rem;
+    }
+
+    .admin-badge {
+      display: none;
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      margin-left: 8px;
+    }
+
+    .admin-badge.active {
+      display: inline-block;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .tab-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--yellow);
+      color: var(--yellow-text);
+      border-color: var(--yellow);
+    }
+
+    .credits-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel-2);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      flex-wrap: wrap;
+      position: relative;
+    }
+
+    .credits-number {
+      font-weight: 900;
+      color: var(--yellow);
+      font-size: 1.1rem;
+    }
+
+    /* PERFIL Y MENÚ DESPLEGABLE */
+    .profile-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 999px;
+      padding: 4px 12px 4px 4px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .profile-trigger:hover {
+      background: var(--panel);
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+
+    .profile-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--yellow);
+      color: var(--yellow-text);
+      font-weight: 900;
+      font-size: 0.82rem;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-dropdown {
+      position: absolute;
+      top: 52px;
+      right: 0;
+      width: 245px;
+      background: var(--panel);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7);
+      z-index: 60;
+    }
+
+    .profile-menu-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--text);
+      border: none;
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .profile-menu-btn:hover {
+      background: var(--panel-2);
+      color: var(--yellow);
+      border: none;
+    }
+
+    /* BARRA DESLIZABLE TIPO VOLUMEN (4s A 30s) */
+    .duration-bar-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.94rem;
+      font-weight: 800;
+    }
+
+    .duration-bar-btn:hover {
+      background: var(--panel-2);
+      border-color: var(--yellow);
+      color: var(--text);
+    }
+
+    .duration-slider-popover {
+      margin-top: 8px;
+      background: var(--panel-2);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .duration-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .duration-current-pill {
+      background: var(--yellow);
+      color: var(--yellow-text);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 900;
+    }
+
+    .duration-track-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .duration-endpoint-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--yellow);
+      flex-shrink: 0;
+    }
+
+    input[type="range"].duration-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      padding: 0;
+      border: none;
+      border-radius: 999px;
+      background: #2b303c;
+      cursor: pointer;
+    }
+
+    input[type="range"].duration-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--yellow);
+      border: 3px solid #ffffff;
+      cursor: grab;
+    }
+
+    input[type="range"].duration-range::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--yellow);
+      border: 3px solid #ffffff;
+      cursor: grab;
+    }
+
+    .studio-grid {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.45fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .studio-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.45rem;
+      font-weight: 900;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1.06rem;
+      font-weight: 900;
+    }
+
+    p.sub {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.89rem;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin: 10px 0 6px;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.94rem;
+      font-weight: 800;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      font-weight: 600;
+      color: #9aa2b1;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--yellow);
+    }
+
+    .prompt-wrap {
+      position: relative;
+    }
+
+    .prompt-wrap textarea {
+      min-height: 118px;
+      resize: vertical;
+      padding-bottom: 46px;
+      padding-right: 48px;
+    }
+
+    .corner-plus-btn {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 9px;
+      font-size: 20px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      z-index: 2;
+    }
+
+    .char-picker-popover {
+      display: none;
+      margin-top: 8px;
+      background: var(--panel-2);
+      border: 1px solid rgba(250, 204, 21, 0.5);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .char-picker-popover.open {
+      display: block;
+    }
+
+    .picker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: #0d0f13;
+      margin-bottom: 6px;
+    }
+
+    .picker-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .picker-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .picker-left img {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .row,
+      .row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    button {
+      background: var(--yellow);
+      color: var(--yellow-text);
+      border: 1px solid var(--yellow);
+      border-radius: 10px;
+      padding: 10px 15px;
+      font-weight: 900;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    button:hover {
+      background: var(--yellow-hover);
+      border-color: var(--yellow-hover);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 800;
+    }
+
+    button.secondary:hover {
+      border-color: var(--yellow);
+      color: var(--yellow);
+      background: var(--panel-2);
+    }
+
+    button.small {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    button.danger {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .compact-char-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .upload-inline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .plus-upload-btn {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      font-size: 22px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .action-bar {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cost-box {
+      text-align: right;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .cost-total {
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: var(--yellow);
+    }
+
+    .cost-rate {
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    /* CUADRO DINÁMICO DE FORMATO Y CÍRCULO DE COLORES CARGANDO */
+    .format-preview-panel {
+      margin-top: 14px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .format-preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .format-stage-box {
+      position: relative;
+      width: 100%;
+      max-width: 300px;
+      aspect-ratio: 9 / 16;
+      margin: 0 auto;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      background: #07080c;
+      display: grid;
+      place-items: center;
+      transition: aspect-ratio 0.25s ease, max-width 0.25s ease;
+    }
+
+    .format-stage-box.ratio-16-9 {
+      max-width: 460px;
+      aspect-ratio: 16 / 9;
+    }
+
+    .format-stage-box.ratio-1-1 {
+      max-width: 320px;
+      aspect-ratio: 1 / 1;
+    }
+
+    .format-idle-label {
+      text-align: center;
+      padding: 14px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .color-loader-wrap {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px;
+      text-align: center;
+      z-index: 2;
+    }
+
+    .format-stage-box.loading .color-loader-wrap {
+      display: flex;
+    }
+
+    .format-stage-box.loading .format-idle-label {
+      display: none;
+    }
+
+    .rainbow-circle-loader {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: conic-gradient(#facc15, #ec4899, #3b82f6, #10b981, #f97316, #facc15);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+      animation: colorSpin 0.95s linear infinite;
+    }
+
+    @keyframes colorSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .color-loader-text {
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+    }
+
+    .studio-stage {
+      display: none;
+      margin-top: 14px;
+      background: var(--panel-2);
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .studio-stage.active {
+      display: block;
+    }
+
+    .stage-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .spinner-ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: conic-gradient(#facc15, #ec4899, #3b82f6, #10b981, #f97316, #facc15);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+      animation: spin 0.9s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 8px;
+      background: #090a0d;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 18%;
+      background: var(--yellow);
+      transition: width 0.4s ease;
+    }
+
+    .ref-strip {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    .ref-strip img {
+      width: 58px;
+      height: 58px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid rgba(250, 204, 21, 0.5);
+    }
+
+    .video-916-player {
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 9 / 16;
+      object-fit: cover;
+      display: block;
+      margin: 14px auto 0;
+      border-radius: 14px;
+      background: #000000;
+      border: 1px solid rgba(250, 204, 21, 0.5);
+    }
+
+    .video-916-player.ratio-16-9 {
+      max-width: 480px;
+      aspect-ratio: 16 / 9;
+    }
+
+    .video-916-player.ratio-1-1 {
+      max-width: 340px;
+      aspect-ratio: 1 / 1;
+    }
+
+    .output {
+      margin-top: 14px;
+      background: #090a0d;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      white-space: pre-wrap;
+      font-size: 0.86rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .section-view {
+      display: none;
+    }
+
+    .section-view.active {
+      display: block;
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .project-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .project-card video {
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #000000;
+      border: 1px solid rgba(250, 204, 21, 0.35);
+    }
+
+    .project-pending-box {
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      border-radius: 10px;
+      background: #0b0c10;
+      border: 1px dashed rgba(250, 204, 21, 0.45);
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 12px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .project-meta {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .project-prompt {
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.38;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .six-plans-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(200px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 820px) {
+      .six-plans-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .packages-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .plan-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .plan-box:hover {
+      border-color: rgba(250, 204, 21, 0.65);
+    }
+
+    .plan-price {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--yellow);
+    }
+
+    .bonus-pill {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--yellow-text);
+      background: var(--yellow);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .checkout-box {
+      margin-top: 14px;
+      background: var(--panel-2);
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .checkout-notice {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #0d0f13;
+      border: 1px solid var(--border);
+    }
+
+    .pending-recovery-banner {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(250, 204, 21, 0.1);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <!-- PANTALLA DE ENTRADA (INTRO + VIDEO HORIZONTAL) -->
+  <section id="introScreen" class="intro-screen">
+    <div class="intro-shell">
+      <div class="intro-showcase">
+        <span class="intro-showcase-badge" id="introDemoBadge">Seedanse 2.5 · Vista previa</span>
+        <h2 class="intro-showcase-title" id="introDemoTitle">Mira cómo genera videos Seedanse 2.5</h2>
+        <p class="intro-showcase-sub" id="introDemoSub">Toca el video para reproducirlo y ver el estilo de escenas en formato horizontal antes de iniciar sesión.</p>
+        <div class="intro-video-frame">
+          <video
+            id="introDemoVideo"
+            src="/uploads/intro-seedanse-2-5.mp4"
+            controls
+            muted
+            loop
+            playsinline
+            preload="metadata"
+          ></video>
+        </div>
+      </div>
+
+      <div class="intro-card">
+        <div class="intro-brand">
+          <div class="intro-logo">SC</div>
+          <h1 class="intro-title">SeedCloud</h1>
+          <p class="intro-sub" id="introSubText">Crea o inicia sesión para entrar al estudio</p>
+        </div>
+
+        <div class="intro-tabs">
+          <button type="button" id="introTabRegister" class="intro-tab active">Crear sesión</button>
+          <button type="button" id="introTabLogin" class="intro-tab">Iniciar sesión</button>
+        </div>
+
+        <form id="introAuthForm" novalidate>
+          <div id="introNameWrap">
+            <label for="introNameInput" id="introNameLabel">Nombre</label>
+            <input id="introNameInput" type="text" placeholder="Tu nombre" autocomplete="name" />
+          </div>
+
+          <label for="introEmailInput" id="introEmailLabel">Correo electrónico</label>
+          <input id="introEmailInput" type="email" placeholder="correo@ejemplo.com" autocomplete="email" required />
+
+          <label for="introPasswordInput" id="introPasswordLabel">Contraseña</label>
+          <div class="pass-wrap">
+            <input id="introPasswordInput" type="password" placeholder="Tu contraseña" autocomplete="current-password" required />
+            <button type="button" id="introEyeBtn" class="eye-toggle-btn" aria-label="Ver contraseña">🙈</button>
+          </div>
+
+          <div id="introMsgBox" class="intro-msg"></div>
+          <button type="submit" id="introSubmitBtn" style="width:100%;">Crear sesión</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP PRINCIPAL (SE MUESTRA AL ENTRAR) -->
+  <div id="mainAppShell" class="hidden">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">SC</div>
+        <div>
+          <div class="brand-title">
+            SeedCloud
+            <span id="adminBadge" class="admin-badge">ADMIN · PROVEEDOR</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs">
+        <button type="button" class="tab-btn active" data-tab="studio" id="tabStudioBtn">Escenas</button>
+        <button type="button" class="tab-btn" data-tab="projects" id="tabProjectsBtn">Proyectos (<span id="projectsCountBadge">0</span>)</button>
+        <button type="button" class="tab-btn" data-tab="billing" id="tabBillingBtn">Planes y Paquetes</button>
+      </nav>
+
+      <div class="credits-pill">
+        <span id="creditsLabel">Créditos:</span>
+        <span id="creditsDisplay" class="credits-number">0</span>
+        <button type="button" id="openProjectsQuickBtn" class="secondary small">Proyectos</button>
+        <button type="button" id="openBillingQuickBtn" class="secondary small">Planes / Paquetes</button>
+        <button type="button" id="langToggleBtn" class="secondary small" title="Switch language / Cambiar idioma">EN</button>
+
+        <button type="button" id="profileMenuBtn" class="profile-trigger" aria-expanded="false">
+          <span id="profileAvatarCircle" class="profile-avatar">U</span>
+          <span id="profileNameText">Cuenta</span>
+        </button>
+
+        <div id="profileDropdown" class="profile-dropdown hidden" role="menu">
+          <button type="button" id="menuGoPlansBtn" class="profile-menu-btn">Suscripciones / Planes</button>
+          <button type="button" id="menuShareAppBtn" class="profile-menu-btn">Compartir aplicación</button>
+          <button type="button" id="menuShareSubBtn" class="profile-menu-btn">Compartir enlace de suscripción</button>
+          <button type="button" id="menuLogoutBtn" class="profile-menu-btn">Cerrar sesión</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="view-studio" class="section-view active">
+      <div class="studio-grid">
+        <div>
+          <div class="card">
+            <h1>Seedanse 2.5</h1>
+            <p class="sub" id="heroSubText">Crea escenas para redes o <strong>escenas para tu página web</strong>. Cada video que hagas queda guardado en <strong>Proyectos</strong> para volver a verlo cuando quieras. Toca <strong>+</strong> abajo a la derecha del guion para insertar personajes guardados.</p>
+
+            <div class="row">
+              <div>
+                <label for="sceneTypeSelect" id="sceneTypeLabel">Modo de escena</label>
+                <select id="sceneTypeSelect">
+                  <option value="standard" selected id="optStdScene">Escena estándar (Clips / Redes)</option>
+                  <option value="web-scene" id="optWebScene">Escenas para la página web</option>
+                </select>
+              </div>
+              <div>
+                <label for="aspectSelect" id="aspectLabel">Formato</label>
+                <select id="aspectSelect">
+                  <option value="9:16" selected id="opt916">9:16 (Vertical)</option>
+                  <option value="16:9" id="opt169">16:9 (Horizontal / Web)</option>
+                  <option value="1:1" id="opt11">1:1 (Cuadrado)</option>
+                </select>
+              </div>
+            </div>
+
+            <label for="promptInput" id="promptLabel">Guion / Descripción de la escena</label>
+            <div class="prompt-wrap">
+              <textarea id="promptInput" placeholder="Escribe la escena, luz y cámara. Toca + abajo a la derecha para insertar tus personajes..."></textarea>
+              <button type="button" id="toggleCharPickerBtn" class="corner-plus-btn" title="Insertar personaje guardado">+</button>
+            </div>
+
+            <div id="charPickerPopover" class="char-picker-popover">
+              <div id="pickerTitle" style="font-size:0.82rem; font-weight:900; color:var(--yellow); margin-bottom:6px;">Personajes guardados</div>
+              <div id="pickerList"></div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label for="resolutionSelect" id="resolutionLabel">Resolución</label>
+                <select id="resolutionSelect">
+                  <option value="480p" selected>480p — 110 créd/seg</option>
+                  <option value="720p">720p — 190 créd/seg</option>
+                  <option value="1080p">1080p — 300 créd/seg</option>
+                </select>
+              </div>
+              <div>
+                <label id="durationLabel">Duración (segundos)</label>
+                <input type="hidden" id="durationSelect" value="8" />
+                <button type="button" id="durationBarToggleBtn" class="duration-bar-btn">
+                  <span id="durationSelectedLabel">8 segundos</span>
+                  <span style="color:var(--yellow); font-size:0.82rem; font-weight:900;">4s – 30s ▾</span>
+                </button>
+
+                <div id="durationSliderPopover" class="duration-slider-popover hidden">
+                  <div class="duration-top-bar">
+                    <span>4s</span>
+                    <span id="durationLiveBadge" class="duration-current-pill">8s</span>
+                    <span>30s</span>
+                  </div>
+                  <div class="duration-track-row">
+                    <span class="duration-endpoint-dot"></span>
+                    <input
+                      type="range"
+                      id="durationRangeInput"
+                      class="duration-range"
+                      min="4"
+                      max="30"
+                      step="1"
+                      value="8"
+                    />
+                    <span class="duration-endpoint-dot"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="action-bar">
+              <div class="action-buttons">
+                <button id="generateBtn" type="button">Generar video</button>
+                <button id="previewPromptBtn" type="button" class="secondary">Ver costo y guion</button>
+              </div>
+              <div class="cost-box">
+                <div class="cost-total" id="estimatedCostText">Costo: 880 créditos</div>
+                <div class="cost-rate" id="rateDetailText">8s × 110 créd/seg (480p)</div>
+              </div>
+            </div>
+
+            <div class="format-preview-panel">
+              <div class="format-preview-header">
+                <span id="formatBoxTitle" style="color:var(--yellow);">Marco del formato: 9:16 (Vertical)</span>
+                <span id="formatBoxStatus" style="color:var(--muted);">Listo</span>
+              </div>
+              <div id="formatStageBox" class="format-stage-box">
+                <div class="format-idle-label" id="formatIdleText">Vista previa del formato (Vertical / Horizontal / Cuadrado)</div>
+                <div class="color-loader-wrap">
+                  <div class="rainbow-circle-loader" aria-hidden="true"></div>
+                  <div class="color-loader-text" id="colorLoaderText">Generando video...</div>
+                </div>
+              </div>
+            </div>
+
+            <div id="studioStage" class="studio-stage">
+              <div class="stage-header">
+                <div id="stageSpinner" class="spinner-ring"></div>
+                <div style="flex:1; min-width:0;">
+                  <div id="stageTitle" style="font-weight:900; color:var(--yellow); font-size:1rem;">Generando video...</div>
+                  <div id="stageStep" style="font-size:0.86rem; font-weight:800; color:var(--muted); margin-top:2px;">Paso 1/3: Enviando escena y referencias</div>
+                  <div class="progress-bar-wrap">
+                    <div id="progressBarFill" class="progress-bar-fill"></div>
+                  </div>
+                </div>
+                <div id="progressPercentText" style="font-weight:900; color:var(--yellow); font-size:1rem;">18%</div>
+              </div>
+
+              <div id="stageRefStrip" class="ref-strip"></div>
+              <div id="mediaBox"></div>
+            </div>
+
+            <div id="statusBox" class="output">Listo para generar tu escena.</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2 id="saveCharTitle">Guardar personaje</h2>
+            <p class="sub" id="saveCharSub">Solo pon su nombre y sube su imagen con <strong>+</strong>. Luego úsalo con el <strong>+</strong> del guion.</p>
+
+            <div class="compact-char-box">
+              <label for="charTag" id="charTagLabel" style="margin-top:0;">Nombre / Etiqueta</label>
+              <input id="charTag" type="text" placeholder="@morocho" />
+
+              <div class="upload-inline">
+                <button type="button" id="pickCharImageBtn" class="plus-upload-btn" title="Subir imagen">+</button>
+                <input id="charImageFile" type="file" accept="image/*" style="display:none;" />
+                <img id="charImagePreview" src="" alt="Vista previa" style="display:none; width:40px; height:40px; object-fit:cover; border-radius:8px; border:1px solid var(--border);" />
+                <div id="uploadStatusText" style="font-size:0.82rem; font-weight:800; color:var(--muted); flex:1;">Subir imagen con +</div>
+              </div>
+              <input id="charImageUrl" type="hidden" />
+
+              <div style="margin-top:10px;">
+                <button id="saveCharBtn" type="button" class="small" style="width:100%;">Guardar personaje</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <section id="view-projects" class="section-view">
+      <div style="max-width:1180px; margin:0 auto;">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <h1 id="projectsTitle">Proyectos</h1>
+              <p class="sub" id="projectsSub" style="margin-bottom:0;">Todos los videos que se han hecho quedan guardados aquí para volver a verlos cuando quieras.</p>
+            </div>
+            <button type="button" id="refreshProjectsBtn" class="secondary small">Actualizar Proyectos</button>
+          </div>
+
+          <div id="projectsGrid" class="projects-grid"></div>
+          <div id="projectsOutput" class="output">Tus videos hechos aparecen aquí guardados.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-billing" class="section-view">
+      <div style="max-width:1180px; margin:0 auto;">
+        <div class="card">
+          <h1 id="billingTitle">Planes y Paquetes de Créditos</h1>
+          <p class="sub" id="billingSub">Cada compra suma <strong>+100 créditos de regalo</strong> automáticamente al confirmar el pago (con tarjeta o PayPal).</p>
+
+          <div id="pendingRecoveryBanner" class="pending-recovery-banner hidden">
+            <span id="pendingRecoveryText"></span>
+            <button type="button" id="recoverPendingBtn" class="small">Reclamar / Sincronizar créditos</button>
+          </div>
+
+          <div id="paypalCheckoutPanel" class="checkout-box hidden">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
+              <div>
+                <div id="paypalSelectedTitle" style="font-weight:900; color:var(--yellow); font-size:1.05rem;"></div>
+                <div id="paypalSelectedDetail" style="font-size:0.86rem; font-weight:800; color:var(--muted); margin-top:2px;"></div>
+              </div>
+              <button type="button" id="closePaypalPanelBtn" class="secondary small">Cerrar</button>
+            </div>
+            <div id="paypalCheckoutNotice" class="checkout-notice">
+              Completa el pago con PayPal o tarjeta de crédito/débito aquí abajo.
+            </div>
+            <div id="paypalButtonsContainer"></div>
+          </div>
+
+          <h2 id="plansHeading">6 Planes ($10, $15, $20 arriba · $50, $75, $100 abajo)</h2>
+          <div id="plansGrid" class="six-plans-grid"></div>
+
+          <h2 id="packagesHeading" style="margin-top:28px;">Paquetes de Créditos ($5 USD hasta $500 USD)</h2>
+          <p class="sub" id="packagesSub">Todos los paquetes escalonados desde $5 hasta $500 USD con escala progresiva y +100 de regalo.</p>
+          <div id="packagesGrid" class="packages-grid"></div>
+
+          <div id="billingOutput" class="output">Elige un plan o paquete de créditos y paga con PayPal/tarjeta para sumar saldo + 100 de regalo.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+<script>
+    const CHARS_STORAGE_KEY = "seedcloud_characters_v3";
+    const LANG_STORAGE_KEY = "seedcloud_lang_v3";
+    const TOKEN_STORAGE_KEY = "seedcloud_session_token_v1";
+    const PENDING_PURCHASES_KEY = "seedcloud_pending_purchases_v1";
+    const BONUS_CREDITS = 100;
+
+    let publicRates = { "480p": 110, "720p": 190, "1080p": 300 };
+    let adminRates = { "480p": 6.7, "720p": 15.5, "1080p": 26.5 };
+    let currentUser = null;
+    let sessionToken = localStorage.getItem(TOKEN_STORAGE_KEY) || "";
+    let paypalSdkLoadingPromise = null;
+    let isProcessingPayment = false;
+
+    const I18N = {
+      es: {
+        credits: "Créditos:",
+        tabStudio: "Escenas",
+        tabProjectsPrefix: "Proyectos",
+        tabBilling: "Planes y Paquetes",
+        btnProjects: "Proyectos",
+        btnBilling: "Planes / Paquetes",
+        introDemoBadge: "Seedanse 2.5 · Vista previa",
+        introDemoTitle: "Mira cómo genera videos Seedanse 2.5",
+        introDemoSub: "Toca el video para reproducirlo y ver el estilo de escenas en formato horizontal antes de iniciar sesión.",
+        heroSub: "Crea escenas para redes o <strong>escenas para tu página web</strong>. Cada video que hagas queda guardado en <strong>Proyectos</strong> para volver a verlo cuando quieras. Toca <strong>+</strong> abajo a la derecha del guion para insertar personajes guardados.",
+        sceneTypeLabel: "Modo de escena",
+        optStdScene: "Escena estándar (Clips / Redes)",
+        optWebScene: "Escenas para la página web",
+        aspectLabel: "Formato",
+        opt916: "9:16 (Vertical)",
+        opt169: "16:9 (Horizontal / Web)",
+        opt11: "1:1 (Cuadrado)",
+        promptLabel: "Guion / Descripción de la escena",
+        promptPlaceholder: "Escribe la escena, luz y cámara. Toca + abajo a la derecha para insertar tus personajes...",
+        pickerTitle: "Personajes guardados",
+        noCharsPicker: "Aún no has guardado personajes. Usa el recuadro de la derecha.",
+        addBtn: "Agregar",
+        resolutionLabel: "Resolución",
+        durationLabel: "Duración (segundos)",
+        secondsWord: "segundos",
+        rateUnit: "créd/seg",
+        adminRateUnit: "créd/seg (costo proveedor)",
+        generateBtn: "Generar video",
+        previewBtn: "Ver costo y guion",
+        costPrefix: "Costo:",
+        creditsWord: "créditos",
+        formatBoxPrefix: "Marco del formato:",
+        formatIdleText: "Vista previa del formato (Vertical / Horizontal / Cuadrado)",
+        formatStatusReady: "Listo",
+        formatStatusLoading: "Generando...",
+        colorLoaderText: "Generando video...",
+        stageGenerating: "Generando video...",
+        stageStep1Prefix: "Paso 1/3: Enviando escena",
+        stageStep2: "Paso 2/3: Componiendo cuadros y referencias",
+        stageStep3: "Paso 3/3: Armando video final en tu página",
+        stageDoneTitle: "Video listo y guardado en Proyectos",
+        stageDoneStep: "Reproducción directa en tu página y en Proyectos",
+        readyStatus: "Listo para generar tu escena.",
+        saveCharTitle: "Guardar personaje",
+        saveCharSub: "Solo pon su nombre y sube su imagen con <strong>+</strong>. Luego úsalo con el <strong>+</strong> del guion.",
+        charTagLabel: "Nombre / Etiqueta",
+        uploadHint: "Subir imagen con +",
+        uploading: "Subiendo...",
+        uploadReady: "Imagen lista",
+        saveCharBtn: "Guardar personaje",
+        projectsTitle: "Proyectos",
+        projectsSub: "Todos los videos que se han hecho quedan guardados aquí para volver a verlos cuando quieras.",
+        refreshProjects: "Actualizar Proyectos",
+        emptyProjects: "Aún no tienes videos hechos en Proyectos. Genera uno en Escenas para que quede aquí.",
+        totalProjectsPrefix: "Total de videos guardados en Proyectos:",
+        openVideo: "Abrir video",
+        deleteBtn: "Eliminar",
+        savedLabel: "Guardado",
+        pendingLabel: "En proceso",
+        billingTitle: "Planes y Paquetes de Créditos",
+        billingSub: "Cada compra suma <strong>+100 créditos de regalo</strong> automáticamente al confirmar el pago (con tarjeta o PayPal).",
+        plansHeading: "6 Planes ($10, $15, $20 arriba · $50, $75, $100 abajo)",
+        packagesHeading: "Paquetes de Créditos ($5 USD hasta $500 USD)",
+        packagesSub: "Todos los paquetes escalonados desde $5 hasta $500 USD con escala progresiva y +100 de regalo.",
+        billingInitial: "Elige un plan o paquete de créditos y paga con PayPal/tarjeta para sumar saldo + 100 de regalo.",
+        needLoginBilling: "Inicia sesión primero para activar planes o comprar créditos.",
+        activatePlan: "Activar",
+        buyPkg: "Comprar",
+        bonusSuffix: "regalo",
+        totalSuffix: "total",
+        creditsLine: "créditos",
+        createSessionBtn: "Crear sesión",
+        loginBtn: "Iniciar sesión",
+        logoutBtn: "Cerrar sesión",
+        menuPlans: "Suscripciones / Planes",
+        menuShareApp: "Compartir aplicación",
+        menuShareSub: "Compartir enlace de suscripción",
+        menuLogout: "Cerrar sesión"
+      },
+      en: {
+        credits: "Credits:",
+        tabStudio: "Scenes",
+        tabProjectsPrefix: "Projects",
+        tabBilling: "Plans & Packages",
+        btnProjects: "Projects",
+        btnBilling: "Plans / Packages",
+        introDemoBadge: "Seedanse 2.5 · Preview",
+        introDemoTitle: "See how Seedanse 2.5 generates videos",
+        introDemoSub: "Tap the video to play and preview horizontal scene generation before signing in.",
+        heroSub: "Create social clips or <strong>scenes for your website</strong>. Every video you make is saved in <strong>Projects</strong> to watch anytime. Tap <strong>+</strong> at the bottom right of the script box to insert saved characters.",
+        sceneTypeLabel: "Scene mode",
+        optStdScene: "Standard scene (Clips / Social)",
+        optWebScene: "Website scenes",
+        aspectLabel: "Aspect ratio",
+        opt916: "9:16 (Vertical)",
+        opt169: "16:9 (Landscape / Web)",
+        opt11: "1:1 (Square)",
+        promptLabel: "Script / Scene description",
+        promptPlaceholder: "Describe the scene, lighting, and camera. Tap + at the bottom right to insert characters...",
+        pickerTitle: "Saved characters",
+        noCharsPicker: "No characters saved yet. Use the box on the right.",
+        addBtn: "Insert",
+        resolutionLabel: "Resolution",
+        durationLabel: "Duration (seconds)",
+        secondsWord: "seconds",
+        rateUnit: "cr/sec",
+        adminRateUnit: "cr/sec (provider cost)",
+        generateBtn: "Generate video",
+        previewBtn: "Preview cost & script",
+        costPrefix: "Cost:",
+        creditsWord: "credits",
+        formatBoxPrefix: "Format frame:",
+        formatIdleText: "Format preview (Vertical / Landscape / Square)",
+        formatStatusReady: "Ready",
+        formatStatusLoading: "Generating...",
+        colorLoaderText: "Generating video...",
+        stageGenerating: "Generating video...",
+        stageStep1Prefix: "Step 1/3: Sending scene",
+        stageStep2: "Step 2/3: Composing frames & references",
+        stageStep3: "Step 3/3: Assembling final video on page",
+        stageDoneTitle: "Video ready and saved in Projects",
+        stageDoneStep: "Direct playback on page and in Projects",
+        readyStatus: "Ready to generate your scene.",
+        saveCharTitle: "Save character",
+        saveCharSub: "Enter a name and upload an image with <strong>+</strong>. Then insert it with <strong>+</strong> in the script.",
+        charTagLabel: "Name / Tag",
+        uploadHint: "Upload image with +",
+        uploading: "Uploading...",
+        uploadReady: "Image ready",
+        saveCharBtn: "Save character",
+        projectsTitle: "Projects",
+        projectsSub: "All videos created stay saved here so you can watch them again anytime.",
+        refreshProjects: "Refresh Projects",
+        emptyProjects: "No videos saved in Projects yet. Generate one in Scenes to see it here.",
+        totalProjectsPrefix: "Total saved videos in Projects:",
+        openVideo: "Open video",
+        deleteBtn: "Delete",
+        savedLabel: "Saved",
+        pendingLabel: "Processing",
+        billingTitle: "Plans & Credit Packages",
+        billingSub: "Every purchase automatically adds <strong>+100 bonus credits</strong> once payment is confirmed (card or PayPal).",
+        plansHeading: "6 Plans ($10, $15, $20 top · $50, $75, $100 bottom)",
+        packagesHeading: "Credit Packages ($5 USD up to $500 USD)",
+        packagesSub: "All credit packages from $5 to $500 USD with progressive scaling and +100 bonus.",
+        billingInitial: "Pick a plan or credit package and pay via PayPal/card to add balance + 100 bonus.",
+        needLoginBilling: "Sign in first to activate plans or buy credits.",
+        activatePlan: "Activate",
+        buyPkg: "Buy",
+        bonusSuffix: "bonus",
+        totalSuffix: "total",
+        creditsLine: "credits",
+        createSessionBtn: "Create session",
+        loginBtn: "Sign in",
+        logoutBtn: "Sign out",
+        menuPlans: "Subscriptions / Plans",
+        menuShareApp: "Share app",
+        menuShareSub: "Share subscription link",
+        menuLogout: "Sign out"
+      }
+    };
+
+    function detectInitialLang() {
+      const saved = localStorage.getItem(LANG_STORAGE_KEY);
+      if (saved === "es" || saved === "en") return saved;
+      const navLang = (navigator.language || navigator.userLanguage || "").toLowerCase();
+      return navLang.startsWith("es") ? "es" : "en";
+    }
+
+    let currentLang = detectInitialLang();
+
+    const FALLBACK_PLANS = [
+      { id: "plan-10", name: "Plan $10", priceUsd: 10, baseCredits: 10000, bonusCredits: BONUS_CREDITS, tier: "Inicio" },
+      { id: "plan-15", name: "Plan $15", priceUsd: 15, baseCredits: 16000, bonusCredits: BONUS_CREDITS, tier: "Impulso" },
+      { id: "plan-20", name: "Plan $20", priceUsd: 20, baseCredits: 21500, bonusCredits: BONUS_CREDITS, tier: "Creador" },
+      { id: "plan-50", name: "Plan $50", priceUsd: 50, baseCredits: 57000, bonusCredits: BONUS_CREDITS, tier: "Estudio" },
+      { id: "plan-75", name: "Plan $75", priceUsd: 75, baseCredits: 88500, bonusCredits: BONUS_CREDITS, tier: "Avanzado" },
+      { id: "plan-100", name: "Plan $100", priceUsd: 100, baseCredits: 120000, bonusCredits: BONUS_CREDITS, tier: "Productora" }
+    ];
+
+    const CUSTOM_MAP = {
+      5: { baseCredits: 4000, tier: "Entrada" },
+      10: { baseCredits: 10000, tier: "Salto Pro" },
+      15: { baseCredits: 16000, tier: "Acelerón" },
+      20: { baseCredits: 21500, tier: "Favorito" },
+      25: { baseCredits: 26500, tier: "Creador" },
+      30: { baseCredits: 32500, tier: "Crecimiento" },
+      35: { baseCredits: 38500, tier: "Crecimiento" },
+      40: { baseCredits: 44800, tier: "Estudio" },
+      50: { baseCredits: 57000, tier: "Estudio" },
+      60: { baseCredits: 69600, tier: "Estudio" },
+      75: { baseCredits: 88500, tier: "Avanzado" },
+      100: { baseCredits: 120000, tier: "Premium" },
+      125: { baseCredits: 152500, tier: "Premium" },
+      150: { baseCredits: 186000, tier: "Elite" },
+      200: { baseCredits: 252000, tier: "Elite" },
+      250: { baseCredits: 320000, tier: "Elite" },
+      300: { baseCredits: 390000, tier: "Titán" },
+      400: { baseCredits: 530000, tier: "Titán" },
+      500: { baseCredits: 675000, tier: "Titán" }
+    };
+
+    const FALLBACK_PACKAGES = Object.entries(CUSTOM_MAP).map(([priceStr, cfg]) => {
+      const priceUsd = Number(priceStr);
+      return {
+        id: `pkg-${priceUsd}`,
+        name: `Paquete $${priceUsd}`,
+        priceUsd,
+        baseCredits: cfg.baseCredits,
+        bonusCredits: BONUS_CREDITS,
+        tier: cfg.tier
+      };
+    });
+
+    function safeUrl(val) {
+      if (!val) return "";
+      if (typeof val === "string") return val.trim();
+      if (typeof val === "object") {
+        const candidate = val.url || val.secure_url || val.videoUrl || val.imageUrl || val.src || "";
+        return typeof candidate === "string" ? candidate.trim() : "";
+      }
+      return "";
+    }
+
+    let characters = JSON.parse(localStorage.getItem(CHARS_STORAGE_KEY) || "[]").map((c) => ({
+      tag: String(c?.tag || ""),
+      imageUrl: safeUrl(c?.imageUrl)
+    }));
+    let savedProjects = [];
+    let latestPlans = FALLBACK_PLANS;
+    let latestPackages = FALLBACK_PACKAGES;
+    let creditsBalance = 0;
+    let pollTimer = null;
+    let introMode = "register";
+
+    const introScreenEl = document.getElementById("introScreen");
+    const introDemoVideoEl = document.getElementById("introDemoVideo");
+    const mainAppShellEl = document.getElementById("mainAppShell");
+    const introTabRegisterEl = document.getElementById("introTabRegister");
+    const introTabLoginEl = document.getElementById("introTabLogin");
+    const introAuthFormEl = document.getElementById("introAuthForm");
+    const introNameWrapEl = document.getElementById("introNameWrap");
+    const introNameInputEl = document.getElementById("introNameInput");
+    const introEmailInputEl = document.getElementById("introEmailInput");
+    const introPasswordInputEl = document.getElementById("introPasswordInput");
+    const introEyeBtnEl = document.getElementById("introEyeBtn");
+    const introMsgBoxEl = document.getElementById("introMsgBox");
+    const introSubmitBtnEl = document.getElementById("introSubmitBtn");
+
+    const profileMenuBtnEl = document.getElementById("profileMenuBtn");
+    const profileDropdownEl = document.getElementById("profileDropdown");
+    const profileAvatarCircleEl = document.getElementById("profileAvatarCircle");
+    const profileNameTextEl = document.getElementById("profileNameText");
+    const menuGoPlansBtnEl = document.getElementById("menuGoPlansBtn");
+    const menuShareAppBtnEl = document.getElementById("menuShareAppBtn");
+    const menuShareSubBtnEl = document.getElementById("menuShareSubBtn");
+    const menuLogoutBtnEl = document.getElementById("menuLogoutBtn");
+
+    const durationSelectEl = document.getElementById("durationSelect");
+    const durationBarToggleBtnEl = document.getElementById("durationBarToggleBtn");
+    const durationSliderPopoverEl = document.getElementById("durationSliderPopover");
+    const durationRangeInputEl = document.getElementById("durationRangeInput");
+    const durationLiveBadgeEl = document.getElementById("durationLiveBadge");
+    const durationSelectedLabelEl = document.getElementById("durationSelectedLabel");
+
+    const adminBadgeEl = document.getElementById("adminBadge");
+    const creditsLabelEl = document.getElementById("creditsLabel");
+    const creditsDisplayEl = document.getElementById("creditsDisplay");
+    const openProjectsQuickBtnEl = document.getElementById("openProjectsQuickBtn");
+    const openBillingQuickBtnEl = document.getElementById("openBillingQuickBtn");
+    const langToggleBtnEl = document.getElementById("langToggleBtn");
+    const charTagEl = document.getElementById("charTag");
+    const charImageUrlEl = document.getElementById("charImageUrl");
+    const charImageFileEl = document.getElementById("charImageFile");
+    const pickCharImageBtnEl = document.getElementById("pickCharImageBtn");
+    const charImagePreviewEl = document.getElementById("charImagePreview");
+    const uploadStatusTextEl = document.getElementById("uploadStatusText");
+    const toggleCharPickerBtnEl = document.getElementById("toggleCharPickerBtn");
+    const charPickerPopoverEl = document.getElementById("charPickerPopover");
+    const pickerListEl = document.getElementById("pickerList");
+    const promptInputEl = document.getElementById("promptInput");
+    const resolutionSelectEl = document.getElementById("resolutionSelect");
+    const aspectSelectEl = document.getElementById("aspectSelect");
+    const sceneTypeSelectEl = document.getElementById("sceneTypeSelect");
+    const estimatedCostTextEl = document.getElementById("estimatedCostText");
+    const rateDetailTextEl = document.getElementById("rateDetailText");
+
+    const formatBoxTitleEl = document.getElementById("formatBoxTitle");
+    const formatBoxStatusEl = document.getElementById("formatBoxStatus");
+    const formatStageBoxEl = document.getElementById("formatStageBox");
+    const formatIdleTextEl = document.getElementById("formatIdleText");
+    const colorLoaderTextEl = document.getElementById("colorLoaderText");
+
+    const studioStageEl = document.getElementById("studioStage");
+    const stageSpinnerEl = document.getElementById("stageSpinner");
+    const stageTitleEl = document.getElementById("stageTitle");
+    const stageStepEl = document.getElementById("stageStep");
+    const progressBarFillEl = document.getElementById("progressBarFill");
+    const progressPercentTextEl = document.getElementById("progressPercentText");
+    const stageRefStripEl = document.getElementById("stageRefStrip");
+    const statusBoxEl = document.getElementById("statusBox");
+    const mediaBoxEl = document.getElementById("mediaBox");
+    const generateBtnEl = document.getElementById("generateBtn");
+    const projectsGridEl = document.getElementById("projectsGrid");
+    const projectsOutputEl = document.getElementById("projectsOutput");
+    const refreshProjectsBtnEl = document.getElementById("refreshProjectsBtn");
+    const plansGridEl = document.getElementById("plansGrid");
+    const packagesGridEl = document.getElementById("packagesGrid");
+    const billingOutputEl = document.getElementById("billingOutput");
+    const paypalCheckoutPanelEl = document.getElementById("paypalCheckoutPanel");
+    const paypalSelectedTitleEl = document.getElementById("paypalSelectedTitle");
+    const paypalSelectedDetailEl = document.getElementById("paypalSelectedDetail");
+    const paypalCheckoutNoticeEl = document.getElementById("paypalCheckoutNotice");
+    const paypalButtonsContainerEl = document.getElementById("paypalButtonsContainer");
+    const closePaypalPanelBtnEl = document.getElementById("closePaypalPanelBtn");
+    const pendingRecoveryBannerEl = document.getElementById("pendingRecoveryBanner");
+    const pendingRecoveryTextEl = document.getElementById("pendingRecoveryText");
+    const recoverPendingBtnEl = document.getElementById("recoverPendingBtn");
+
+    if (introDemoVideoEl) {
+      introDemoVideoEl.addEventListener("click", () => {
+        if (introDemoVideoEl.paused) {
+          introDemoVideoEl.play().catch(() => {});
+        } else {
+          introDemoVideoEl.pause();
+        }
+      });
+    }
+
+    function authHeaders(extra = {}) {
+      const headers = { "Content-Type": "application/json", ...extra };
+      if (sessionToken) {
+        headers["Authorization"] = `Bearer ${sessionToken}`;
+        headers["x-session-token"] = sessionToken;
+      }
+      return headers;
+    }
+
+    function t() {
+      return I18N[currentLang] || I18N.es;
+    }
+
+    function isAdminUser() {
+      return Boolean(currentUser && (currentUser.isAdmin || currentUser.role === "admin"));
+    }
+
+    function syncAspectBox(isLoadingState = false) {
+      const ratio = aspectSelectEl.value || "9:16";
+      const tr = t();
+      formatStageBoxEl.classList.remove("ratio-16-9", "ratio-1-1");
+      if (ratio === "16:9") formatStageBoxEl.classList.add("ratio-16-9");
+      else if (ratio === "1:1") formatStageBoxEl.classList.add("ratio-1-1");
+
+      const ratioLabel = ratio === "16:9" ? tr.opt169 : ratio === "1:1" ? tr.opt11 : tr.opt916;
+      formatBoxTitleEl.textContent = `${tr.formatBoxPrefix} ${ratioLabel}`;
+      formatStageBoxEl.classList.toggle("loading", Boolean(isLoadingState));
+      formatBoxStatusEl.textContent = isLoadingState ? tr.formatStatusLoading : tr.formatStatusReady;
+      formatBoxStatusEl.style.color = isLoadingState ? "var(--yellow)" : "var(--muted)";
+    }
+
+    aspectSelectEl.addEventListener("change", () => syncAspectBox(formatStageBoxEl.classList.contains("loading")));
+
+    function getPendingPurchases() {
+      try {
+        const list = JSON.parse(localStorage.getItem(PENDING_PURCHASES_KEY) || "[]");
+        return Array.isArray(list) ? list : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function savePendingPurchase(entry) {
+      const list = getPendingPurchases();
+      const exists = list.some((x) => x.key === entry.key);
+      if (!exists) {
+        list.push(entry);
+        localStorage.setItem(PENDING_PURCHASES_KEY, JSON.stringify(list));
+      }
+      syncPendingRecoveryBanner();
+    }
+
+    function removePendingPurchase(key) {
+      const next = getPendingPurchases().filter((x) => x.key !== key);
+      localStorage.setItem(PENDING_PURCHASES_KEY, JSON.stringify(next));
+      syncPendingRecoveryBanner();
+    }
+
+    function syncPendingRecoveryBanner() {
+      const list = getPendingPurchases();
+      if (!list.length) {
+        pendingRecoveryBannerEl.classList.add("hidden");
+        return;
+      }
+      const totalCr = list.reduce((acc, item) => acc + (Number(item.totalCredits) || 0), 0);
+      pendingRecoveryBannerEl.classList.remove("hidden");
+      pendingRecoveryTextEl.textContent = `Tienes ${list.length} compra(s) pendiente(s) de sincronizar (${formatNum(totalCr)} créditos en resguardo para que no pierdas tu saldo).`;
+    }
+
+    async function syncPendingPurchases() {
+      const list = getPendingPurchases();
+      if (!list.length || (!sessionToken && !currentUser)) return;
+      recoverPendingBtnEl.disabled = true;
+      try {
+        for (const item of [...list]) {
+          const endpoint = item.itemType === "plan" ? "/api/subscribe-plan" : "/api/buy-package";
+          const idPayload = item.itemType === "plan" ? { planId: item.itemId } : { packageId: item.itemId };
+          const resp = await fetch(endpoint, {
+            method: "POST",
+            headers: authHeaders(),
+            body: JSON.stringify({
+              ...idPayload,
+              orderId: item.orderId || undefined,
+              paymentRef: item.paymentRef || item.orderId || `SYNC-${Date.now()}`,
+              paymentConfirmed: true
+            })
+          });
+          const data = await resp.json();
+          if (resp.ok) {
+            if (typeof data.credits === "number") setCredits(data.credits);
+            else if (data.user && typeof data.user.credits === "number") setCredits(data.user.credits);
+            removePendingPurchase(item.key);
+            billingOutputEl.textContent = JSON.stringify(data, null, 2);
+          }
+        }
+        await loadAccountState();
+      } catch (err) {
+        billingOutputEl.textContent = `Sincronización pendiente: ${err.message}`;
+      } finally {
+        recoverPendingBtnEl.disabled = false;
+      }
+    }
+
+    recoverPendingBtnEl.onclick = syncPendingPurchases;
+
+    function syncDurationUI(val) {
+      const sec = Math.min(30, Math.max(4, Number(val) || 8));
+      durationSelectEl.value = String(sec);
+      durationRangeInputEl.value = String(sec);
+      durationLiveBadgeEl.textContent = `${sec}s`;
+      durationSelectedLabelEl.textContent = `${sec} ${t().secondsWord}`;
+      calculateVideoCost();
+    }
+
+    durationBarToggleBtnEl.onclick = () => {
+      durationSliderPopoverEl.classList.toggle("hidden");
+    };
+
+    durationRangeInputEl.addEventListener("input", (e) => {
+      syncDurationUI(e.target.value);
+    });
+
+    function syncEyeToggle() {
+      const isHidden = introPasswordInputEl.type === "password";
+      introEyeBtnEl.textContent = isHidden ? "🙈" : "👁️";
+      introEyeBtnEl.setAttribute("aria-label", isHidden ? "Mostrar contraseña" : "Ocultar contraseña");
+    }
+
+    function setIntroMode(nextMode) {
+      introMode = nextMode === "login" ? "login" : "register";
+      const isReg = introMode === "register";
+      introTabRegisterEl.classList.toggle("active", isReg);
+      introTabLoginEl.classList.toggle("active", !isReg);
+      introNameWrapEl.classList.toggle("hidden", !isReg);
+      introSubmitBtnEl.textContent = isReg ? t().createSessionBtn : t().loginBtn;
+      introMsgBoxEl.textContent = "";
+      introMsgBoxEl.classList.remove("err");
+    }
+
+    introTabRegisterEl.onclick = () => setIntroMode("register");
+    introTabLoginEl.onclick = () => setIntroMode("login");
+
+    introEyeBtnEl.onclick = () => {
+      introPasswordInputEl.type = introPasswordInputEl.type === "password" ? "text" : "password";
+      syncEyeToggle();
+    };
+
+    function showIntroScreen() {
+      stopPolling();
+      profileDropdownEl.classList.add("hidden");
+      mainAppShellEl.classList.add("hidden");
+      introScreenEl.classList.remove("hidden");
+    }
+
+    function showMainApp() {
+      if (introDemoVideoEl && !introDemoVideoEl.paused) {
+        introDemoVideoEl.pause();
+      }
+      introScreenEl.classList.add("hidden");
+      mainAppShellEl.classList.remove("hidden");
+    }
+
+    function syncProfileBadge() {
+      const label = (
+        currentUser?.name ||
+        currentUser?.fullName ||
+        (currentUser?.email ? currentUser.email.split("@")[0] : "Cuenta")
+      ).trim();
+      const initial = label.charAt(0).toUpperCase() || "C";
+      profileNameTextEl.textContent = label;
+      const photoUrl = safeUrl(currentUser?.avatarUrl || currentUser?.picture || "");
+      if (photoUrl) {
+        profileAvatarCircleEl.innerHTML = `<img src="${photoUrl}" alt="${label}" />`;
+      } else {
+        profileAvatarCircleEl.textContent = initial;
+      }
+    }
+
+    function syncResolutionLabels() {
+      const tr = t();
+      const activeRates = isAdminUser() ? adminRates : publicRates;
+      const unit = isAdminUser() ? tr.adminRateUnit : tr.rateUnit;
+      resolutionSelectEl.options[0].text = `480p — ${activeRates["480p"]} ${unit}`;
+      resolutionSelectEl.options[1].text = `720p — ${activeRates["720p"]} ${unit}`;
+      resolutionSelectEl.options[2].text = `1080p — ${activeRates["1080p"]} ${unit}`;
+    }
+
+    function syncAuthUi() {
+      adminBadgeEl.classList.toggle("active", isAdminUser());
+      syncProfileBadge();
+      syncResolutionLabels();
+      calculateVideoCost();
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang === "en" ? "en" : "es";
+      localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+      document.documentElement.lang = currentLang;
+      const tr = t();
+
+      document.getElementById("introDemoBadge").textContent = tr.introDemoBadge;
+      document.getElementById("introDemoTitle").textContent = tr.introDemoTitle;
+      document.getElementById("introDemoSub").textContent = tr.introDemoSub;
+
+      introTabRegisterEl.textContent = tr.createSessionBtn;
+      introTabLoginEl.textContent = tr.loginBtn;
+      introSubmitBtnEl.textContent = introMode === "register" ? tr.createSessionBtn : tr.loginBtn;
+
+      creditsLabelEl.textContent = tr.credits;
+      document.getElementById("tabStudioBtn").textContent = tr.tabStudio;
+      document.getElementById("tabProjectsBtn").innerHTML = `${tr.tabProjectsPrefix} (<span id="projectsCountBadge">${savedProjects.length}</span>)`;
+      document.getElementById("tabBillingBtn").textContent = tr.tabBilling;
+      openProjectsQuickBtnEl.textContent = tr.btnProjects;
+      openBillingQuickBtnEl.textContent = tr.btnBilling;
+      langToggleBtnEl.textContent = currentLang === "es" ? "EN" : "ES";
+
+      menuGoPlansBtnEl.textContent = tr.menuPlans;
+      menuShareAppBtnEl.textContent = tr.menuShareApp;
+      menuShareSubBtnEl.textContent = tr.menuShareSub;
+      menuLogoutBtnEl.textContent = tr.menuLogout;
+
+      document.getElementById("heroSubText").innerHTML = tr.heroSub;
+      document.getElementById("sceneTypeLabel").textContent = tr.sceneTypeLabel;
+      document.getElementById("optStdScene").textContent = tr.optStdScene;
+      document.getElementById("optWebScene").textContent = tr.optWebScene;
+      document.getElementById("aspectLabel").textContent = tr.aspectLabel;
+      document.getElementById("opt916").textContent = tr.opt916;
+      document.getElementById("opt169").textContent = tr.opt169;
+      document.getElementById("opt11").textContent = tr.opt11;
+      document.getElementById("promptLabel").textContent = tr.promptLabel;
+      promptInputEl.placeholder = tr.promptPlaceholder;
+      document.getElementById("pickerTitle").textContent = tr.pickerTitle;
+      document.getElementById("resolutionLabel").textContent = tr.resolutionLabel;
+      document.getElementById("durationLabel").textContent = tr.durationLabel;
+      generateBtnEl.textContent = tr.generateBtn;
+      document.getElementById("previewPromptBtn").textContent = tr.previewBtn;
+
+      formatIdleTextEl.textContent = tr.formatIdleText;
+      colorLoaderTextEl.textContent = tr.colorLoaderText;
+      statusBoxEl.textContent = tr.readyStatus;
+
+      document.getElementById("saveCharTitle").textContent = tr.saveCharTitle;
+      document.getElementById("saveCharSub").innerHTML = tr.saveCharSub;
+      document.getElementById("charTagLabel").textContent = tr.charTagLabel;
+      uploadStatusTextEl.textContent = tr.uploadHint;
+      document.getElementById("saveCharBtn").textContent = tr.saveCharBtn;
+
+      document.getElementById("projectsTitle").textContent = tr.projectsTitle;
+      document.getElementById("projectsSub").textContent = tr.projectsSub;
+      refreshProjectsBtnEl.textContent = tr.refreshProjects;
+
+      document.getElementById("billingTitle").textContent = tr.billingTitle;
+      document.getElementById("billingSub").innerHTML = tr.billingSub;
+      document.getElementById("plansHeading").textContent = tr.plansHeading;
+      document.getElementById("packagesHeading").textContent = tr.packagesHeading;
+      document.getElementById("packagesSub").textContent = tr.packagesSub;
+      billingOutputEl.textContent = tr.billingInitial;
+
+      syncAspectBox(formatStageBoxEl.classList.contains("loading"));
+      syncDurationUI(durationRangeInputEl.value);
+      syncAuthUi();
+      renderPickerList();
+      renderProjects(savedProjects);
+      renderPlans(latestPlans);
+      renderPackages(latestPackages);
+      syncPendingRecoveryBanner();
+    }
+
+    langToggleBtnEl.onclick = () => applyLanguage(currentLang === "es" ? "en" : "es");
+
+    introAuthFormEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      introMsgBoxEl.classList.remove("err");
+      const rawEmail = introEmailInputEl.value.trim();
+      const email = rawEmail.toLowerCase();
+      const password = introPasswordInputEl.value;
+      const name = introNameInputEl.value.trim();
+
+      if (!email || !password) {
+        introMsgBoxEl.textContent = "Escribe tu correo y contraseña.";
+        introMsgBoxEl.classList.add("err");
+        return;
+      }
+
+      const endpoint = introMode === "register" ? "/api/auth/register" : "/api/auth/login";
+      introSubmitBtnEl.disabled = true;
+      introMsgBoxEl.textContent = introMode === "register" ? "Creando sesión..." : "Iniciando sesión...";
+
+      try {
+        const bodyData = introMode === "register"
+          ? { name, email, correo: rawEmail, password, clave: password }
+          : { email, correo: rawEmail, password, clave: password };
+
+        const resp = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(bodyData)
+        });
+        const data = await resp.json();
+
+        const token = data.sessionToken || data.token || data.accessToken || "";
+        const userObj = data.user || data.account || data.profile || null;
+
+        if (!resp.ok || (!token && !userObj)) {
+          introMsgBoxEl.textContent = data.error || data.message || "Correo o contraseña no válidos.";
+          introMsgBoxEl.classList.add("err");
+          return;
+        }
+
+        if (token) {
+          sessionToken = token;
+          localStorage.setItem(TOKEN_STORAGE_KEY, sessionToken);
+        }
+
+        currentUser = {
+          ...(userObj || {}),
+          email: (userObj && userObj.email) || email,
+          name: name || (userObj && (userObj.name || userObj.fullName)) || ""
+        };
+
+        if (typeof data.credits === "number") setCredits(data.credits);
+        introPasswordInputEl.value = "";
+        introPasswordInputEl.type = "password";
+        syncEyeToggle();
+        showMainApp();
+        await loadAccountState();
+      } catch (err) {
+        introMsgBoxEl.textContent = err.message || "Error de conexión.";
+        introMsgBoxEl.classList.add("err");
+      } finally {
+        introSubmitBtnEl.disabled = false;
+      }
+    });
+
+    function doLogout() {
+      sessionToken = "";
+      currentUser = null;
+      localStorage.removeItem(TOKEN_STORAGE_KEY);
+      setCredits(0);
+      renderProjects([]);
+      syncAuthUi();
+      showIntroScreen();
+    }
+
+    profileMenuBtnEl.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = !profileDropdownEl.classList.toggle("hidden");
+      profileMenuBtnEl.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    document.addEventListener("click", () => {
+      profileDropdownEl.classList.add("hidden");
+      profileMenuBtnEl.setAttribute("aria-expanded", "false");
+    });
+
+    menuGoPlansBtnEl.addEventListener("click", () => {
+      profileDropdownEl.classList.add("hidden");
+      switchTab("billing");
+    });
+
+    menuShareAppBtnEl.addEventListener("click", async () => {
+      profileDropdownEl.classList.add("hidden");
+      const shareUrl = window.location.origin;
+      try {
+        if (navigator.share) await navigator.share({ title: "SeedCloud", url: shareUrl });
+        else if (navigator.clipboard) await navigator.clipboard.writeText(shareUrl);
+      } catch (_) {}
+    });
+
+    menuShareSubBtnEl.addEventListener("click", async () => {
+      profileDropdownEl.classList.add("hidden");
+      const subUrl = `${window.location.origin}/#billing`;
+      try {
+        if (navigator.share) await navigator.share({ title: "SeedCloud — Planes y Paquetes", url: subUrl });
+        else if (navigator.clipboard) await navigator.clipboard.writeText(subUrl);
+      } catch (_) {}
+    });
+
+    menuLogoutBtnEl.addEventListener("click", doLogout);
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
+      });
+      document.querySelectorAll(".section-view").forEach((sec) => {
+        sec.classList.toggle("active", sec.id === `view-${tabName}`);
+      });
+      if (tabName === "projects") {
+        loadAccountState();
+      }
+      if (tabName === "billing") {
+        syncPendingRecoveryBanner();
+      }
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.onclick = () => switchTab(btn.getAttribute("data-tab"));
+    });
+    openProjectsQuickBtnEl.onclick = () => switchTab("projects");
+    openBillingQuickBtnEl.onclick = () => switchTab("billing");
+    refreshProjectsBtnEl.onclick = () => loadAccountState();
+
+    function formatNum(num) {
+      return Number(num || 0).toLocaleString();
+    }
+
+    function formatDate(isoStr) {
+      if (!isoStr) return "";
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return isoStr;
+      return d.toLocaleString(currentLang === "en" ? "en-US" : "es-DO", {
+        year: "numeric",
+        month: "short",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function setCredits(amount) {
+      creditsBalance = Math.max(0, Number(amount) || 0);
+      creditsDisplayEl.textContent = formatNum(creditsBalance);
+    }
+
+    function renderProjects(scenesList) {
+      savedProjects = Array.isArray(scenesList) ? scenesList : [];
+      const badge = document.getElementById("projectsCountBadge");
+      if (badge) badge.textContent = String(savedProjects.length);
+      const tr = t();
+
+      if (!savedProjects.length) {
+        projectsGridEl.innerHTML = "";
+        projectsOutputEl.textContent = tr.emptyProjects;
+        return;
+      }
+
+      projectsGridEl.innerHTML = "";
+      savedProjects.forEach((sc) => {
+        const card = document.createElement("div");
+        card.className = "project-card";
+        const videoSrc = safeUrl(sc.videoUrl);
+
+        const mediaHtml = videoSrc
+          ? `<video controls loop preload="metadata" src="${videoSrc}"></video>`
+          : `<div class="project-pending-box">${tr.pendingLabel} (${sc.status || "queued"})</div>`;
+
+        card.innerHTML = `
+          <div>
+            ${mediaHtml}
+            <div class="project-meta" style="margin-top:8px;">
+              <strong style="color:var(--yellow);">${sc.resolution || "480p"}</strong> · ${sc.duration || 10}s · ${formatDate(sc.createdAt)}
+            </div>
+            <div class="project-prompt" style="margin-top:6px;">${sc.prompt || ""}</div>
+          </div>
+          <div style="display:flex; gap:8px; justify-content:space-between; align-items:center; margin-top:8px;">
+            ${videoSrc ? `<a href="${videoSrc}" target="_blank" rel="noopener noreferrer" style="color:var(--yellow); font-size:0.82rem; font-weight:800; text-decoration:none;">${tr.openVideo}</a>` : `<span style="font-size:0.78rem; font-weight:700; color:var(--muted);">${tr.savedLabel}</span>`}
+            <button type="button" class="danger" data-del-scene="${sc.jobId}">${tr.deleteBtn}</button>
+          </div>
+        `;
+        projectsGridEl.appendChild(card);
+      });
+
+      projectsGridEl.querySelectorAll("[data-del-scene]").forEach((btn) => {
+        btn.onclick = async () => {
+          const jobId = btn.getAttribute("data-del-scene");
+          const resp = await fetch(`/api/scenes/${encodeURIComponent(jobId)}`, {
+            method: "DELETE",
+            headers: authHeaders()
+          });
+          const data = await resp.json();
+          if (resp.ok) {
+            renderProjects(data.scenes || []);
+          }
+        };
+      });
+
+      projectsOutputEl.textContent = `${tr.totalProjectsPrefix} ${savedProjects.length}`;
+    }
+
+    function calculateVideoCost() {
+      const tr = t();
+      const duration = Math.min(30, Math.max(4, Number(durationSelectEl.value) || 8));
+      const resolution = publicRates[resolutionSelectEl.value] ? resolutionSelectEl.value : "480p";
+      if (isAdminUser()) {
+        const rate = adminRates[resolution] || 6.7;
+        const totalCost = Math.max(1, Math.ceil(duration * rate));
+        estimatedCostTextEl.textContent = `${tr.costPrefix} ${formatNum(totalCost)} ${tr.creditsWord}`;
+        rateDetailTextEl.textContent = `${duration}s × ${rate} ${tr.adminRateUnit} (${resolution})`;
+        return { totalCost, duration, rate, resolution };
+      }
+      const rate = publicRates[resolution];
+      const totalCost = Math.ceil(duration * rate);
+      estimatedCostTextEl.textContent = `${tr.costPrefix} ${formatNum(totalCost)} ${tr.creditsWord}`;
+      rateDetailTextEl.textContent = `${duration}s × ${rate} ${tr.rateUnit} (${resolution})`;
+      return { totalCost, duration, rate, resolution };
+    }
+
+    resolutionSelectEl.onchange = calculateVideoCost;
+
+    toggleCharPickerBtnEl.onclick = () => {
+      charPickerPopoverEl.classList.toggle("open");
+      renderPickerList();
+    };
+
+    function insertTagIntoPrompt(tag) {
+      const cur = promptInputEl.value;
+      promptInputEl.value = cur ? `${cur} ${tag} `.replace(/\s{2,}/g, " ") : `${tag} `;
+      promptInputEl.focus();
+      charPickerPopoverEl.classList.remove("open");
+    }
+
+    function renderPickerList() {
+      const tr = t();
+      pickerListEl.innerHTML = "";
+      if (!characters.length) {
+        pickerListEl.innerHTML = `<div style="font-size:0.82rem; font-weight:700; color:var(--muted);">${tr.noCharsPicker}</div>`;
+        return;
+      }
+
+      characters.forEach((c) => {
+        const imgSrc = safeUrl(c.imageUrl);
+        const row = document.createElement("div");
+        row.className = "picker-row";
+        row.innerHTML = `
+          <div class="picker-left">
+            ${imgSrc ? `<img src="${imgSrc}" alt="${c.tag}" />` : ""}
+            <span style="font-size:0.84rem; font-weight:800; color:var(--yellow);">${c.tag}</span>
+          </div>
+          <button type="button" class="small" data-insert-tag="${c.tag}">${tr.addBtn}</button>
+        `;
+        pickerListEl.appendChild(row);
+      });
+
+      pickerListEl.querySelectorAll("[data-insert-tag]").forEach((btn) => {
+        btn.onclick = () => insertTagIntoPrompt(btn.getAttribute("data-insert-tag"));
+      });
+    }
+
+    pickCharImageBtnEl.onclick = () => charImageFileEl.click();
+
+    charImageFileEl.onchange = async () => {
+      const tr = t();
+      const file = charImageFileEl.files && charImageFileEl.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const base64Data = String(reader.result || "");
+        charImagePreviewEl.src = base64Data;
+        charImagePreviewEl.style.display = "block";
+        uploadStatusTextEl.textContent = tr.uploading;
+
+        try {
+          const resp = await fetch("/api/upload-image", {
+            method: "POST",
+            headers: authHeaders(),
+            body: JSON.stringify({ imageData: base64Data, fileName: file.name })
+          });
+          const data = await resp.json();
+          const uploadedUrl = safeUrl(data.url || data.imageUrl || data.secure_url || "");
+          if (!resp.ok || !uploadedUrl) {
+            uploadStatusTextEl.textContent = data.error || "Error";
+            return;
+          }
+          charImageUrlEl.value = uploadedUrl;
+          charImagePreviewEl.src = uploadedUrl;
+          uploadStatusTextEl.textContent = tr.uploadReady;
+        } catch (err) {
+          uploadStatusTextEl.textContent = err.message;
+        }
+      };
+      reader.readAsDataURL(file);
+    };
+
+    document.getElementById("saveCharBtn").onclick = () => {
+      let tag = charTagEl.value.trim();
+      const imageUrl = safeUrl(charImageUrlEl.value);
+      if (!tag) return;
+      if (!tag.startsWith("@")) tag = `@${tag}`;
+
+      const idx = characters.findIndex((c) => c.tag.toLowerCase() === tag.toLowerCase());
+      const entry = { tag, imageUrl };
+      if (idx >= 0) characters[idx] = entry;
+      else characters.push(entry);
+
+      localStorage.setItem(CHARS_STORAGE_KEY, JSON.stringify(characters));
+      charTagEl.value = "";
+      charImageUrlEl.value = "";
+      charImageFileEl.value = "";
+      charImagePreviewEl.style.display = "none";
+      uploadStatusTextEl.textContent = t().uploadHint;
+      renderPickerList();
+    };
+
+    function setStageProgress(percent, title, stepText, isDone = false) {
+      const pct = Math.max(5, Math.min(100, Number(percent) || 0));
+      progressBarFillEl.style.width = `${pct}%`;
+      progressPercentTextEl.textContent = `${pct}%`;
+      if (title) stageTitleEl.textContent = title;
+      if (stepText) stageStepEl.textContent = stepText;
+      if (isDone) {
+        stageSpinnerEl.style.animation = "none";
+        syncAspectBox(false);
+      } else {
+        stageSpinnerEl.style.animation = "spin 0.9s linear infinite";
+        syncAspectBox(true);
+      }
+    }
+
+    function renderMatchedReferences(promptText) {
+      stageRefStripEl.innerHTML = "";
+      const lower = (promptText || "").toLowerCase();
+      const matched = characters.filter((c) => safeUrl(c.imageUrl) && lower.includes(c.tag.toLowerCase()));
+      const listToShow = matched.length ? matched : characters.filter((c) => safeUrl(c.imageUrl)).slice(0, 3);
+      listToShow.forEach((c) => {
+        const src = safeUrl(c.imageUrl);
+        if (!src) return;
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = c.tag;
+        img.title = c.tag;
+        stageRefStripEl.appendChild(img);
+      });
+    }
+
+    function renderVideoResult(videoUrl) {
+      const src = safeUrl(videoUrl);
+      if (!src) return;
+      const ratio = aspectSelectEl.value || "9:16";
+      const ratioClass = ratio === "16:9" ? "ratio-16-9" : ratio === "1:1" ? "ratio-1-1" : "";
+      mediaBoxEl.innerHTML = `<video class="video-916-player ${ratioClass}" src="${src}" controls autoplay loop playsinline></video>`;
+    }
+
+    document.getElementById("previewPromptBtn").onclick = () => {
+      const calc = calculateVideoCost();
+      statusBoxEl.textContent = JSON.stringify({
+        sceneType: sceneTypeSelectEl.value,
+        aspectRatio: aspectSelectEl.value,
+        resolution: calc.resolution,
+        duration: calc.duration,
+        estimatedCredits: calc.totalCost,
+        creditsBalance,
+        prompt: promptInputEl.value.trim(),
+        characters
+      }, null, 2);
+    };
+
+    function stopPolling() {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    }
+
+    function pollVideoStatus(jobId) {
+      stopPolling();
+      let ticks = 0;
+      pollTimer = setInterval(async () => {
+        ticks += 1;
+        const nextPct = Math.min(92, 24 + ticks * 9);
+        setStageProgress(
+          nextPct,
+          t().stageGenerating,
+          ticks < 3 ? t().stageStep2 : t().stageStep3,
+          false
+        );
+
+        try {
+          const resp = await fetch(`/api/video-status/${encodeURIComponent(jobId)}`, {
+            headers: authHeaders()
+          });
+          const data = await resp.json();
+          if (typeof data.remainingCredits === "number") setCredits(data.remainingCredits);
+          else if (typeof data.credits === "number") setCredits(data.credits);
+
+          const readyUrl = safeUrl(data.videoUrl || data.url || data.outputUrl || "");
+          if (data.status === "completed" && readyUrl) {
+            stopPolling();
+            setStageProgress(100, t().stageDoneTitle, t().stageDoneStep, true);
+            renderVideoResult(readyUrl);
+            statusBoxEl.textContent = JSON.stringify(data, null, 2);
+            await loadAccountState();
+          } else if (data.status === "failed") {
+            stopPolling();
+            syncAspectBox(false);
+            studioStageEl.classList.remove("active");
+            statusBoxEl.textContent = JSON.stringify(data, null, 2);
+            await loadAccountState();
+          }
+        } catch (err) {
+          statusBoxEl.textContent = err.message;
+        }
+      }, 4500);
+    }
+
+    generateBtnEl.onclick = async () => {
+      const tr = t();
+      if (!sessionToken && !currentUser) {
+        statusBoxEl.textContent = "Inicia sesión primero.";
+        showIntroScreen();
+        return;
+      }
+
+      const prompt = promptInputEl.value.trim();
+      if (!prompt) {
+        statusBoxEl.textContent = "Escribe un guion o descripción primero.";
+        return;
+      }
+
+      const calc = calculateVideoCost();
+      generateBtnEl.disabled = true;
+      mediaBoxEl.innerHTML = "";
+      studioStageEl.classList.add("active");
+      setStageProgress(18, tr.stageGenerating, `${tr.stageStep1Prefix} (${calc.duration}s · ${calc.resolution})`, false);
+      renderMatchedReferences(prompt);
+
+      try {
+        const resp = await fetch("/api/generate-video", {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify({
+            prompt,
+            duration: calc.duration,
+            resolution: calc.resolution,
+            aspectRatio: aspectSelectEl.value,
+            sceneType: sceneTypeSelectEl.value,
+            modelVariant: "flash",
+            useFlash: true,
+            characters
+          })
+        });
+        const data = await resp.json();
+        if (typeof data.remainingCredits === "number") setCredits(data.remainingCredits);
+        else if (typeof data.credits === "number") setCredits(data.credits);
+
+        if (!resp.ok) {
+          syncAspectBox(false);
+          studioStageEl.classList.remove("active");
+          statusBoxEl.textContent = JSON.stringify(data, null, 2);
+          return;
+        }
+
+        statusBoxEl.textContent = JSON.stringify(data, null, 2);
+        const immediateUrl = safeUrl(data.videoUrl || data.url || data.outputUrl || "");
+        if (immediateUrl) {
+          setStageProgress(100, tr.stageDoneTitle, tr.stageDoneStep, true);
+          renderVideoResult(immediateUrl);
+          await loadAccountState();
+        } else if (data.jobId) {
+          setStageProgress(28, tr.stageGenerating, tr.stageStep2, false);
+          pollVideoStatus(data.jobId);
+        }
+      } catch (err) {
+        syncAspectBox(false);
+        studioStageEl.classList.remove("active");
+        statusBoxEl.textContent = err.message;
+      } finally {
+        generateBtnEl.disabled = false;
+      }
+    };
+
+    function computeItemBreakdown(item) {
+      const origPrice = Number(item.priceUsd || 0);
+      const finalPrice = Math.max(0.5, Number(origPrice.toFixed(2)));
+      const baseCr = Number(item.baseCredits || 0);
+      const bonusCr = Number(item.bonusCredits || BONUS_CREDITS);
+      const totalCr = baseCr + bonusCr;
+      return { origPrice, finalPrice, baseCr, bonusCr, totalCr };
+    }
+
+    function ensurePayPalSdkLoaded(clientId) {
+      if (window.paypal && window.paypal.Buttons) {
+        return Promise.resolve(window.paypal);
+      }
+      if (!clientId) {
+        return Promise.reject(new Error("PayPal Client ID no configurado en el servidor."));
+      }
+      if (paypalSdkLoadingPromise) return paypalSdkLoadingPromise;
+
+      paypalSdkLoadingPromise = new Promise((resolve, reject) => {
+        const existing = document.querySelector('script[data-seedcloud-paypal="1"]');
+        if (existing) {
+          existing.addEventListener("load", () => resolve(window.paypal));
+          existing.addEventListener("error", () => reject(new Error("Error cargando SDK de PayPal")));
+          return;
+        }
+        const script = document.createElement("script");
+        script.dataset.seedcloudPaypal = "1";
+        script.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(clientId)}&currency=USD&intent=capture&enable-funding=card&components=buttons`;
+        script.async = true;
+        script.onload = () => {
+          if (window.paypal && window.paypal.Buttons) resolve(window.paypal);
+          else reject(new Error("PayPal Buttons no disponible."));
+        };
+        script.onerror = () => reject(new Error("No se pudo cargar el script de PayPal."));
+        document.head.appendChild(script);
+      });
+
+      return paypalSdkLoadingPromise;
+    }
+
+    closePaypalPanelBtnEl.onclick = () => {
+      paypalCheckoutPanelEl.classList.add("hidden");
+      paypalButtonsContainerEl.innerHTML = "";
+    };
+
+    async function creditUserAfterConfirmedPayment({ itemType, item, breakdown, orderId = "", paymentRef = "" }) {
+      const endpoint = itemType === "plan" ? "/api/subscribe-plan" : "/api/buy-package";
+      const idPayload = itemType === "plan" ? { planId: item.id } : { packageId: item.id };
+      const pendingKey = `${itemType}:${item.id}:${orderId || paymentRef || Date.now()}`;
+
+      savePendingPurchase({
+        key: pendingKey,
+        itemType,
+        itemId: item.id,
+        orderId,
+        paymentRef,
+        totalCredits: breakdown.totalCr,
+        createdAt: Date.now()
+      });
+
+      try {
+        const resp = await fetch(endpoint, {
+          method: "POST",
+          headers: authHeaders(),
+          body: JSON.stringify({
+            ...idPayload,
+            orderId: orderId || undefined,
+            paymentRef: paymentRef || orderId || `PAYPAL-${Date.now()}`,
+            paymentConfirmed: true
+          })
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          billingOutputEl.textContent = `Pago recibido; guardamos tus ${formatNum(breakdown.totalCr)} créditos en resguardo para sincronizar: ${data.error || JSON.stringify(data)}`;
+          return;
+        }
+
+        removePendingPurchase(pendingKey);
+        if (typeof data.credits === "number") {
+          setCredits(data.credits);
+        } else if (data.user && typeof data.user.credits === "number") {
+          setCredits(data.user.credits);
+        } else {
+          setCredits(creditsBalance + breakdown.totalCr);
+        }
+
+        billingOutputEl.textContent = JSON.stringify(data, null, 2);
+        await loadAccountState();
+      } catch (err) {
+        billingOutputEl.textContent = `Pago recibido; tus ${formatNum(breakdown.totalCr)} créditos quedaron en resguardo para sincronizar: ${err.message}`;
+      }
+    }
+
+    async function openPayPalCheckoutForItem(itemType, item) {
+      const tr = t();
+      if (!sessionToken && !currentUser) {
+        billingOutputEl.textContent = tr.needLoginBilling;
+        showIntroScreen();
+        return;
+      }
+
+      if (isProcessingPayment) return;
+      isProcessingPayment = true;
+
+      const breakdown = computeItemBreakdown(item);
+
+      paypalCheckoutPanelEl.classList.remove("hidden");
+      paypalSelectedTitleEl.textContent = `${item.name} — $${breakdown.finalPrice.toFixed(2)} USD`;
+      paypalSelectedDetailEl.textContent = `${formatNum(breakdown.baseCr)} + ${formatNum(breakdown.bonusCr)} regalo = ${formatNum(breakdown.totalCr)} créditos`;
+      paypalCheckoutNoticeEl.textContent = "Completa el pago con PayPal o tarjeta de crédito/débito aquí abajo.";
+      paypalButtonsContainerEl.innerHTML = `<div style="font-size:0.86rem; font-weight:800; color:var(--muted);">Cargando cuadro de pago (PayPal y tarjeta)...</div>`;
+      paypalCheckoutPanelEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+      try {
+        const accResp = await fetch("/api/account", { headers: authHeaders() });
+        const accData = await accResp.json();
+        const clientId = (accData && accData.paypalClientId) || window.PAYPAL_CLIENT_ID || "";
+
+        if (!clientId) {
+          paypalCheckoutNoticeEl.textContent = "PayPal/tarjeta aún no está disponible en el servidor. Verifica PAYPAL_CLIENT_ID en tu servidor.";
+          paypalButtonsContainerEl.innerHTML = "";
+          return;
+        }
+
+        const paypalSdk = await ensurePayPalSdkLoaded(clientId);
+        paypalButtonsContainerEl.innerHTML = "";
+
+        paypalSdk.Buttons({
+          style: {
+            layout: "vertical",
+            color: "gold",
+            shape: "rect",
+            label: "pay"
+          },
+          createOrder: async () => {
+            const createResp = await fetch("/api/paypal/create-order", {
+              method: "POST",
+              headers: authHeaders(),
+              body: JSON.stringify({
+                itemType,
+                itemId: item.id,
+                planId: itemType === "plan" ? item.id : undefined,
+                packageId: itemType === "package" ? item.id : undefined,
+                amountUsd: breakdown.finalPrice
+              })
+            });
+            const createData = await createResp.json();
+            if (!createResp.ok || !createData.orderId) {
+              throw new Error(createData.error || "No se pudo crear la orden de PayPal.");
+            }
+            return createData.orderId;
+          },
+          onApprove: async (data) => {
+            paypalButtonsContainerEl.innerHTML = `<div style="font-size:0.86rem; color:var(--yellow); font-weight:800;">Confirmando pago y sumando ${formatNum(breakdown.totalCr)} créditos...</div>`;
+            const capResp = await fetch("/api/paypal/capture-order", {
+              method: "POST",
+              headers: authHeaders(),
+              body: JSON.stringify({
+                orderId: data.orderID,
+                itemType,
+                itemId: item.id,
+                planId: itemType === "plan" ? item.id : undefined,
+                packageId: itemType === "package" ? item.id : undefined
+              })
+            });
+            const capData = await capResp.json();
+            if (!capResp.ok) {
+              await creditUserAfterConfirmedPayment({
+                itemType,
+                item,
+                breakdown,
+                orderId: data.orderID,
+                paymentRef: data.orderID
+              });
+              paypalCheckoutPanelEl.classList.add("hidden");
+              paypalButtonsContainerEl.innerHTML = "";
+              return;
+            }
+
+            const pendingKey = `${itemType}:${item.id}:${data.orderID}`;
+            removePendingPurchase(pendingKey);
+
+            if (typeof capData.credits === "number") {
+              setCredits(capData.credits);
+            } else if (capData.user && typeof capData.user.credits === "number") {
+              setCredits(capData.user.credits);
+            } else {
+              await creditUserAfterConfirmedPayment({
+                itemType,
+                item,
+                breakdown,
+                orderId: data.orderID,
+                paymentRef: data.orderID
+              });
+            }
+
+            paypalCheckoutPanelEl.classList.add("hidden");
+            paypalButtonsContainerEl.innerHTML = "";
+            billingOutputEl.textContent = JSON.stringify(capData, null, 2);
+            await loadAccountState();
+          },
+          onCancel: () => {
+            billingOutputEl.textContent = "Pago cancelado. No se realizó ningún cargo.";
+          },
+          onError: (err) => {
+            billingOutputEl.textContent = `PayPal: ${err && err.message ? err.message : "Error en el pago"}`;
+          }
+        }).render("#paypalButtonsContainer");
+      } catch (err) {
+        paypalButtonsContainerEl.innerHTML = `<div style="font-size:0.84rem; color:var(--danger);">${err.message}</div>`;
+      } finally {
+        isProcessingPayment = false;
+      }
+    }
+
+    function renderPlans(plansList) {
+      latestPlans = Array.isArray(plansList) && plansList.length ? plansList : FALLBACK_PLANS;
+      const tr = t();
+      plansGridEl.innerHTML = "";
+      latestPlans.forEach((plan) => {
+        const b = computeItemBreakdown(plan);
+        const priceHtml = `$${plan.priceUsd} USD`;
+
+        const box = document.createElement("div");
+        box.className = "plan-box";
+        box.innerHTML = `
+          <div>
+            <div style="font-size:0.8rem; color:var(--muted); font-weight:800;">${plan.tier || "Plan"}</div>
+            <div style="font-size:1.05rem; font-weight:900; margin-top:2px;">${plan.name}</div>
+            <div class="plan-price" style="margin-top:6px;">${priceHtml}</div>
+            <div style="font-size:0.88rem; font-weight:800; margin-top:8px;">${formatNum(b.baseCr)} ${tr.creditsLine}</div>
+            <div class="bonus-pill">+${formatNum(b.bonusCr)} ${tr.bonusSuffix}</div>
+            <div style="font-size:0.84rem; color:var(--yellow); font-weight:900; margin-top:6px;">${formatNum(b.totalCr)} ${tr.creditsLine} ${tr.totalSuffix}</div>
+          </div>
+          <button type="button" data-plan-id="${plan.id}">${tr.activatePlan} ${plan.name}</button>
+        `;
+        plansGridEl.appendChild(box);
+      });
+
+      plansGridEl.querySelectorAll("[data-plan-id]").forEach((btn) => {
+        btn.onclick = () => {
+          const plan = latestPlans.find((p) => p.id === btn.getAttribute("data-plan-id"));
+          if (!plan) return;
+          openPayPalCheckoutForItem("plan", plan);
+        };
+      });
+    }
+
+    function renderPackages(packagesList) {
+      latestPackages = Array.isArray(packagesList) && packagesList.length ? packagesList : FALLBACK_PACKAGES;
+      const tr = t();
+      packagesGridEl.innerHTML = "";
+      latestPackages.forEach((pkg) => {
+        const b = computeItemBreakdown(pkg);
+        const priceHtml = `$${pkg.priceUsd} USD`;
+
+        const box = document.createElement("div");
+        box.className = "plan-box";
+        box.innerHTML = `
+          <div>
+            <div style="font-size:0.78rem; color:var(--muted); font-weight:800;">${pkg.tier || "Paquete"}</div>
+            <div class="plan-price">${priceHtml}</div>
+            <div style="font-size:0.88rem; font-weight:800; margin-top:8px;">${formatNum(b.baseCr)} ${tr.creditsLine}</div>
+            <div class="bonus-pill">+${formatNum(b.bonusCr)} ${tr.bonusSuffix}</div>
+            <div style="font-size:0.84rem; color:var(--yellow); font-weight:900; margin-top:6px;">${formatNum(b.totalCr)} ${tr.creditsLine} ${tr.totalSuffix}</div>
+          </div>
+          <button type="button" data-pkg-id="${pkg.id}">${tr.buyPkg} $${pkg.priceUsd}</button>
+        `;
+        packagesGridEl.appendChild(box);
+      });
+
+      packagesGridEl.querySelectorAll("[data-pkg-id]").forEach((btn) => {
+        btn.onclick = () => {
+          const pkg = latestPackages.find((p) => p.id === btn.getAttribute("data-pkg-id"));
+          if (!pkg) return;
+          openPayPalCheckoutForItem("package", pkg);
+        };
+      });
+    }
+
+    async function loadAccountState() {
+      try {
+        const resp = await fetch("/api/account", { headers: authHeaders() });
+        const data = await resp.json();
+        if (resp.ok) {
+          if (data.user || data.account) {
+            currentUser = { ...currentUser, ...(data.user || data.account) };
+          }
+          if (data.adminRatesPerSecond) adminRates = data.adminRatesPerSecond;
+          if (data.ratesPerSecond) publicRates = data.ratesPerSecond;
+          if (data.rates && data.rates.public) publicRates = data.rates.public;
+          if (data.rates && data.rates.admin) adminRates = data.rates.admin;
+
+          if (currentUser && typeof currentUser.credits === "number") setCredits(currentUser.credits);
+          else if (typeof data.credits === "number") setCredits(data.credits);
+
+          renderPlans(data.plans || FALLBACK_PLANS);
+          renderPackages(data.packages || FALLBACK_PACKAGES);
+          renderProjects(data.scenes || data.projects || []);
+          syncAuthUi();
+          syncPendingRecoveryBanner();
+
+          if (currentUser || sessionToken) {
+            showMainApp();
+            if (getPendingPurchases().length) {
+              await syncPendingPurchases();
+            }
+          } else {
+            showIntroScreen();
+          }
+          return;
+        }
+      } catch (_) {}
+
+      renderPlans(FALLBACK_PLANS);
+      renderPackages(FALLBACK_PACKAGES);
+      syncPendingRecoveryBanner();
+      if (currentUser || sessionToken) {
+        syncAuthUi();
+        showMainApp();
+      } else {
+        renderProjects([]);
+        syncAuthUi();
+        showIntroScreen();
+      }
+    }
+
+    syncEyeToggle();
+    renderPickerList();
+    applyLanguage(currentLang);
+    loadAccountState();
+  </script>
+</body>
+</html>
