@@ -2508,7 +2508,7 @@ function pollVideoStatus(jobId, taskId = "") {
           studioStageEl.classList.remove("active");
           statusBoxEl.textContent = JSON.stringify(data, null, 2);
         }
-        }
+        
       } catch (err) {
         syncAspectBox(false);
         studioStageEl.classList.remove("active");
