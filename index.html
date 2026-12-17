@@ -579,7 +579,7 @@
       border: 1px solid var(--yellow);
       font-size: 22px;
       font-weight: 900;
--webkit-text-stroke: 1px var(--yellow-text);
+      -webkit-text-stroke: 1px var(--yellow-text);
       line-height: 1;
       display: grid;
       place-items: center;
@@ -1690,7 +1690,9 @@
     let creditsBalance = 0;
     let pollTimer = null;
     let introMode = "register";
-const introScreenEl = document.getElementById("introScreen");
+    let lastSubmittedPrompt = "";
+
+    const introScreenEl = document.getElementById("introScreen");
     const introDemoVideoEl = document.getElementById("introDemoVideo");
     const mainAppShellEl = document.getElementById("mainAppShell");
     const introTabRegisterEl = document.getElementById("introTabRegister");
@@ -1800,6 +1802,18 @@ const introScreenEl = document.getElementById("introScreen");
       return Boolean(currentUser && (currentUser.isAdmin || currentUser.role === "admin"));
     }
 
+    function restoreFormatIdleView() {
+      const tr = t();
+      formatStageBoxEl.classList.remove("loading");
+      formatStageBoxEl.innerHTML = `
+        <div class="format-idle-label" id="formatIdleText">${tr.formatIdleText}</div>
+        <div class="color-loader-wrap">
+          <div class="rainbow-circle-loader" aria-hidden="true"></div>
+          <div class="color-loader-text" id="colorLoaderText">${tr.colorLoaderText}</div>
+        </div>
+      `;
+    }
+
     function syncAspectBox(isLoadingState = false) {
       const ratio = aspectSelectEl.value || "9:16";
       const tr = t();
@@ -1815,8 +1829,7 @@ const introScreenEl = document.getElementById("introScreen");
     }
 
     aspectSelectEl.addEventListener("change", () => syncAspectBox(formatStageBoxEl.classList.contains("loading")));
-
-    function getPendingPurchases() {
+function getPendingPurchases() {
       try {
         const list = JSON.parse(localStorage.getItem(PENDING_PURCHASES_KEY) || "[]");
         return Array.isArray(list) ? list : [];
@@ -2019,8 +2032,12 @@ const introScreenEl = document.getElementById("introScreen");
       generateBtnEl.textContent = tr.generateBtn;
       document.getElementById("previewPromptBtn").textContent = tr.previewBtn;
 
-      formatIdleTextEl.textContent = tr.formatIdleText;
-      colorLoaderTextEl.textContent = tr.colorLoaderText;
+      if (!formatStageBoxEl.querySelector("video")) {
+        const idleEl = document.getElementById("formatIdleText");
+        const loaderTxtEl = document.getElementById("colorLoaderText");
+        if (idleEl) idleEl.textContent = tr.formatIdleText;
+        if (loaderTxtEl) loaderTxtEl.textContent = tr.colorLoaderText;
+      }
       statusBoxEl.textContent = tr.readyStatus;
 
       document.getElementById("saveCharTitle").textContent = tr.saveCharTitle;
@@ -2341,7 +2358,8 @@ const introScreenEl = document.getElementById("introScreen");
         btn.onclick = () => removeCharacterByTag(btn.getAttribute("data-remove-tag"));
       });
     }
-pickCharImageBtnEl.onclick = () => charImageFileEl.click();
+
+    pickCharImageBtnEl.onclick = () => charImageFileEl.click();
 
     charImageFileEl.onchange = async () => {
       const tr = t();
@@ -2474,6 +2492,7 @@ pickCharImageBtnEl.onclick = () => charImageFileEl.click();
       if (!src) return;
       const ratio = aspectSelectEl.value || "9:16";
       const ratioClass = ratio === "16:9" ? "ratio-16-9" : ratio === "1:1" ? "ratio-1-1" : "";
+
       if (typeof formatBoxStatusEl !== "undefined" && formatBoxStatusEl) {
         formatBoxStatusEl.innerHTML =
           '<button type="button" id="downloadResultVideoBtn" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:10px;border:none;background:#f5c400;color:#111;font-weight:700;font-size:14px;cursor:pointer;">' +
@@ -2483,12 +2502,17 @@ pickCharImageBtnEl.onclick = () => charImageFileEl.click();
           dlBtn.addEventListener("click", () => downloadGeneratedVideo(src));
         }
       }
-      mediaBoxEl.innerHTML =
-        `<video class="video-916-player ${ratioClass}" src="${src}" controls playsinline autoplay style="width:100%;height:100%;object-fit:contain;"></video>`;
+
+      formatStageBoxEl.classList.remove("loading");
+      formatStageBoxEl.innerHTML = `
+        <video class="video-916-player ${ratioClass}" src="${src}" controls playsinline autoplay loop style="width:100%;height:100%;object-fit:contain;margin:0;border:none;border-radius:0;"></video>
+      `;
+      mediaBoxEl.innerHTML = "";
     }
 
     document.getElementById("previewPromptBtn").onclick = () => {
       const calc = calculateVideoCost();
+      statusBoxEl.style.display = "";
       statusBoxEl.textContent = JSON.stringify({
         sceneType: sceneTypeSelectEl.value,
         aspectRatio: aspectSelectEl.value,
@@ -2537,16 +2561,27 @@ pickCharImageBtnEl.onclick = () => charImageFileEl.click();
             stopPolling();
             setStageProgress(100, t().stageDoneTitle, t().stageDoneStep, true);
             renderVideoResult(readyUrl);
-            statusBoxEl.textContent = JSON.stringify(data, null, 2);
+            statusBoxEl.style.display = "none";
+            statusBoxEl.textContent = "";
+            lastSubmittedPrompt = "";
             await loadAccountState();
           } else if (data.status === "failed") {
             stopPolling();
+            restoreFormatIdleView();
             syncAspectBox(false);
             studioStageEl.classList.remove("active");
-            statusBoxEl.textContent = JSON.stringify(data, null, 2);
+            if (lastSubmittedPrompt && !promptInputEl.value.trim()) {
+              promptInputEl.value = lastSubmittedPrompt;
+            }
+            statusBoxEl.style.display = "";
+            statusBoxEl.textContent = data.error || data.message || "Error al generar el video.";
             await loadAccountState();
           }
         } catch (err) {
+          if (lastSubmittedPrompt && !promptInputEl.value.trim()) {
+            promptInputEl.value = lastSubmittedPrompt;
+          }
+          statusBoxEl.style.display = "";
           statusBoxEl.textContent = err.message;
         }
       }, 4500);
@@ -2555,6 +2590,7 @@ pickCharImageBtnEl.onclick = () => charImageFileEl.click();
     generateBtnEl.onclick = async () => {
       const tr = t();
       if (!sessionToken && !currentUser) {
+        statusBoxEl.style.display = "";
         statusBoxEl.textContent = "Inicia sesión primero.";
         showIntroScreen();
         return;
@@ -2562,13 +2598,20 @@ pickCharImageBtnEl.onclick = () => charImageFileEl.click();
 
       const prompt = promptInputEl.value.trim();
       if (!prompt) {
+        statusBoxEl.style.display = "";
         statusBoxEl.textContent = "Escribe un guion o descripción primero.";
         return;
       }
 
+      lastSubmittedPrompt = prompt;
+      promptInputEl.value = "";
+
       const calc = calculateVideoCost();
       generateBtnEl.disabled = true;
       mediaBoxEl.innerHTML = "";
+      statusBoxEl.style.display = "none";
+      statusBoxEl.textContent = "";
+      restoreFormatIdleView();
       studioStageEl.classList.add("active");
       setStageProgress(18, tr.stageGenerating, `${tr.stageStep1Prefix} (${calc.duration}s · ${calc.resolution})`, false);
       renderMatchedReferences(prompt);
@@ -2594,10 +2637,16 @@ pickCharImageBtnEl.onclick = () => charImageFileEl.click();
 
         if (!resp.ok) {
           stopPolling();
+          restoreFormatIdleView();
           syncAspectBox(false);
           studioStageEl.classList.remove("active");
 
+          if (lastSubmittedPrompt && !promptInputEl.value.trim()) {
+            promptInputEl.value = lastSubmittedPrompt;
+          }
+
           const errMsg = data.error || data.message || "No tienes créditos suficientes para generar este video.";
+          statusBoxEl.style.display = "";
           statusBoxEl.textContent = errMsg;
 
           const isInsufficientCredits =
@@ -2621,9 +2670,9 @@ pickCharImageBtnEl.onclick = () => charImageFileEl.click();
         const immediateUrl = safeUrl(data.videoUrl || data.url || data.outputUrl || "");
 
         if (immediateUrl) {
-          if (typeof statusBoxEl !== "undefined" && statusBoxEl) {
-            statusBoxEl.style.display = "none";
-          }
+          statusBoxEl.style.display = "none";
+          statusBoxEl.textContent = "";
+          lastSubmittedPrompt = "";
           setStageProgress(100, tr.stageDoneTitle, tr.stageDoneStep, true);
           renderVideoResult(immediateUrl);
           await loadAccountState();
@@ -2632,13 +2681,23 @@ pickCharImageBtnEl.onclick = () => charImageFileEl.click();
           pollVideoStatus(data.jobId, currentTaskId);
         } else {
           stopPolling();
+          restoreFormatIdleView();
           syncAspectBox(false);
           studioStageEl.classList.remove("active");
-          statusBoxEl.textContent = JSON.stringify(data, null, 2);
+          if (lastSubmittedPrompt && !promptInputEl.value.trim()) {
+            promptInputEl.value = lastSubmittedPrompt;
+          }
+          statusBoxEl.style.display = "";
+          statusBoxEl.textContent = "No se recibió el video del servidor.";
         }
       } catch (err) {
+        restoreFormatIdleView();
         syncAspectBox(false);
         studioStageEl.classList.remove("active");
+        if (lastSubmittedPrompt && !promptInputEl.value.trim()) {
+          promptInputEl.value = lastSubmittedPrompt;
+        }
+        statusBoxEl.style.display = "";
         statusBoxEl.textContent = err.message;
       } finally {
         generateBtnEl.disabled = false;
