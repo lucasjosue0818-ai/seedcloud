@@ -894,7 +894,9 @@
       width: 18%;
       background: var(--yellow);
       transition: width 0.4s ease;
-    }.ref-strip {
+    }
+
+    .ref-strip {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
@@ -1101,8 +1103,11 @@
     <div class="intro-shell">
       <div class="intro-showcase">
         <span class="intro-showcase-badge" id="introDemoBadge">Seedanse 2.5 · Vista previa</span>
-        <h2 class="intro-showcase-title" id="introDemoTitle">Mira cómo genera videos Seedanse 2.5</h2><p class="intro-showcase-sub" id="introDemoSub">Toca el video para reproducirlo y ver el estilo de escenas en formato horizontal antes de iniciar sesión.</p>
-<div class="intro-video-frame"><video id="introDemoVideo" src="/WhatsApp%20Video%202026-12-16%20at%201.00.22%20PM.mp4" controls muted loop playsinline preload="metadata"></video></div>
+        <h2 class="intro-showcase-title" id="introDemoTitle">Mira cómo genera videos Seedanse 2.5</h2>
+        <p class="intro-showcase-sub" id="introDemoSub">Toca el video para reproducirlo y ver el estilo de escenas en formato horizontal antes de iniciar sesión.</p>
+        <div class="intro-video-frame">
+          <video id="introDemoVideo" src="/WhatsApp%20Video%202026-12-16%20at%201.00.22%20PM.mp4" controls muted loop playsinline preload="metadata"></video>
+        </div>
       </div>
 
       <div class="intro-card">
@@ -1313,7 +1318,7 @@
               <div class="upload-inline">
                 <button type="button" id="pickCharImageBtn" class="plus-upload-btn" title="Subir imagen">+</button>
                 <input id="charImageFile" type="file" accept="image/*" style="display:none;" />
-                <img id="charImagePreview" src="" alt="Vista previa" style="display:none; width:40px; height:40px; object-fit:cover; border-radius:8px; border:1px solid var(--border);" />
+                <img id="charImagePreview" src="" alt="Vista previa" style="display:none; width:40px; height:40px; object-fit:cover; border-radius:8px; border:1px solid var(--border);" onerror="this.style.display='none';" />
                 <div id="uploadStatusText" style="font-size:0.82rem; font-weight:800; color:var(--muted); flex:1;">Subir imagen con +</div>
               </div>
               <input id="charImageUrl" type="hidden" />
@@ -1382,7 +1387,7 @@
     </section>
   </div>
 <script>
-    const CHARS_STORAGE_KEY = "seedcloud_characters_v3";
+    const CHARS_STORAGE_PREFIX = "seedcloud_characters_v4_";
     const LANG_STORAGE_KEY = "seedcloud_lang_v3";
     const TOKEN_STORAGE_KEY = "seedcloud_session_token_v1";
     const PENDING_PURCHASES_KEY = "seedcloud_pending_purchases_v1";
@@ -1556,7 +1561,9 @@
         menuShareSub: "Share subscription link",
         menuLogout: "Sign out"
       }
-    };function detectInitialLang() {
+    };
+
+    function detectInitialLang() {
       const saved = localStorage.getItem(LANG_STORAGE_KEY);
       if (saved === "es" || saved === "en") return saved;
       const navLang = (navigator.language || navigator.userLanguage || "").toLowerCase();
@@ -1618,18 +1625,44 @@
       return "";
     }
 
-    let characters = JSON.parse(localStorage.getItem(CHARS_STORAGE_KEY) || "[]").map((c) => ({
-      tag: String(c?.tag || ""),
-      imageUrl: safeUrl(c?.imageUrl)
-    }));
+    function getUserScopeKey(userObj) {
+      const idPart = String(userObj?.id || userObj?.email || "").trim().toLowerCase();
+      return idPart ? idPart.replace(/[^a-z0-9@._-]/g, "_") : "";
+    }
+
+    function loadCharactersForCurrentUser() {
+      const scope = getUserScopeKey(currentUser);
+      if (!scope) {
+        characters = [];
+        return;
+      }
+      try {
+        const raw = JSON.parse(localStorage.getItem(`${CHARS_STORAGE_PREFIX}${scope}`) || "[]");
+        characters = Array.isArray(raw)
+          ? raw.map((c) => ({
+              tag: String(c?.tag || ""),
+              imageUrl: safeUrl(c?.imageUrl)
+            }))
+          : [];
+      } catch (_) {
+        characters = [];
+      }
+    }
+
+    function saveCharactersForCurrentUser() {
+      const scope = getUserScopeKey(currentUser);
+      if (!scope) return;
+      localStorage.setItem(`${CHARS_STORAGE_PREFIX}${scope}`, JSON.stringify(characters));
+    }
+
+    let characters = [];
     let savedProjects = [];
     let latestPlans = FALLBACK_PLANS;
     let latestPackages = FALLBACK_PACKAGES;
     let creditsBalance = 0;
     let pollTimer = null;
     let introMode = "register";
-
-    const introScreenEl = document.getElementById("introScreen");
+const introScreenEl = document.getElementById("introScreen");
     const introDemoVideoEl = document.getElementById("introDemoVideo");
     const mainAppShellEl = document.getElementById("mainAppShell");
     const introTabRegisterEl = document.getElementById("introTabRegister");
@@ -1680,7 +1713,6 @@
     const sceneTypeSelectEl = document.getElementById("sceneTypeSelect");
     const estimatedCostTextEl = document.getElementById("estimatedCostText");
     const rateDetailTextEl = document.getElementById("rateDetailText");
-
     const formatBoxTitleEl = document.getElementById("formatBoxTitle");
     const formatBoxStatusEl = document.getElementById("formatBoxStatus");
     const formatStageBoxEl = document.getElementById("formatStageBox");
@@ -1895,7 +1927,7 @@
       profileNameTextEl.textContent = label;
       const photoUrl = safeUrl(currentUser?.avatarUrl || currentUser?.picture || "");
       if (photoUrl) {
-        profileAvatarCircleEl.innerHTML = `<img src="${photoUrl}" alt="${label}" />`;
+        profileAvatarCircleEl.innerHTML = `<img src="${photoUrl}" alt="${label}" onerror="this.style.display='none';" />`;
       } else {
         profileAvatarCircleEl.textContent = initial;
       }
@@ -2042,6 +2074,7 @@
           email: (userObj && userObj.email) || email,
           name: name || (userObj && (userObj.name || userObj.fullName)) || ""
         };
+        loadCharactersForCurrentUser();
 
         if (typeof data.credits === "number") setCredits(data.credits);
         introPasswordInputEl.value = "";
@@ -2060,8 +2093,11 @@
     function doLogout() {
       sessionToken = "";
       currentUser = null;
+      characters = [];
+      savedProjects = [];
       localStorage.removeItem(TOKEN_STORAGE_KEY);
       setCredits(0);
+      renderPickerList();
       renderProjects([]);
       syncAuthUi();
       showIntroScreen();
@@ -2197,7 +2233,9 @@
             renderProjects(data.scenes || []);
           }
         };
-      });projectsOutputEl.textContent = `${tr.totalProjectsPrefix} ${savedProjects.length}`;
+      });
+
+      projectsOutputEl.textContent = `${tr.totalProjectsPrefix} ${savedProjects.length}`;
     }
 
     function calculateVideoCost() {
@@ -2246,7 +2284,7 @@
         row.className = "picker-row";
         row.innerHTML = `
           <div class="picker-left">
-            ${imgSrc ? `<img src="${imgSrc}" alt="${c.tag}" />` : ""}
+            ${imgSrc ? `<img src="${imgSrc}" alt="${c.tag}" onerror="this.style.display='none';" />` : ""}
             <span style="font-size:0.84rem; font-weight:800; color:var(--yellow);">${c.tag}</span>
           </div>
           <button type="button" class="small" data-insert-tag="${c.tag}">${tr.addBtn}</button>
@@ -2258,8 +2296,7 @@
         btn.onclick = () => insertTagIntoPrompt(btn.getAttribute("data-insert-tag"));
       });
     }
-
-    pickCharImageBtnEl.onclick = () => charImageFileEl.click();
+pickCharImageBtnEl.onclick = () => charImageFileEl.click();
 
     charImageFileEl.onchange = async () => {
       const tr = t();
@@ -2306,7 +2343,7 @@
       if (idx >= 0) characters[idx] = entry;
       else characters.push(entry);
 
-      localStorage.setItem(CHARS_STORAGE_KEY, JSON.stringify(characters));
+      saveCharactersForCurrentUser();
       charTagEl.value = "";
       charImageUrlEl.value = "";
       charImageFileEl.value = "";
@@ -2342,67 +2379,68 @@
         img.src = src;
         img.alt = c.tag;
         img.title = c.tag;
+        img.onerror = function () { this.style.display = "none"; };
         stageRefStripEl.appendChild(img);
       });
     }
 
-   async function downloadGeneratedVideo(videoUrl) {
-  const cleanUrl = safeUrl(videoUrl);
-  if (!cleanUrl) return;
-  const filename = "seedcloud-video.mp4";
-  try {
-    const resp = await fetch(cleanUrl);
-    if (!resp.ok) throw new Error("No se pudo descargar el archivo");
-    const blob = await resp.blob();
-    const mp4File = new File([blob], filename, { type: "video/mp4" });
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+    async function downloadGeneratedVideo(videoUrl) {
+      const cleanUrl = safeUrl(videoUrl);
+      if (!cleanUrl) return;
+      const filename = "seedcloud-video.mp4";
+      try {
+        const resp = await fetch(cleanUrl);
+        if (!resp.ok) throw new Error("No se pudo descargar el archivo");
+        const blob = await resp.blob();
+        const mp4File = new File([blob], filename, { type: "video/mp4" });
+        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
 
-    if (isMobile && navigator.canShare && navigator.canShare({ files: [mp4File] })) {
-      await navigator.share({
-        files: [mp4File],
-        title: "Video generado",
-        text: "Guardar video"
-      });
-      return;
+        if (isMobile && navigator.canShare && navigator.canShare({ files: [mp4File] })) {
+          await navigator.share({
+            files: [mp4File],
+            title: "Video generado",
+            text: "Guardar video"
+          });
+          return;
+        }
+
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+      } catch (err) {
+        const a = document.createElement("a");
+        a.href = cleanUrl;
+        a.download = filename;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
     }
 
-    const blobUrl = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = blobUrl;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
-  } catch (err) {
-    const a = document.createElement("a");
-    a.href = cleanUrl;
-    a.download = filename;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  }
-}
-
-function renderVideoResult(videoUrl) {
-  const src = safeUrl(videoUrl);
-  if (!src) return;
-  const ratio = aspectSelectEl.value || "9:16";
-  const ratioClass = ratio === "16:9" ? "ratio-16-9" : ratio === "1:1" ? "ratio-1-1" : "";
-  if (typeof formatBoxStatusEl !== "undefined" && formatBoxStatusEl) {
-    formatBoxStatusEl.innerHTML =
-      '<button type="button" id="downloadResultVideoBtn" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:10px;border:none;background:#f5c400;color:#111;font-weight:700;font-size:14px;cursor:pointer;">' +
-      '<span>↓</span><span>Descargar</span></button>';
-    const dlBtn = document.getElementById("downloadResultVideoBtn");
-    if (dlBtn) {
-      dlBtn.addEventListener("click", () => downloadGeneratedVideo(src));
+    function renderVideoResult(videoUrl) {
+      const src = safeUrl(videoUrl);
+      if (!src) return;
+      const ratio = aspectSelectEl.value || "9:16";
+      const ratioClass = ratio === "16:9" ? "ratio-16-9" : ratio === "1:1" ? "ratio-1-1" : "";
+      if (typeof formatBoxStatusEl !== "undefined" && formatBoxStatusEl) {
+        formatBoxStatusEl.innerHTML =
+          '<button type="button" id="downloadResultVideoBtn" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:10px;border:none;background:#f5c400;color:#111;font-weight:700;font-size:14px;cursor:pointer;">' +
+          '<span>↓</span><span>Descargar</span></button>';
+        const dlBtn = document.getElementById("downloadResultVideoBtn");
+        if (dlBtn) {
+          dlBtn.addEventListener("click", () => downloadGeneratedVideo(src));
+        }
+      }
+      mediaBoxEl.innerHTML =
+        `<video class="video-916-player ${ratioClass}" src="${src}" controls playsinline autoplay style="width:100%;height:100%;object-fit:contain;"></video>`;
     }
-  }
-  mediaBoxEl.innerHTML =
-    `<video class="video-916-player ${ratioClass}" src="${src}" controls playsinline autoplay style="width:100%;height:100%;object-fit:contain;"></video>`;
-}
 
     document.getElementById("previewPromptBtn").onclick = () => {
       const calc = calculateVideoCost();
@@ -2424,7 +2462,8 @@ function renderVideoResult(videoUrl) {
         pollTimer = null;
       }
     }
-function pollVideoStatus(jobId, taskId = "") {
+
+    function pollVideoStatus(jobId, taskId = "") {
       stopPolling();
       let ticks = 0;
       pollTimer = setInterval(async () => {
@@ -2441,7 +2480,7 @@ function pollVideoStatus(jobId, taskId = "") {
           const statusUrl = `/api/video-status/${encodeURIComponent(jobId)}${
             taskId ? `?taskId=${encodeURIComponent(taskId)}` : ""
           }`;
-          const resp = await fetch(statusUrl,  {
+          const resp = await fetch(statusUrl, {
             headers: authHeaders()
           });
           const data = await resp.json();
@@ -2508,7 +2547,7 @@ function pollVideoStatus(jobId, taskId = "") {
         if (typeof data.remainingCredits === "number") setCredits(data.remainingCredits);
         else if (typeof data.credits === "number") setCredits(data.credits);
 
-       if (!resp.ok) {
+        if (!resp.ok) {
           stopPolling();
           syncAspectBox(false);
           studioStageEl.classList.remove("active");
@@ -2552,7 +2591,6 @@ function pollVideoStatus(jobId, taskId = "") {
           studioStageEl.classList.remove("active");
           statusBoxEl.textContent = JSON.stringify(data, null, 2);
         }
-        
       } catch (err) {
         syncAspectBox(false);
         studioStageEl.classList.remove("active");
@@ -2849,6 +2887,8 @@ function pollVideoStatus(jobId, taskId = "") {
         if (resp.ok) {
           if (data.user || data.account) {
             currentUser = { ...currentUser, ...(data.user || data.account) };
+            loadCharactersForCurrentUser();
+            renderPickerList();
           }
           if (data.adminRatesPerSecond) adminRates = data.adminRatesPerSecond;
           if (data.ratesPerSecond) publicRates = data.ratesPerSecond;
