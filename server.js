@@ -556,6 +556,22 @@ function getPublicBaseUrl(req) {
 function extractVideoUrl(dataObj) {
   if (!dataObj || typeof dataObj !== "object") return null;
   const d = dataObj.data || dataObj;
+  const out = d.output || dataObj.output;
+  return (
+    (out && typeof out === "object" && (out.media || out.video_url || out.url)) ||
+    d.media ||
+    d.media_url ||
+    d.video_url ||
+    d.result_url ||
+    d.output_url ||
+    d.url ||
+    (Array.isArray(d.videos) && d.videos[0] && (d.videos[0].url || d.videos[0].video_url || d.videos[0].media)) ||
+    (Array.isArray(d.output) && d.output[0] && (d.output[0].url || d.output[0].video_url || d.output[0].media)) ||
+    null
+  );
+}
+  if (!dataObj || typeof dataObj !== "object") return null;
+  const d = dataObj.data || dataObj;
   return (
     d.video_url ||
     d.result_url ||
@@ -1237,7 +1253,7 @@ app.get("/api/video-status/:jobId", async (req, res) => {
 
     const user = store.users[job.userId] || getAuthenticatedUser(store, req);
 
-    if ((job.status === "completed" || job.status === "failed") && job.videoUrl) {
+    if ((job.status === "completed" || job.status === "failed") {
       return res.json({
         success: true,
         ...job,
