@@ -476,7 +476,9 @@ async function capturePayPalOrder(orderId) {
       ));
 
   if (!isCompleted) {
-    throw new Error(`El pago en PayPal no quedó completado (estado: ${captureData.status || "desconocido"}).`);
+    throw new Error(
+      `El pago en PayPal no quedó completado (estado: ${captureData.status || "desconocido"}).`
+    );
   }
 
   return captureData;
@@ -553,34 +555,103 @@ function getPublicBaseUrl(req) {
   return `${proto}://${host}`;
 }
 
+function pickUrlFromValue(val) {
+  if (!val) return null;
+  if (typeof val === "string") {
+    const trimmed = val.trim();
+    return /^https?:\/\//i.test(trimmed) ? trimmed : null;
+  }
+  if (Array.isArray(val)) {
+    for (const item of val) {
+      const found = pickUrlFromValue(item);
+      if (found) return found;
+    }
+    return null;
+  }
+  if (typeof val === "object") {
+    const priorityKeys = [
+      "video_url",
+      "videoUrl",
+      "media_url",
+      "mediaUrl",
+      "result_url",
+      "resultUrl",
+      "output_url",
+      "outputUrl",
+      "download_url",
+      "downloadUrl",
+      "stream_url",
+      "streamUrl",
+      "media",
+      "video",
+      "result",
+      "url",
+      "src"
+    ];
+    for (const key of priorityKeys) {
+      if (val[key] !== undefined && val[key] !== null) {
+        const found = pickUrlFromValue(val[key]);
+        if (found) return found;
+      }
+    }
+  }
+  return null;
+}
+
 function extractVideoUrl(dataObj) {
   if (!dataObj || typeof dataObj !== "object") return null;
-  const d = dataObj.data || dataObj;
-  const out = d.output || dataObj.output;
+  const d = dataObj.data && typeof dataObj.data === "object" ? dataObj.data : dataObj;
+  const out =
+    (d.output && typeof d.output === "object" ? d.output : null) ||
+    (dataObj.output && typeof dataObj.output === "object" ? dataObj.output : null);
+
   return (
-    (out && typeof out === "object" && (out.media || out.video_url || out.url)) ||
-    d.media ||
-    d.media_url ||
-    d.video_url ||
-    d.result_url ||
-    d.output_url ||
-    d.url ||
-    (Array.isArray(d.videos) && d.videos[0] && (d.videos[0].url || d.videos[0].video_url || d.videos[0].media)) ||
-    (Array.isArray(d.output) && d.output[0] && (d.output[0].url || d.output[0].video_url || d.output[0].media)) ||
+    pickUrlFromValue(out) ||
+    pickUrlFromValue(d.videos) ||
+    pickUrlFromValue(d.output) ||
+    pickUrlFromValue(d.result) ||
+    pickUrlFromValue(d.video) ||
+    pickUrlFromValue(d.media) ||
+    pickUrlFromValue(d.media_url) ||
+    pickUrlFromValue(d.video_url) ||
+    pickUrlFromValue(d.result_url) ||
+    pickUrlFromValue(d.output_url) ||
+    pickUrlFromValue(d.url) ||
+    pickUrlFromValue(dataObj) ||
     null
   );
 }
- 
+
+function extractRawStatus(dataObj, currentObj) {
+  const sources = [currentObj, dataObj && dataObj.data, dataObj];
+  for (const src of sources) {
+    if (!src || typeof src !== "object") continue;
+    const candidate =
+      src.status ||
+      src.state ||
+      src.task_status ||
+      src.job_status ||
+      src.phase ||
+      "";
+    if (typeof candidate === "string" && candidate.trim()) {
+      return candidate.trim();
+    }
+  }
+  return "";
+}
 
 function normalizeJobStatus(rawStatus, hasVideoUrl) {
   const s = String(rawStatus || "").toLowerCase();
-  if (hasVideoUrl || ["completed", "succeeded", "success", "done", "finished"].includes(s)) {
+  if (
+    hasVideoUrl ||
+    ["completed", "succeeded", "success", "done", "finished", "complete"].includes(s)
+  ) {
     return "completed";
   }
-  if (["failed", "error", "cancelled", "canceled"].includes(s)) {
+  if (["failed", "error", "cancelled", "canceled", "fail"].includes(s)) {
     return "failed";
   }
-  if (["running", "processing", "in_progress"].includes(s)) {
+  if (["running", "processing", "in_progress", "generating", "active"].includes(s)) {
     return "processing";
   }
   return "queued";
@@ -1094,12 +1165,12 @@ app.post("/api/generate-video", async (req, res) => {
 
     user.credits -= requiredCredits;
 
-    const taskObj = createData.data || createData;
+    const taskObj = createData.data && typeof createData.data === "object" ? createData.data : createData;
     const providerTaskId = taskObj.task_id || taskObj.id || `local_${Date.now()}`;
     const localJobId = `job_${crypto.randomBytes(8).toString("hex")}`;
     const initialVideoUrl = extractVideoUrl(createData);
     const initialStatus = normalizeJobStatus(
-      taskObj.status || taskObj.state,
+      extractRawStatus(createData, taskObj),
       Boolean(initialVideoUrl)
     );
 
@@ -1207,10 +1278,10 @@ app.get("/api/video-status/:jobId", async (req, res) => {
         });
       }
 
-      const current = statusData.data || statusData;
+      const current = statusData.data && typeof statusData.data === "object" ? statusData.data : statusData;
       const videoUrl = extractVideoUrl(statusData);
       const normalized = normalizeJobStatus(
-        current.status || current.state,
+        extractRawStatus(statusData, current),
         Boolean(videoUrl)
       );
 
@@ -1242,7 +1313,7 @@ app.get("/api/video-status/:jobId", async (req, res) => {
 
     const user = store.users[job.userId] || getAuthenticatedUser(store, req);
 
-    if ((job.status === "completed" || job.status === "failed") {
+    if ((job.status === "completed" || job.status === "failed") && job.videoUrl) {
       return res.json({
         success: true,
         ...job,
@@ -1273,10 +1344,10 @@ app.get("/api/video-status/:jobId", async (req, res) => {
       });
     }
 
-    const current = statusData.data || statusData;
+    const current = statusData.data && typeof statusData.data === "object" ? statusData.data : statusData;
     const videoUrl = extractVideoUrl(statusData);
     const normalized = normalizeJobStatus(
-      current.status || current.state,
+      extractRawStatus(statusData, current),
       Boolean(videoUrl)
     );
 
