@@ -570,11 +570,15 @@
       position: absolute;
       bottom: 8px;
       right: 8px;
-      width: 34px;
-      height: 34px;
+      width: 30px;
+      height: 30px;
       padding: 0;
-      border-radius: 9px;
-      font-size: 20px;
+      border-radius: 7px;
+      background: var(--yellow);
+      color: var(--yellow-text);
+      border: 1px solid var(--yellow);
+      font-size: 16px;
+      font-weight: 900;
       line-height: 1;
       display: grid;
       place-items: center;
@@ -622,6 +626,32 @@
       border-radius: 6px;
       object-fit: cover;
       border: 1px solid var(--border);
+    }
+
+    .picker-actions {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .picker-remove-x {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 0 2px;
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .picker-remove-x:hover {
+      background: transparent;
+      color: var(--danger);
+      border: none;
     }
 
     .row {
@@ -1189,7 +1219,7 @@
         <div>
           <div class="card">
             <h1>Seedanse 2.5</h1>
-            <p class="sub" id="heroSubText">Crea escenas para redes o <strong>escenas para tu página web</strong>. Cada video que hagas queda guardado en <strong>Proyectos</strong> para volver a verlo cuando quieras. Toca <strong>+</strong> abajo a la derecha del guion para insertar personajes guardados.</p>
+            <p class="sub" id="heroSubText">Crea escenas para redes o <strong>escenas para tu página web</strong>. Cada video que hagas queda guardado en <strong>Proyectos</strong> para volver a verlo cuando quieras. Toca <strong>↑</strong> abajo a la derecha del guion para subir tus imágenes.</p>
 
             <div class="row">
               <div>
@@ -1211,12 +1241,11 @@
 
             <label for="promptInput" id="promptLabel">Guion / Descripción de la escena</label>
             <div class="prompt-wrap">
-              <textarea id="promptInput" placeholder="Escribe la escena, luz y cámara. Toca + abajo a la derecha para insertar tus personajes..."></textarea>
-              <button type="button" id="toggleCharPickerBtn" class="corner-plus-btn" title="Insertar personaje guardado">+</button>
+              <textarea id="promptInput" placeholder="Escribe la escena, luz y cámara. Toca ↑ abajo a la derecha para subir tus imágenes..."></textarea>
+              <button type="button" id="toggleCharPickerBtn" class="corner-plus-btn" title="Subir imagen">↑</button>
             </div>
 
             <div id="charPickerPopover" class="char-picker-popover">
-              <div id="pickerTitle" style="font-size:0.82rem; font-weight:900; color:var(--yellow); margin-bottom:6px;">Personajes guardados</div>
               <div id="pickerList"></div>
             </div>
 
@@ -1308,8 +1337,8 @@
 
         <div>
           <div class="card">
-            <h2 id="saveCharTitle">Guardar personaje</h2>
-            <p class="sub" id="saveCharSub">Solo pon su nombre y sube su imagen con <strong>+</strong>. Luego úsalo con el <strong>+</strong> del guion.</p>
+            <h2 id="saveCharTitle">Guardar imagen</h2>
+            <p class="sub" id="saveCharSub">Solo pon su nombre y sube su imagen con <strong>+</strong>. Luego úsalo con el <strong>↑</strong> del guion.</p>
 
             <div class="compact-char-box">
               <label for="charTag" id="charTagLabel" style="margin-top:0;">Nombre / Etiqueta</label>
@@ -1324,7 +1353,7 @@
               <input id="charImageUrl" type="hidden" />
 
               <div style="margin-top:10px;">
-                <button id="saveCharBtn" type="button" class="small" style="width:100%;">Guardar personaje</button>
+                <button id="saveCharBtn" type="button" class="small" style="width:100%;">Guardar imagen</button>
               </div>
             </div>
           </div>
@@ -1411,7 +1440,7 @@
         introDemoBadge: "Seedanse 2.5 · Vista previa",
         introDemoTitle: "Mira cómo genera videos Seedanse 2.5",
         introDemoSub: "Toca el video para reproducirlo y ver el estilo de escenas en formato horizontal antes de iniciar sesión.",
-        heroSub: "Crea escenas para redes o <strong>escenas para tu página web</strong>. Cada video que hagas queda guardado en <strong>Proyectos</strong> para volver a verlo cuando quieras. Toca <strong>+</strong> abajo a la derecha del guion para insertar personajes guardados.",
+        heroSub: "Crea escenas para redes o <strong>escenas para tu página web</strong>. Cada video que hagas queda guardado en <strong>Proyectos</strong> para volver a verlo cuando quieras. Toca <strong>↑</strong> abajo a la derecha del guion para subir tus imágenes.",
         sceneTypeLabel: "Modo de escena",
         optStdScene: "Escena estándar (Clips / Redes)",
         optWebScene: "Escenas para la página web",
@@ -1420,9 +1449,8 @@
         opt169: "16:9 (Horizontal / Web)",
         opt11: "1:1 (Cuadrado)",
         promptLabel: "Guion / Descripción de la escena",
-        promptPlaceholder: "Escribe la escena, luz y cámara. Toca + abajo a la derecha para insertar tus personajes...",
-        pickerTitle: "Personajes guardados",
-        noCharsPicker: "Aún no has guardado personajes. Usa el recuadro de la derecha.",
+        promptPlaceholder: "Escribe la escena, luz y cámara. Toca ↑ abajo a la derecha para subir tus imágenes...",
+        noCharsPicker: "Aún no has guardado imágenes.",
         addBtn: "Agregar",
         resolutionLabel: "Resolución",
         durationLabel: "Duración (segundos)",
@@ -1445,13 +1473,13 @@
         stageDoneTitle: "Video listo y guardado en Proyectos",
         stageDoneStep: "Reproducción directa en tu página y en Proyectos",
         readyStatus: "Listo para generar tu escena.",
-        saveCharTitle: "Guardar personaje",
-        saveCharSub: "Solo pon su nombre y sube su imagen con <strong>+</strong>. Luego úsalo con el <strong>+</strong> del guion.",
+        saveCharTitle: "Guardar imagen",
+        saveCharSub: "Solo pon su nombre y sube su imagen con <strong>+</strong>. Luego úsalo con el <strong>↑</strong> del guion.",
         charTagLabel: "Nombre / Etiqueta",
         uploadHint: "Subir imagen con +",
         uploading: "Subiendo...",
         uploadReady: "Imagen lista",
-        saveCharBtn: "Guardar personaje",
+        saveCharBtn: "Guardar imagen",
         projectsTitle: "Proyectos",
         projectsSub: "Todos los videos que se han hecho quedan guardados aquí para volver a verlos cuando quieras.",
         refreshProjects: "Actualizar Proyectos",
@@ -1491,7 +1519,7 @@
         introDemoBadge: "Seedanse 2.5 · Preview",
         introDemoTitle: "See how Seedanse 2.5 generates videos",
         introDemoSub: "Tap the video to play and preview horizontal scene generation before signing in.",
-        heroSub: "Create social clips or <strong>scenes for your website</strong>. Every video you make is saved in <strong>Projects</strong> to watch anytime. Tap <strong>+</strong> at the bottom right of the script box to insert saved characters.",
+        heroSub: "Create social clips or <strong>scenes for your website</strong>. Every video you make is saved in <strong>Projects</strong> to watch anytime. Tap <strong>↑</strong> at the bottom right of the script box to upload your images.",
         sceneTypeLabel: "Scene mode",
         optStdScene: "Standard scene (Clips / Social)",
         optWebScene: "Website scenes",
@@ -1500,10 +1528,9 @@
         opt169: "16:9 (Landscape / Web)",
         opt11: "1:1 (Square)",
         promptLabel: "Script / Scene description",
-        promptPlaceholder: "Describe the scene, lighting, and camera. Tap + at the bottom right to insert characters...",
-        pickerTitle: "Saved characters",
-        noCharsPicker: "No characters saved yet. Use the box on the right.",
-        addBtn: "Insert",
+        promptPlaceholder: "Describe the scene, lighting, and camera. Tap ↑ at the bottom right to upload your images...",
+        noCharsPicker: "No images saved yet.",
+        addBtn: "Agregar",
         resolutionLabel: "Resolution",
         durationLabel: "Duration (seconds)",
         secondsWord: "seconds",
@@ -1525,13 +1552,13 @@
         stageDoneTitle: "Video ready and saved in Projects",
         stageDoneStep: "Direct playback on page and in Projects",
         readyStatus: "Ready to generate your scene.",
-        saveCharTitle: "Save character",
-        saveCharSub: "Enter a name and upload an image with <strong>+</strong>. Then insert it with <strong>+</strong> in the script.",
+        saveCharTitle: "Guardar imagen",
+        saveCharSub: "Enter a name and upload an image with <strong>+</strong>. Then insert it with <strong>↑</strong> in the script.",
         charTagLabel: "Name / Tag",
         uploadHint: "Upload image with +",
         uploading: "Uploading...",
         uploadReady: "Image ready",
-        saveCharBtn: "Save character",
+        saveCharBtn: "Guardar imagen",
         projectsTitle: "Projects",
         projectsSub: "All videos created stay saved here so you can watch them again anytime.",
         refreshProjects: "Refresh Projects",
@@ -1986,7 +2013,6 @@ const introScreenEl = document.getElementById("introScreen");
       document.getElementById("opt11").textContent = tr.opt11;
       document.getElementById("promptLabel").textContent = tr.promptLabel;
       promptInputEl.placeholder = tr.promptPlaceholder;
-      document.getElementById("pickerTitle").textContent = tr.pickerTitle;
       document.getElementById("resolutionLabel").textContent = tr.resolutionLabel;
       document.getElementById("durationLabel").textContent = tr.durationLabel;
       generateBtnEl.textContent = tr.generateBtn;
@@ -2259,8 +2285,13 @@ const introScreenEl = document.getElementById("introScreen");
     resolutionSelectEl.onchange = calculateVideoCost;
 
     toggleCharPickerBtnEl.onclick = () => {
-      charPickerPopoverEl.classList.toggle("open");
       renderPickerList();
+      if (characters.length) {
+        charPickerPopoverEl.classList.toggle("open");
+      } else {
+        charPickerPopoverEl.classList.add("open");
+        charImageFileEl.click();
+      }
     };
 
     function insertTagIntoPrompt(tag) {
@@ -2268,6 +2299,12 @@ const introScreenEl = document.getElementById("introScreen");
       promptInputEl.value = cur ? `${cur} ${tag} `.replace(/\s{2,}/g, " ") : `${tag} `;
       promptInputEl.focus();
       charPickerPopoverEl.classList.remove("open");
+    }
+
+    function removeCharacterByTag(tagToRemove) {
+      characters = characters.filter((c) => c.tag.toLowerCase() !== String(tagToRemove || "").toLowerCase());
+      saveCharactersForCurrentUser();
+      renderPickerList();
     }
 
     function renderPickerList() {
@@ -2287,13 +2324,20 @@ const introScreenEl = document.getElementById("introScreen");
             ${imgSrc ? `<img src="${imgSrc}" alt="${c.tag}" onerror="this.style.display='none';" />` : ""}
             <span style="font-size:0.84rem; font-weight:800; color:var(--yellow);">${c.tag}</span>
           </div>
-          <button type="button" class="small" data-insert-tag="${c.tag}">${tr.addBtn}</button>
+          <div class="picker-actions">
+            <button type="button" class="picker-remove-x" data-remove-tag="${c.tag}" title="Eliminar" aria-label="Eliminar">×</button>
+            <button type="button" class="small" data-insert-tag="${c.tag}">${tr.addBtn}</button>
+          </div>
         `;
         pickerListEl.appendChild(row);
       });
 
       pickerListEl.querySelectorAll("[data-insert-tag]").forEach((btn) => {
         btn.onclick = () => insertTagIntoPrompt(btn.getAttribute("data-insert-tag"));
+      });
+
+      pickerListEl.querySelectorAll("[data-remove-tag]").forEach((btn) => {
+        btn.onclick = () => removeCharacterByTag(btn.getAttribute("data-remove-tag"));
       });
     }
 pickCharImageBtnEl.onclick = () => charImageFileEl.click();
