@@ -371,6 +371,21 @@ function isPayPalConfigured() {
   return Boolean(PAYPAL_CLIENT_ID && PAYPAL_CLIENT_SECRET);
 }
 
+function formatPayPalError(data, fallbackMsg) {
+  if (!data || typeof data !== "object") return fallbackMsg;
+  const detailDesc =
+    Array.isArray(data.details) && data.details.length
+      ? data.details
+          .map((d) => d.description || d.issue || d.field)
+          .filter(Boolean)
+          .join(" | ")
+      : "";
+  if (detailDesc) {
+    return `${data.message || fallbackMsg}: ${detailDesc}`;
+  }
+  return data.message || data.error_description || data.error || fallbackMsg;
+}
+
 async function getPayPalAccessToken() {
   if (!isPayPalConfigured()) {
     throw new Error("Faltan PAYPAL_CLIENT_ID o PAYPAL_CLIENT_SECRET en .env");
@@ -390,15 +405,27 @@ async function getPayPalAccessToken() {
 
   const tokenData = await tokenRes.json();
   if (!tokenRes.ok || !tokenData.access_token) {
-    throw new Error(
-      tokenData.error_description || tokenData.message || "Error autenticando con PayPal"
-    );
+    throw new Error(formatPayPalError(tokenData, "Error autenticando con PayPal"));
   }
   return tokenData.access_token;
 }
 
 async function createPayPalOrder({ amountUsd, description, customId }) {
   const accessToken = await getPayPalAccessToken();
+  const numericAmount = Number(amountUsd);
+  if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+    throw new Error("Monto de orden inválido para PayPal.");
+  }
+  const safeValue = numericAmount.toFixed(2);
+  const safeDescription = String(description || "SeedCloud Credits")
+    .replace(/[^\x20-\x7E]/g, " ")
+    .trim()
+    .slice(0, 120);
+  const safeCustomId = String(customId || "ORDER")
+    .replace(/[^\x20-\x7E]/g, "")
+    .trim()
+    .slice(0, 120);
+
   const orderRes = await fetch(`${PAYPAL_BASE_URL}/v2/checkout/orders`, {
     method: "POST",
     headers: {
@@ -409,34 +436,20 @@ async function createPayPalOrder({ amountUsd, description, customId }) {
       intent: "CAPTURE",
       purchase_units: [
         {
-          description: String(description || "SeedCloud Credits").slice(0, 120),
-          custom_id: String(customId || "").slice(0, 120),
+          description: safeDescription || "SeedCloud Credits",
+          custom_id: safeCustomId || "ORDER",
           amount: {
             currency_code: "USD",
-            value: Number(amountUsd).toFixed(2)
+            value: safeValue
           }
         }
-      ],
-      payment_source: {
-        paypal: {
-          experience_context: {
-            payment_method_preference: "UNRESTRICTED",
-            user_action: "PAY_NOW"
-          }
-        }
-      }
+      ]
     })
   });
 
   const orderData = await orderRes.json();
   if (!orderRes.ok || !orderData.id) {
-    throw new Error(
-      orderData.message ||
-        (Array.isArray(orderData.details) &&
-          orderData.details[0] &&
-          orderData.details[0].description) ||
-        "No se pudo crear la orden en PayPal"
-    );
+    throw new Error(formatPayPalError(orderData, "No se pudo crear la orden en PayPal"));
   }
   return orderData;
 }
@@ -456,13 +469,7 @@ async function capturePayPalOrder(orderId) {
 
   const captureData = await captureRes.json();
   if (!captureRes.ok) {
-    throw new Error(
-      captureData.message ||
-        (Array.isArray(captureData.details) &&
-          captureData.details[0] &&
-          captureData.details[0].description) ||
-        "No se pudo capturar el pago en PayPal"
-    );
+    throw new Error(formatPayPalError(captureData, "No se pudo capturar el pago en PayPal"));
   }
 
   const isCompleted =
@@ -855,7 +862,7 @@ app.post("/api/paypal/create-order", async (req, res) => {
     const summary = computePricingSummary(item, couponCode);
     const order = await createPayPalOrder({
       amountUsd: summary.finalPriceUsd,
-      description: `${item.name} (${summary.totalCredits.toLocaleString()} créditos)`,
+      description: `${item.name} (${summary.totalCredits.toLocaleString()} creditos)`,
       customId: `${user.id}:${item.id}:${summary.coupon ? summary.coupon.code : "NONE"}`
     });
 
