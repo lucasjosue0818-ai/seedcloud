@@ -570,18 +570,7 @@ function extractVideoUrl(dataObj) {
     null
   );
 }
-  if (!dataObj || typeof dataObj !== "object") return null;
-  const d = dataObj.data || dataObj;
-  return (
-    d.video_url ||
-    d.result_url ||
-    d.output_url ||
-    d.url ||
-    (Array.isArray(d.videos) && d.videos[0] && (d.videos[0].url || d.videos[0].video_url)) ||
-    (Array.isArray(d.output) && d.output[0] && (d.output[0].url || d.output[0].video_url)) ||
-    null
-  );
-}
+ 
 
 function normalizeJobStatus(rawStatus, hasVideoUrl) {
   const s = String(rawStatus || "").toLowerCase();
