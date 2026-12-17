@@ -23,7 +23,7 @@ app.use(express.static(__dirname));
 app.use("/uploads", express.static(UPLOAD_DIR));
 
 const BEATAPI_CREATE_URL = "https://api.beatapi.io/v1/videos/tasks";
-const BEATAPI_TASK_BASE_URL = "https://api.beatapi.io/v1/videos/tasks";
+const BEATAPI_TASK_BASE_URL = "https://api.beatapi.io/v1/tasks";
 
 const FLASH_MODEL_ID = process.env.BEATAPI_FLASH_MODEL || "seedance-2.5-flash";
 const PRO_MODEL_ID = process.env.BEATAPI_PRO_MODEL || "seedance-2.5";
@@ -679,7 +679,9 @@ app.post("/api/upload-image", (req, res) => {
     } else if (typeof fileName === "string" && fileName.includes(".")) {
       const extFromName = fileName.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "");
       if (extFromName) mimeExt = extFromName;
-    }const buffer = Buffer.from(base64Part, "base64");
+    }
+
+    const buffer = Buffer.from(base64Part, "base64");
     if (!buffer.length || buffer.length > 15 * 1024 * 1024) {
       return res.status(400).json({ error: "La imagen está vacía o supera el límite de 15 MB." });
     }
