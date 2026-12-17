@@ -577,8 +577,9 @@
       background: var(--yellow);
       color: var(--yellow-text);
       border: 1px solid var(--yellow);
-      font-size: 16px;
+      font-size: 22px;
       font-weight: 900;
+-webkit-text-stroke: 1px var(--yellow-text);
       line-height: 1;
       display: grid;
       place-items: center;
@@ -1219,7 +1220,7 @@
         <div>
           <div class="card">
             <h1>Seedanse 2.5</h1>
-            <p class="sub" id="heroSubText">Crea escenas para redes o <strong>escenas para tu página web</strong>. Cada video que hagas queda guardado en <strong>Proyectos</strong> para volver a verlo cuando quieras. Toca <strong>↑</strong> abajo a la derecha del guion para subir tus imágenes.</p>
+            <p class="sub" id="heroSubText">Crea escenas para redes o <strong>escenas para tu página web</strong>. Cada video que hagas queda guardado en <strong>Proyectos</strong> para volver a verlo cuando quieras. Toca <strong>+</strong> abajo a la derecha del guion para subir tus imágenes.</p>
 
             <div class="row">
               <div>
@@ -1241,8 +1242,8 @@
 
             <label for="promptInput" id="promptLabel">Guion / Descripción de la escena</label>
             <div class="prompt-wrap">
-              <textarea id="promptInput" placeholder="Escribe la escena, luz y cámara. Toca ↑ abajo a la derecha para subir tus imágenes..."></textarea>
-              <button type="button" id="toggleCharPickerBtn" class="corner-plus-btn" title="Subir imagen">↑</button>
+              <textarea id="promptInput" placeholder="Escribe la escena, luz y cámara. Toca + abajo a la derecha para subir tus imágenes..."></textarea>
+              <button type="button" id="toggleCharPickerBtn" class="corner-plus-btn" title="Subir imagen">+</button>
             </div>
 
             <div id="charPickerPopover" class="char-picker-popover">
@@ -1338,7 +1339,7 @@
         <div>
           <div class="card">
             <h2 id="saveCharTitle">Guardar imagen</h2>
-            <p class="sub" id="saveCharSub">Solo pon su nombre y sube su imagen con <strong>+</strong>. Luego úsalo con el <strong>↑</strong> del guion.</p>
+            <p class="sub" id="saveCharSub">Solo pon su nombre y sube su imagen con <strong>+</strong>. Luego úsalo con el <strong>+</strong> del guion.</p>
 
             <div class="compact-char-box">
               <label for="charTag" id="charTagLabel" style="margin-top:0;">Nombre / Etiqueta</label>
@@ -1440,7 +1441,7 @@
         introDemoBadge: "Seedanse 2.5 · Vista previa",
         introDemoTitle: "Mira cómo genera videos Seedanse 2.5",
         introDemoSub: "Toca el video para reproducirlo y ver el estilo de escenas en formato horizontal antes de iniciar sesión.",
-        heroSub: "Crea escenas para redes o <strong>escenas para tu página web</strong>. Cada video que hagas queda guardado en <strong>Proyectos</strong> para volver a verlo cuando quieras. Toca <strong>↑</strong> abajo a la derecha del guion para subir tus imágenes.",
+        heroSub: "Crea escenas para redes o <strong>escenas para tu página web</strong>. Cada video que hagas queda guardado en <strong>Proyectos</strong> para volver a verlo cuando quieras. Toca <strong>+</strong> abajo a la derecha del guion para subir tus imágenes.",
         sceneTypeLabel: "Modo de escena",
         optStdScene: "Escena estándar (Clips / Redes)",
         optWebScene: "Escenas para la página web",
@@ -1449,7 +1450,7 @@
         opt169: "16:9 (Horizontal / Web)",
         opt11: "1:1 (Cuadrado)",
         promptLabel: "Guion / Descripción de la escena",
-        promptPlaceholder: "Escribe la escena, luz y cámara. Toca ↑ abajo a la derecha para subir tus imágenes...",
+        promptPlaceholder: "Escribe la escena, luz y cámara. Toca + abajo a la derecha para subir tus imágenes...",
         noCharsPicker: "Aún no has guardado imágenes.",
         addBtn: "Agregar",
         resolutionLabel: "Resolución",
@@ -1474,7 +1475,7 @@
         stageDoneStep: "Reproducción directa en tu página y en Proyectos",
         readyStatus: "Listo para generar tu escena.",
         saveCharTitle: "Guardar imagen",
-        saveCharSub: "Solo pon su nombre y sube su imagen con <strong>+</strong>. Luego úsalo con el <strong>↑</strong> del guion.",
+        saveCharSub: "Solo pon su nombre y sube su imagen con <strong>+</strong>. Luego úsalo con el <strong>+</strong> del guion.",
         charTagLabel: "Nombre / Etiqueta",
         uploadHint: "Subir imagen con +",
         uploading: "Subiendo...",
@@ -1519,7 +1520,7 @@
         introDemoBadge: "Seedanse 2.5 · Preview",
         introDemoTitle: "See how Seedanse 2.5 generates videos",
         introDemoSub: "Tap the video to play and preview horizontal scene generation before signing in.",
-        heroSub: "Create social clips or <strong>scenes for your website</strong>. Every video you make is saved in <strong>Projects</strong> to watch anytime. Tap <strong>↑</strong> at the bottom right of the script box to upload your images.",
+        heroSub: "Create social clips or <strong>scenes for your website</strong>. Every video you make is saved in <strong>Projects</strong> to watch anytime. Tap <strong>+</strong> at the bottom right of the script box to upload your images.",
         sceneTypeLabel: "Scene mode",
         optStdScene: "Standard scene (Clips / Social)",
         optWebScene: "Website scenes",
@@ -1528,7 +1529,7 @@
         opt169: "16:9 (Landscape / Web)",
         opt11: "1:1 (Square)",
         promptLabel: "Script / Scene description",
-        promptPlaceholder: "Describe the scene, lighting, and camera. Tap ↑ at the bottom right to upload your images...",
+        promptPlaceholder: "Describe the scene, lighting, and camera. Tap + at the bottom right to upload your images...",
         noCharsPicker: "No images saved yet.",
         addBtn: "Agregar",
         resolutionLabel: "Resolution",
@@ -1553,7 +1554,7 @@
         stageDoneStep: "Direct playback on page and in Projects",
         readyStatus: "Ready to generate your scene.",
         saveCharTitle: "Guardar imagen",
-        saveCharSub: "Enter a name and upload an image with <strong>+</strong>. Then insert it with <strong>↑</strong> in the script.",
+        saveCharSub: "Enter a name and upload an image with <strong>+</strong>. Then insert it with <strong>+</strong> in the script.",
         charTagLabel: "Name / Tag",
         uploadHint: "Upload image with +",
         uploading: "Uploading...",
