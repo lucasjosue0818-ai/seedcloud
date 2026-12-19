@@ -32,11 +32,21 @@ const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "lucasjosue0818@gmail.com")
   .trim()
   .toLowerCase();
 
+const SUPPORT_EMAIL = (process.env.SUPPORT_EMAIL || "seedcloud366@gmail.com")
+  .trim()
+  .toLowerCase();
+
+// PayPal deshabilitado en esta etapa (preparado para afiliación AZUL)
+const PAYMENT_GATEWAY_PROVIDER = (process.env.PAYMENT_GATEWAY_PROVIDER || "azul")
+  .trim()
+  .toLowerCase();
+const PAYMENTS_ENABLED = false;
+
 const PAYPAL_ENV = String(process.env.PAYPAL_ENV || "sandbox")
   .trim()
   .toLowerCase();
-const PAYPAL_CLIENT_ID = String(process.env.PAYPAL_CLIENT_ID || "").trim();
-const PAYPAL_CLIENT_SECRET = String(process.env.PAYPAL_CLIENT_SECRET || "").trim();
+const PAYPAL_CLIENT_ID = "";
+const PAYPAL_CLIENT_SECRET = "";
 const PAYPAL_BASE_URL =
   PAYPAL_ENV === "live"
     ? "https://api-m.paypal.com"
@@ -60,60 +70,12 @@ const ADMIN_RATE_PER_SECOND = {
 
 // Todos los planes activos (cuadrícula 3x2)
 const SIX_PLANS = [
-  {
-    id: "plan-10",
-    name: "Plan $10",
-    priceUsd: 10,
-    baseCredits: 10000,
-    bonusCredits: BONUS_PER_PURCHASE,
-    tier: "Inicio",
-    active: true
-  },
-  {
-    id: "plan-15",
-    name: "Plan $15",
-    priceUsd: 15,
-    baseCredits: 16000,
-    bonusCredits: BONUS_PER_PURCHASE,
-    tier: "Impulso",
-    active: true
-  },
-  {
-    id: "plan-20",
-    name: "Plan $20",
-    priceUsd: 20,
-    baseCredits: 21500,
-    bonusCredits: BONUS_PER_PURCHASE,
-    tier: "Creador",
-    active: true
-  },
-  {
-    id: "plan-50",
-    name: "Plan $50",
-    priceUsd: 50,
-    baseCredits: 57000,
-    bonusCredits: BONUS_PER_PURCHASE,
-    tier: "Estudio",
-    active: true
-  },
-  {
-    id: "plan-75",
-    name: "Plan $75",
-    priceUsd: 75,
-    baseCredits: 88500,
-    bonusCredits: BONUS_PER_PURCHASE,
-    tier: "Avanzado",
-    active: true
-  },
-  {
-    id: "plan-100",
-    name: "Plan $100",
-    priceUsd: 100,
-    baseCredits: 120000,
-    bonusCredits: BONUS_PER_PURCHASE,
-    tier: "Productora",
-    active: true
-  }
+  { id: "plan-10", name: "Plan $10", priceUsd: 10, baseCredits: 10000, bonusCredits: BONUS_PER_PURCHASE, tier: "Inicio", active: true },
+  { id: "plan-15", name: "Plan $15", priceUsd: 15, baseCredits: 16000, bonusCredits: BONUS_PER_PURCHASE, tier: "Impulso", active: true },
+  { id: "plan-20", name: "Plan $20", priceUsd: 20, baseCredits: 21500, bonusCredits: BONUS_PER_PURCHASE, tier: "Creador", active: true },
+  { id: "plan-50", name: "Plan $50", priceUsd: 50, baseCredits: 57000, bonusCredits: BONUS_PER_PURCHASE, tier: "Estudio", active: true },
+  { id: "plan-75", name: "Plan $75", priceUsd: 75, baseCredits: 88500, bonusCredits: BONUS_PER_PURCHASE, tier: "Avanzado", active: true },
+  { id: "plan-100", name: "Plan $100", priceUsd: 100, baseCredits: 120000, bonusCredits: BONUS_PER_PURCHASE, tier: "Productora", active: true }
 ];
 
 // Todos los paquetes activos ($5 a $500)
@@ -152,36 +114,11 @@ const CREDIT_PACKAGES = Object.entries(CUSTOM_PACKAGE_CREDITS).map(([priceStr, c
   };
 });
 
-// Cupones activos para planes y paquetes
 const ACTIVE_COUPONS = {
-  SEED10: {
-    code: "SEED10",
-    discountPercent: 10,
-    extraBonusCredits: 250,
-    description: "10% de descuento + 250 créditos extra",
-    active: true
-  },
-  VIP15: {
-    code: "VIP15",
-    discountPercent: 15,
-    extraBonusCredits: 500,
-    description: "15% de descuento + 500 créditos extra",
-    active: true
-  },
-  CREATOR20: {
-    code: "CREATOR20",
-    discountPercent: 20,
-    extraBonusCredits: 1000,
-    description: "20% de descuento + 1,000 créditos extra",
-    active: true
-  },
-  BONUS500: {
-    code: "BONUS500",
-    discountPercent: 0,
-    extraBonusCredits: 500,
-    description: "Sin descuento en precio + 500 créditos extra",
-    active: true
-  }
+  SEED10: { code: "SEED10", discountPercent: 10, extraBonusCredits: 250, description: "10% de descuento + 250 créditos extra", active: true },
+  VIP15: { code: "VIP15", discountPercent: 15, extraBonusCredits: 500, description: "15% de descuento + 500 créditos extra", active: true },
+  CREATOR20: { code: "CREATOR20", discountPercent: 20, extraBonusCredits: 1000, description: "20% de descuento + 1,000 créditos extra", active: true },
+  BONUS500: { code: "BONUS500", discountPercent: 0, extraBonusCredits: 500, description: "Sin descuento en precio + 500 créditos extra", active: true }
 };
 
 function normalizeEmail(email) {
@@ -238,7 +175,8 @@ function createDefaultStore() {
     },
     sessions: {},
     jobs: {},
-    pendingOrders: {}
+    pendingOrders: {},
+    refundRequests: []
   };
 }
 
@@ -256,14 +194,13 @@ function loadStore() {
       users: parsed.users && Object.keys(parsed.users).length ? parsed.users : base.users,
       sessions: parsed.sessions || {},
       jobs: parsed.jobs || {},
-      pendingOrders: parsed.pendingOrders || {}
+      pendingOrders: parsed.pendingOrders || {},
+      refundRequests: Array.isArray(parsed.refundRequests) ? parsed.refundRequests : []
     };
 
     let adminFound = null;
     for (const u of Object.values(store.users)) {
-      if (syncExclusiveAdminState(u)) {
-        adminFound = u;
-      }
+      if (syncExclusiveAdminState(u)) adminFound = u;
     }
     if (!adminFound) {
       store.users[base.users.usr_admin.id] = base.users.usr_admin;
@@ -282,9 +219,7 @@ function findUserByEmail(store, email) {
   const target = normalizeEmail(email);
   if (!target) return null;
   for (const u of Object.values(store.users)) {
-    if (normalizeEmail(u.email) === target) {
-      return u;
-    }
+    if (normalizeEmail(u.email) === target) return u;
   }
   return null;
 }
@@ -299,10 +234,7 @@ function getAuthenticatedUser(store, req) {
     req.query.sessionToken ||
     "";
 
-  if (!token || !store.sessions[token]) {
-    return null;
-  }
-
+  if (!token || !store.sessions[token]) return null;
   const sess = store.sessions[token];
   const user = store.users[sess.userId];
   if (!user) return null;
@@ -346,9 +278,7 @@ function computePricingSummary(item, couponCode) {
   const coupon = resolveCoupon(couponCode);
   const originalPriceUsd = Number(item.priceUsd) || 0;
   const discountPercent = coupon ? Number(coupon.discountPercent) || 0 : 0;
-  const discountedPrice = Number(
-    (originalPriceUsd * (1 - discountPercent / 100)).toFixed(2)
-  );
+  const discountedPrice = Number((originalPriceUsd * (1 - discountPercent / 100)).toFixed(2));
   const finalPriceUsd = Math.max(0.5, discountedPrice);
   const baseCredits = Number(item.baseCredits) || 0;
   const bonusCredits =
@@ -356,147 +286,54 @@ function computePricingSummary(item, couponCode) {
     (coupon ? Number(coupon.extraBonusCredits) || 0 : 0);
   const totalCredits = baseCredits + bonusCredits;
 
-  return {
-    item,
-    coupon,
-    originalPriceUsd,
-    finalPriceUsd,
-    baseCredits,
-    bonusCredits,
-    totalCredits
-  };
+  return { item, coupon, originalPriceUsd, finalPriceUsd, baseCredits, bonusCredits, totalCredits };
 }
 
 function isPayPalConfigured() {
-  return Boolean(PAYPAL_CLIENT_ID && PAYPAL_CLIENT_SECRET);
+  return false;
 }
 
-function formatPayPalError(data, fallbackMsg) {
-  if (!data || typeof data !== "object") return fallbackMsg;
-  const detailDesc =
-    Array.isArray(data.details) && data.details.length
-      ? data.details
-          .map((d) => d.description || d.issue || d.field)
-          .filter(Boolean)
-          .join(" | ")
-      : "";
-  if (detailDesc) {
-    return `${data.message || fallbackMsg}: ${detailDesc}`;
-  }
-  return data.message || data.error_description || data.error || fallbackMsg;
-}
+async function sendSupportEmail({ fromEmail, subject, message, meta }) {
+  const resendApiKey = String(process.env.RESEND_API_KEY || "").trim();
+  const fromAddress = String(process.env.MAIL_FROM || "SeedCloud <onboarding@resend.dev>").trim();
 
-async function getPayPalAccessToken() {
-  if (!isPayPalConfigured()) {
-    throw new Error("Faltan PAYPAL_CLIENT_ID o PAYPAL_CLIENT_SECRET en .env");
-  }
-  const basicAuth = Buffer.from(
-    `${PAYPAL_CLIENT_ID}:${PAYPAL_CLIENT_SECRET}`
-  ).toString("base64");
+  const textBody = [
+    `De: ${fromEmail}`,
+    `Asunto: ${subject}`,
+    meta ? `Metadata: ${JSON.stringify(meta)}` : "",
+    "",
+    message
+  ].filter(Boolean).join("\n");
 
-  const tokenRes = await fetch(`${PAYPAL_BASE_URL}/v1/oauth2/token`, {
-    method: "POST",
-    headers: {
-      Authorization: `Basic ${basicAuth}`,
-      "Content-Type": "application/x-www-form-urlencoded"
-    },
-    body: "grant_type=client_credentials"
-  });
-
-  const tokenData = await tokenRes.json();
-  if (!tokenRes.ok || !tokenData.access_token) {
-    throw new Error(formatPayPalError(tokenData, "Error autenticando con PayPal"));
-  }
-  return tokenData.access_token;
-}
-
-async function createPayPalOrder({ amountUsd, description, customId }) {
-  const accessToken = await getPayPalAccessToken();
-  const numericAmount = Number(amountUsd);
-  if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
-    throw new Error("Monto de orden inválido para PayPal.");
-  }
-  const safeValue = numericAmount.toFixed(2);
-  const safeDescription = String(description || "SeedCloud Credits")
-    .replace(/[^\x20-\x7E]/g, " ")
-    .trim()
-    .slice(0, 120);
-  const safeCustomId = String(customId || "ORDER")
-    .replace(/[^\x20-\x7E]/g, "")
-    .trim()
-    .slice(0, 120);
-
-  const orderRes = await fetch(`${PAYPAL_BASE_URL}/v2/checkout/orders`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      intent: "CAPTURE",
-      purchase_units: [
-        {
-          description: safeDescription || "SeedCloud Credits",
-          custom_id: safeCustomId || "ORDER",
-          amount: {
-            currency_code: "USD",
-            value: safeValue
-          }
-        }
-      ]
-    })
-  });
-
-  const orderData = await orderRes.json();
-  if (!orderRes.ok || !orderData.id) {
-    throw new Error(formatPayPalError(orderData, "No se pudo crear la orden en PayPal"));
-  }
-  return orderData;
-}
-
-async function capturePayPalOrder(orderId) {
-  const accessToken = await getPayPalAccessToken();
-  const captureRes = await fetch(
-    `${PAYPAL_BASE_URL}/v2/checkout/orders/${encodeURIComponent(orderId)}/capture`,
-    {
+  if (resendApiKey) {
+    const resp = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${accessToken}`,
+        Authorization: `Bearer ${resendApiKey}`,
         "Content-Type": "application/json"
-      }
+      },
+      body: JSON.stringify({
+        from: fromAddress,
+        to: [SUPPORT_EMAIL],
+        reply_to: fromEmail,
+        subject: `[SeedCloud] ${subject}`,
+        text: textBody
+      })
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) {
+      throw new Error(data.message || "Error enviando correo vía Resend.");
     }
-  );
-
-  const captureData = await captureRes.json();
-  if (!captureRes.ok) {
-    throw new Error(formatPayPalError(captureData, "No se pudo capturar el pago en PayPal"));
+    return { delivered: true, provider: "resend", id: data.id || null };
   }
 
-  const isCompleted =
-    captureData.status === "COMPLETED" ||
-    (Array.isArray(captureData.purchase_units) &&
-      captureData.purchase_units.some(
-        (pu) =>
-          pu.payments &&
-          Array.isArray(pu.payments.captures) &&
-          pu.payments.captures.some((cap) => cap.status === "COMPLETED")
-      ));
-
-  if (!isCompleted) {
-    throw new Error(
-      `El pago en PayPal no quedó completado (estado: ${captureData.status || "desconocido"}).`
-    );
-  }
-
-  return captureData;
+  return { delivered: false, reason: "MAIL_NOT_CONFIGURED" };
 }
 
 function applyPurchaseToUser(store, user, summary, paymentRef) {
   const isPlan = summary.item.id.startsWith("plan-");
   user.credits += summary.totalCredits;
-  if (isPlan) {
-    user.activePlan = summary.item.name;
-  }
+  if (isPlan) user.activePlan = summary.item.name;
 
   user.purchases.push({
     type: isPlan ? "plan" : "credit_package",
@@ -510,7 +347,7 @@ function applyPurchaseToUser(store, user, summary, paymentRef) {
     baseCredits: summary.baseCredits,
     bonusCredits: summary.bonusCredits,
     totalCredits: summary.totalCredits,
-    paymentRef: paymentRef || `PP-${Date.now()}`,
+    paymentRef: paymentRef || `MANUAL-${Date.now()}`,
     createdAt: new Date().toISOString()
   });
 
@@ -521,42 +358,22 @@ function resolveModelSelection(requestedModelId, resolution, sceneType) {
   const cleanReq = String(requestedModelId || "").trim();
   const forceProByRes = resolution === "1080p";
   const forceProByMode = sceneType === "web-scene" || cleanReq === PRO_MODEL_ID;
-
-  if (forceProByRes || forceProByMode) {
-    return {
-      model: PRO_MODEL_ID,
-      modeUsed: "pro"
-    };
-  }
-
+  if (forceProByRes || forceProByMode) return { model: PRO_MODEL_ID, modeUsed: "pro" };
   if (cleanReq && !cleanReq.startsWith("fal-ai/")) {
-    return {
-      model: cleanReq,
-      modeUsed: cleanReq.includes("flash") ? "flash" : "custom"
-    };
+    return { model: cleanReq, modeUsed: cleanReq.includes("flash") ? "flash" : "custom" };
   }
-
-  return {
-    model: FLASH_MODEL_ID,
-    modeUsed: "flash"
-  };
+  return { model: FLASH_MODEL_ID, modeUsed: "flash" };
 }
 
 function calculateVideoCredits(durationSec, resolution, isAdmin = false) {
   const safeDuration = Math.min(30, Math.max(4, Number(durationSec) || 10));
   const safeRes = CREDIT_RATE_PER_SECOND[resolution] ? resolution : "480p";
-  if (isAdmin) {
-    const adminRate = ADMIN_RATE_PER_SECOND[safeRes];
-    return Math.max(1, Math.ceil(safeDuration * adminRate));
-  }
-  const publicRate = CREDIT_RATE_PER_SECOND[safeRes];
-  return Math.ceil(safeDuration * publicRate);
+  if (isAdmin) return Math.max(1, Math.ceil(safeDuration * ADMIN_RATE_PER_SECOND[safeRes]));
+  return Math.ceil(safeDuration * CREDIT_RATE_PER_SECOND[safeRes]);
 }
 
 function getPublicBaseUrl(req) {
-  if (process.env.PUBLIC_BASE_URL) {
-    return process.env.PUBLIC_BASE_URL.replace(/\/+$/, "");
-  }
+  if (process.env.PUBLIC_BASE_URL) return process.env.PUBLIC_BASE_URL.replace(/\/+$/, "");
   const proto = req.headers["x-forwarded-proto"] || req.protocol || "http";
   const host = req.get("host") || `localhost:${PORT}`;
   return `${proto}://${host}`;
@@ -577,23 +394,9 @@ function pickUrlFromValue(val) {
   }
   if (typeof val === "object") {
     const priorityKeys = [
-      "video_url",
-      "videoUrl",
-      "media_url",
-      "mediaUrl",
-      "result_url",
-      "resultUrl",
-      "output_url",
-      "outputUrl",
-      "download_url",
-      "downloadUrl",
-      "stream_url",
-      "streamUrl",
-      "media",
-      "video",
-      "result",
-      "url",
-      "src"
+      "video_url", "videoUrl", "media_url", "mediaUrl", "result_url", "resultUrl",
+      "output_url", "outputUrl", "download_url", "downloadUrl", "stream_url", "streamUrl",
+      "media", "video", "result", "url", "src"
     ];
     for (const key of priorityKeys) {
       if (val[key] !== undefined && val[key] !== null) {
@@ -611,21 +414,11 @@ function extractVideoUrl(dataObj) {
   const out =
     (d.output && typeof d.output === "object" ? d.output : null) ||
     (dataObj.output && typeof dataObj.output === "object" ? dataObj.output : null);
-
   return (
-    pickUrlFromValue(out) ||
-    pickUrlFromValue(d.videos) ||
-    pickUrlFromValue(d.output) ||
-    pickUrlFromValue(d.result) ||
-    pickUrlFromValue(d.video) ||
-    pickUrlFromValue(d.media) ||
-    pickUrlFromValue(d.media_url) ||
-    pickUrlFromValue(d.video_url) ||
-    pickUrlFromValue(d.result_url) ||
-    pickUrlFromValue(d.output_url) ||
-    pickUrlFromValue(d.url) ||
-    pickUrlFromValue(dataObj) ||
-    null
+    pickUrlFromValue(out) || pickUrlFromValue(d.videos) || pickUrlFromValue(d.output) ||
+    pickUrlFromValue(d.result) || pickUrlFromValue(d.video) || pickUrlFromValue(d.media) ||
+    pickUrlFromValue(d.media_url) || pickUrlFromValue(d.video_url) || pickUrlFromValue(d.result_url) ||
+    pickUrlFromValue(d.output_url) || pickUrlFromValue(d.url) || pickUrlFromValue(dataObj) || null
   );
 }
 
@@ -633,38 +426,22 @@ function extractRawStatus(dataObj, currentObj) {
   const sources = [currentObj, dataObj && dataObj.data, dataObj];
   for (const src of sources) {
     if (!src || typeof src !== "object") continue;
-    const candidate =
-      src.status ||
-      src.state ||
-      src.task_status ||
-      src.job_status ||
-      src.phase ||
-      "";
-    if (typeof candidate === "string" && candidate.trim()) {
-      return candidate.trim();
-    }
+    const candidate = src.status || src.state || src.task_status || src.job_status || src.phase || "";
+    if (typeof candidate === "string" && candidate.trim()) return candidate.trim();
   }
   return "";
 }
 
 function normalizeJobStatus(rawStatus, hasVideoUrl) {
   const s = String(rawStatus || "").toLowerCase();
-  if (
-    hasVideoUrl ||
-    ["completed", "succeeded", "success", "done", "finished", "complete"].includes(s)
-  ) {
+  if (hasVideoUrl || ["completed", "succeeded", "success", "done", "finished", "complete"].includes(s)) {
     return "completed";
   }
-  if (["failed", "error", "cancelled", "canceled", "fail"].includes(s)) {
-    return "failed";
-  }
-  if (["running", "processing", "in_progress", "generating", "active"].includes(s)) {
-    return "processing";
-  }
+  if (["failed", "error", "cancelled", "canceled", "fail"].includes(s)) return "failed";
+  if (["running", "processing", "in_progress", "generating", "active"].includes(s)) return "processing";
   return "queued";
 }
 
-// Registro de cuenta pública (inicia en 0 créditos hasta comprar; admin exclusivo entra con tarifa de proveedor)
 app.post("/api/auth/register", (req, res) => {
   const { email, password } = req.body || {};
   const cleanEmail = normalizeEmail(email);
@@ -678,8 +455,7 @@ app.post("/api/auth/register", (req, res) => {
   }
 
   const store = loadStore();
-  const existing = findUserByEmail(store, cleanEmail);
-  if (existing) {
+  if (findUserByEmail(store, cleanEmail)) {
     return res.status(409).json({ error: "Ese correo ya está registrado. Inicia sesión." });
   }
 
@@ -698,20 +474,12 @@ app.post("/api/auth/register", (req, res) => {
 
   store.users[newUser.id] = newUser;
   const token = crypto.randomBytes(24).toString("hex");
-  store.sessions[token] = {
-    userId: newUser.id,
-    createdAt: new Date().toISOString()
-  };
+  store.sessions[token] = { userId: newUser.id, createdAt: new Date().toISOString() };
   saveStore(store);
 
-  return res.json({
-    success: true,
-    sessionToken: token,
-    user: sanitizeUser(newUser)
-  });
+  return res.json({ success: true, sessionToken: token, user: sanitizeUser(newUser) });
 });
 
-// Inicio de sesión con correo y contraseña
 app.post("/api/auth/login", (req, res) => {
   const { email, password } = req.body || {};
   const cleanEmail = normalizeEmail(email);
@@ -723,27 +491,18 @@ app.post("/api/auth/login", (req, res) => {
 
   const store = loadStore();
   const user = findUserByEmail(store, cleanEmail);
-
   if (!user || !verifyPassword(cleanPassword, user.passwordHash)) {
     return res.status(401).json({ error: "Correo o contraseña incorrectos." });
   }
 
   syncExclusiveAdminState(user);
   const token = crypto.randomBytes(24).toString("hex");
-  store.sessions[token] = {
-    userId: user.id,
-    createdAt: new Date().toISOString()
-  };
+  store.sessions[token] = { userId: user.id, createdAt: new Date().toISOString() };
   saveStore(store);
 
-  return res.json({
-    success: true,
-    sessionToken: token,
-    user: sanitizeUser(user)
-  });
+  return res.json({ success: true, sessionToken: token, user: sanitizeUser(user) });
 });
 
-// Subida directa de imagen desde el botón "+"
 app.post("/api/upload-image", (req, res) => {
   try {
     const { imageData, fileName } = req.body || {};
@@ -753,7 +512,6 @@ app.post("/api/upload-image", (req, res) => {
 
     let mimeExt = "png";
     let base64Part = imageData.trim();
-
     const match = base64Part.match(/^data:image\/([a-zA-Z0-9+.-]+);base64,(.+)$/);
     if (match) {
       const rawExt = match[1].toLowerCase();
@@ -770,52 +528,33 @@ app.post("/api/upload-image", (req, res) => {
     }
 
     const uniqueName = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}.${mimeExt}`;
-    const fullPath = path.join(UPLOAD_DIR, uniqueName);
-    fs.writeFileSync(fullPath, buffer);
+    fs.writeFileSync(path.join(UPLOAD_DIR, uniqueName), buffer);
 
     const fileUrl = `${getPublicBaseUrl(req)}/uploads/${uniqueName}`;
-    return res.json({
-      success: true,
-      url: fileUrl,
-      path: `/uploads/${uniqueName}`,
-      fileName: uniqueName
-    });
+    return res.json({ success: true, url: fileUrl, path: `/uploads/${uniqueName}`, fileName: uniqueName });
   } catch (err) {
     return res.status(500).json({ error: err.message || "Error al guardar la imagen." });
   }
 });
-
-// Estado de cuenta, proyectos guardados, planes, paquetes y cupones activos
 app.get("/api/account", (req, res) => {
   const store = loadStore();
   const user = getAuthenticatedUser(store, req);
   const exclusiveAdmin = Boolean(user && isAdminEmail(user.email));
-  const resolvedPaypalClientId =
-    typeof PAYPAL_CLIENT_ID === "string" && PAYPAL_CLIENT_ID.trim()
-      ? PAYPAL_CLIENT_ID.trim()
-      : (process.env.PAYPAL_CLIENT_ID || "").trim();
 
   return res.json({
     authenticated: Boolean(user),
     adminEmail: ADMIN_EMAIL,
     defaultModel: FLASH_MODEL_ID,
-    paypalConfigured: Boolean(isPayPalConfigured() && resolvedPaypalClientId),
-    paypalClientId: resolvedPaypalClientId,
-    paypalEnv:
-      typeof PAYPAL_ENV === "string" && PAYPAL_ENV.trim()
-        ? PAYPAL_ENV.trim()
-        : (process.env.PAYPAL_ENV || "live").trim(),
+    paymentGateway: PAYMENT_GATEWAY_PROVIDER,
+    paymentsEnabled: PAYMENTS_ENABLED,
+    paypalConfigured: false,
+    paypalClientId: "",
+    paypalEnv: PAYPAL_ENV,
     user: user ? sanitizeUser(user) : null,
     scenes: user ? user.scenes : [],
     bonusPerPurchase: BONUS_PER_PURCHASE,
-    plans: SIX_PLANS.map((p) => ({
-      ...p,
-      totalCredits: p.baseCredits + p.bonusCredits
-    })),
-    packages: CREDIT_PACKAGES.map((pkg) => ({
-      ...pkg,
-      totalCredits: pkg.baseCredits + pkg.bonusCredits
-    })),
+    plans: SIX_PLANS.map((p) => ({ ...p, totalCredits: p.baseCredits + p.bonusCredits })),
+    packages: CREDIT_PACKAGES.map((pkg) => ({ ...pkg, totalCredits: pkg.baseCredits + pkg.bonusCredits })),
     coupons: Object.values(ACTIVE_COUPONS),
     ratesPerSecond: CREDIT_RATE_PER_SECOND,
     adminRatesPerSecond: ADMIN_RATE_PER_SECOND,
@@ -823,264 +562,161 @@ app.get("/api/account", (req, res) => {
   });
 });
 
-// Validar cupón activo
+// Contacto oficial -> seedcloud366@gmail.com (con respaldo mailto en el frontend si no hay correo configurado)
+app.post("/api/contact", async (req, res) => {
+  try {
+    const { fromEmail, subject, message } = req.body || {};
+    const cleanFrom = normalizeEmail(fromEmail);
+    const cleanSubject = String(subject || "").trim();
+    const cleanMessage = String(message || "").trim();
+
+    if (!cleanFrom || !cleanFrom.includes("@")) {
+      return res.status(400).json({ error: "Ingresa un correo válido para responderte." });
+    }
+    if (!cleanSubject || !cleanMessage) {
+      return res.status(400).json({ error: "Completa el asunto y el mensaje." });
+    }
+
+    const result = await sendSupportEmail({
+      fromEmail: cleanFrom,
+      subject: cleanSubject,
+      message: cleanMessage
+    });
+
+    if (!result.delivered) {
+      return res.status(501).json({
+        error: "Envío automático no configurado en el servidor.",
+        fallback: "mailto"
+      });
+    }
+
+    return res.json({ success: true, message: "Mensaje enviado correctamente." });
+  } catch (err) {
+    return res.status(500).json({ error: err.message || "Error al enviar el mensaje." });
+  }
+});
+
+// Registro de solicitudes de reembolso (revisión manual)
+app.post("/api/refund-requests", async (req, res) => {
+  try {
+    const store = loadStore();
+    const user = getAuthenticatedUser(store, req);
+    const { txId, date, reason, argument, evidence } = req.body || {};
+
+    const cleanTxId = String(txId || "").trim();
+    const cleanDate = String(date || "").trim();
+    const cleanReason = String(reason || "").trim();
+    const cleanArgument = String(argument || "").trim();
+    const cleanEvidence = String(evidence || "").trim();
+
+    if (!cleanTxId || !cleanDate || !cleanReason || cleanArgument.length < 100) {
+      return res.status(400).json({
+        error: "Completa todos los campos obligatorios y una argumentación de al menos 100 caracteres."
+      });
+    }
+
+    const folio = `RFD-${Date.now().toString().slice(-6)}`;
+    const record = {
+      folio,
+      userId: user ? user.id : null,
+      userEmail: user ? user.email : null,
+      txId: cleanTxId,
+      date: cleanDate,
+      reason: cleanReason,
+      argument: cleanArgument,
+      evidence: cleanEvidence,
+      status: "En revisión",
+      createdAt: new Date().toISOString()
+    };
+
+    store.refundRequests.push(record);
+    saveStore(store);
+
+    await sendSupportEmail({
+      fromEmail: user?.email || SUPPORT_EMAIL,
+      subject: `Solicitud de reembolso ${folio}`,
+      message: `Folio: ${folio}\nTransacción: ${cleanTxId}\nFecha: ${cleanDate}\nMotivo: ${cleanReason}\nEvidencia: ${cleanEvidence || "N/A"}\n\n${cleanArgument}`
+    }).catch(() => {});
+
+    return res.json({ success: true, request: record });
+  } catch (err) {
+    return res.status(500).json({ error: err.message || "Error registrando solicitud de reembolso." });
+  }
+});
+
+app.get("/api/refund-requests", (req, res) => {
+  const store = loadStore();
+  const user = getAuthenticatedUser(store, req);
+  if (!user) return res.status(401).json({ error: "Inicia sesión para consultar tus solicitudes." });
+
+  const items = isAdminEmail(user.email)
+    ? store.refundRequests
+    : store.refundRequests.filter((r) => r.userId === user.id);
+
+  return res.json({ success: true, requests: items });
+});
+
 app.post("/api/coupons/validate", (req, res) => {
   const { code, itemType, itemId } = req.body || {};
   const coupon = resolveCoupon(code);
-  if (!coupon) {
-    return res.status(404).json({ error: "Cupón no válido o inactivo." });
-  }
+  if (!coupon) return res.status(404).json({ error: "Cupón no válido o inactivo." });
 
   const item = itemId ? findCatalogItem(itemType || "package", itemId) : null;
   const pricing = item ? computePricingSummary(item, coupon.code) : null;
+  return res.json({ success: true, coupon, pricing });
+});
 
-  return res.json({
-    success: true,
-    coupon,
-    pricing
+// Rutas de PayPal deshabilitadas en espera de afiliación AZUL
+app.post("/api/paypal/create-order", (req, res) => {
+  return res.status(503).json({
+    error: "PayPal está deshabilitado. Pasarela en proceso de afiliación AZUL."
   });
 });
 
-// Crear orden de PayPal para un plan o paquete (cobro hacia tu cuenta PayPal)
-app.post("/api/paypal/create-order", async (req, res) => {
-  try {
-    const store = loadStore();
-    const user = getAuthenticatedUser(store, req);
-    if (!user) {
-      return res.status(401).json({ error: "Inicia sesión con tu correo y contraseña primero." });
-    }
-
-    const { itemType, itemId, planId, packageId, couponCode } = req.body || {};
-    const resolvedType = itemType || (planId ? "plan" : "package");
-    const resolvedId = itemId || planId || packageId;
-
-    const item = findCatalogItem(resolvedType, resolvedId);
-    if (!item) {
-      return res.status(404).json({ error: "Plan o paquete no encontrado." });
-    }
-
-    const summary = computePricingSummary(item, couponCode);
-    const order = await createPayPalOrder({
-      amountUsd: summary.finalPriceUsd,
-      description: `${item.name} (${summary.totalCredits.toLocaleString()} creditos)`,
-      customId: `${user.id}:${item.id}:${summary.coupon ? summary.coupon.code : "NONE"}`
-    });
-
-    store.pendingOrders[order.id] = {
-      orderId: order.id,
-      userId: user.id,
-      itemType: resolvedType,
-      itemId: item.id,
-      couponCode: summary.coupon ? summary.coupon.code : null,
-      amountUsd: summary.finalPriceUsd,
-      totalCredits: summary.totalCredits,
-      createdAt: new Date().toISOString()
-    };
-    saveStore(store);
-
-    return res.json({
-      success: true,
-      orderId: order.id,
-      amountUsd: summary.finalPriceUsd,
-      totalCredits: summary.totalCredits,
-      coupon: summary.coupon
-    });
-  } catch (err) {
-    return res.status(500).json({ error: err.message || "Error creando orden de PayPal." });
-  }
+app.post("/api/paypal/capture-order", (req, res) => {
+  return res.status(503).json({
+    error: "PayPal está deshabilitado. Pasarela en proceso de afiliación AZUL."
+  });
 });
 
-// Capturar orden de PayPal y acreditar créditos al usuario
-app.post("/api/paypal/capture-order", async (req, res) => {
-  try {
-    const store = loadStore();
-    const user = getAuthenticatedUser(store, req);
-    if (!user) {
-      return res.status(401).json({ error: "Inicia sesión con tu correo y contraseña primero." });
-    }
-
-    const { orderId, itemType, itemId, planId, packageId, couponCode } = req.body || {};
-    if (!orderId) {
-      return res.status(400).json({ error: "Falta el ID de la orden de PayPal." });
-    }
-
-    const pending = store.pendingOrders[orderId];
-    const resolvedType = (pending && pending.itemType) || itemType || (planId ? "plan" : "package");
-    const resolvedId = (pending && pending.itemId) || itemId || planId || packageId;
-    const resolvedCoupon = (pending && pending.couponCode) || couponCode || "";
-
-    const item = findCatalogItem(resolvedType, resolvedId);
-    if (!item) {
-      return res.status(404).json({ error: "Plan o paquete no encontrado." });
-    }
-
-    const captureData = await capturePayPalOrder(orderId);
-    const summary = computePricingSummary(item, resolvedCoupon);
-
-    if (pending) {
-      delete store.pendingOrders[orderId];
-    }
-
-    applyPurchaseToUser(store, user, summary, `PP-${orderId}`);
-
-    return res.json({
-      success: true,
-      orderId,
-      captureStatus: captureData.status || "COMPLETED",
-      message: `${item.name} activado: +${summary.totalCredits.toLocaleString()} créditos acreditados.`,
-      addedCredits: summary.totalCredits,
-      bonusCredits: summary.bonusCredits,
-      credits: user.credits,
-      user: sanitizeUser(user)
-    });
-  } catch (err) {
-    return res.status(500).json({ error: err.message || "Error capturando pago de PayPal." });
-  }
-});
-
-// Eliminar un proyecto del usuario autenticado
 app.delete("/api/scenes/:jobId", (req, res) => {
   const { jobId } = req.params;
   const store = loadStore();
   const user = getAuthenticatedUser(store, req);
-
-  if (!user) {
-    return res.status(401).json({ error: "Inicia sesión para gestionar tus proyectos." });
-  }
+  if (!user) return res.status(401).json({ error: "Inicia sesión para gestionar tus proyectos." });
 
   user.scenes = user.scenes.filter((s) => s.jobId !== jobId);
-  if (store.jobs[jobId] && store.jobs[jobId].userId === user.id) {
-    delete store.jobs[jobId];
-  }
+  if (store.jobs[jobId] && store.jobs[jobId].userId === user.id) delete store.jobs[jobId];
   saveStore(store);
 
-  return res.json({
-    success: true,
-    scenes: user.scenes
+  return res.json({ success: true, scenes: user.scenes });
+});
+
+app.post("/api/buy-package", async (req, res) => {
+  return res.status(503).json({
+    error: "Cobros deshabilitados temporalmente mientras se completa la afiliación AZUL. El bono de +100 créditos se mantiene incluido."
   });
 });
 
-// Confirmación de compra de paquete de créditos (+100 créditos de regalo + cupón opcional)
-app.post("/api/buy-package", async (req, res) => {
-  try {
-    const { packageId, paymentConfirmed, paymentRef, orderId, couponCode } = req.body || {};
-    const store = loadStore();
-    const user = getAuthenticatedUser(store, req);
-
-    if (!user) {
-      return res.status(401).json({ error: "Inicia sesión con tu correo y contraseña primero." });
-    }
-
-    const pkg = findCatalogItem("package", packageId);
-    if (!pkg) {
-      return res.status(404).json({ error: "Paquete de créditos no encontrado." });
-    }
-
-    let ref = paymentRef || "";
-    if (orderId) {
-      await capturePayPalOrder(orderId);
-      if (store.pendingOrders && store.pendingOrders[orderId]) {
-        delete store.pendingOrders[orderId];
-      }
-      ref = `PP-${orderId}`;
-    } else if (!paymentConfirmed) {
-      return res.status(400).json({ error: "El pago aún no ha sido confirmado. No se acreditaron créditos." });
-    } else if (!ref) {
-      ref = `CONF-${Date.now()}`;
-    }
-
-    const summary = computePricingSummary(pkg, couponCode);
-    applyPurchaseToUser(store, user, summary, ref);
-
-    return res.json({
-      success: true,
-      message: `${pkg.name} confirmado: +${pkg.baseCredits.toLocaleString()} créditos + ${summary.bonusCredits.toLocaleString()} créditos de regalo (${summary.totalCredits.toLocaleString()} en total).`,
-      addedCredits: summary.totalCredits,
-      bonusCredits: summary.bonusCredits,
-      credits: user.credits,
-      user: sanitizeUser(user)
-    });
-  } catch (err) {
-    return res.status(500).json({ error: err.message || "Error al confirmar compra de paquete." });
-  }
-});
-
-// Confirmación de activación de plan (+100 créditos de regalo + cupón opcional)
 app.post("/api/subscribe-plan", async (req, res) => {
-  try {
-    const { planId, paymentConfirmed, paymentRef, orderId, couponCode } = req.body || {};
-    const store = loadStore();
-    const user = getAuthenticatedUser(store, req);
-
-    if (!user) {
-      return res.status(401).json({ error: "Inicia sesión con tu correo y contraseña primero." });
-    }
-
-    const plan = findCatalogItem("plan", planId);
-    if (!plan) {
-      return res.status(404).json({ error: "Plan no encontrado." });
-    }
-
-    let ref = paymentRef || "";
-    if (orderId) {
-      await capturePayPalOrder(orderId);
-      if (store.pendingOrders && store.pendingOrders[orderId]) {
-        delete store.pendingOrders[orderId];
-      }
-      ref = `PP-${orderId}`;
-    } else if (!paymentConfirmed) {
-      return res.status(400).json({ error: "El pago aún no ha sido confirmado. No se acreditaron créditos." });
-    } else if (!ref) {
-      ref = `CONF-${Date.now()}`;
-    }
-
-    const summary = computePricingSummary(plan, couponCode);
-    applyPurchaseToUser(store, user, summary, ref);
-
-    return res.json({
-      success: true,
-      message: `${plan.name} activado: +${plan.baseCredits.toLocaleString()} créditos + ${summary.bonusCredits.toLocaleString()} créditos de regalo (${summary.totalCredits.toLocaleString()} en total).`,
-      addedCredits: summary.totalCredits,
-      bonusCredits: summary.bonusCredits,
-      credits: user.credits,
-      user: sanitizeUser(user)
-    });
-  } catch (err) {
-    return res.status(500).json({ error: err.message || "Error al activar el plan." });
-  }
+  return res.status(503).json({
+    error: "Suscripciones deshabilitadas temporalmente mientras se completa la afiliación AZUL. El bono de +100 créditos se mantiene incluido."
+  });
 });
 
-// Crear tarea de video y guardarla en Proyectos del usuario
 app.post("/api/generate-video", async (req, res) => {
   try {
     const apiKey = process.env.BEATAPI_API_KEY || process.env.VIDEO_PROVIDER_API_KEY;
-    if (!apiKey) {
-      return res.status(400).json({
-        error: "Falta configurar BEATAPI_API_KEY en tu archivo .env"
-      });
-    }
+    if (!apiKey) return res.status(400).json({ error: "Falta configurar BEATAPI_API_KEY en tu archivo .env" });
 
     const store = loadStore();
     const user = getAuthenticatedUser(store, req);
-    if (!user) {
-      return res.status(401).json({ error: "Inicia sesión con tu correo y contraseña para generar videos." });
-    }
+    if (!user) return res.status(401).json({ error: "Inicia sesión con tu correo y contraseña para generar videos." });
 
     const isAdmin = syncExclusiveAdminState(user);
-    const {
-      prompt,
-      modelId,
-      resolution,
-      duration,
-      aspectRatio,
-      characters,
-      sceneType
-    } = req.body || {};
-
+    const { prompt, modelId, resolution, duration, aspectRatio, characters, sceneType } = req.body || {};
     const cleanRawPrompt = String(prompt || "").trim();
-    if (!cleanRawPrompt) {
-      return res.status(400).json({ error: "Escribe el guion o prompt para generar la escena." });
-    }
+    if (!cleanRawPrompt) return res.status(400).json({ error: "Escribe el guion o prompt para generar la escena." });
 
     const safeDuration = Math.min(30, Math.max(4, Number(duration) || 10));
     const safeResolution = CREDIT_RATE_PER_SECOND[resolution] ? resolution : "480p";
@@ -1095,11 +731,7 @@ app.post("/api/generate-video", async (req, res) => {
       });
     }
 
-    let enrichedPrompt = cleanRawPrompt
-      .replace(/--ar\s+\S+/gi, "")
-      .replace(/--v\s+\S+/gi, "")
-      .trim();
-
+    let enrichedPrompt = cleanRawPrompt.replace(/--ar\s+\S+/gi, "").replace(/--v\s+\S+/gi, "").trim();
     if (sceneType === "web-scene") {
       enrichedPrompt += " High-impact commercial web scene, clean framing, smooth camera motion.";
     }
@@ -1111,18 +743,11 @@ app.post("/api/generate-video", async (req, res) => {
     if (Array.isArray(characters)) {
       for (const char of characters) {
         const cleanTag = typeof char.tag === "string" ? char.tag.trim() : "";
-        const isMentioned =
-          cleanTag.length > 0 && lowerPrompt.includes(cleanTag.toLowerCase());
-
-        if (!isMentioned) continue;
-
+        if (!cleanTag || !lowerPrompt.includes(cleanTag.toLowerCase())) continue;
         const cleanUrl = typeof char.imageUrl === "string" ? char.imageUrl.trim() : "";
-        const isValidUrl = /^https?:\/\//i.test(cleanUrl);
-
-        if (isValidUrl && referenceImages.length < 30) {
+        if (/^https?:\/\//i.test(cleanUrl) && referenceImages.length < 30) {
           referenceImages.push(cleanUrl);
-          const positionNumber = referenceImages.length;
-          referenceNotes.push(`Reference image #${positionNumber} (${cleanTag})`);
+          referenceNotes.push(`Reference image #${referenceImages.length} (${cleanTag})`);
         }
       }
     }
@@ -1131,12 +756,7 @@ app.post("/api/generate-video", async (req, res) => {
       enrichedPrompt += `\n\nReference guide (keep exact character appearance from start to finish using ONLY these reference images by order): ${referenceNotes.join("; ")}.`;
     }
 
-    const { model: selectedModel, modeUsed } = resolveModelSelection(
-      modelId,
-      safeResolution,
-      sceneType
-    );
-
+    const { model: selectedModel, modeUsed } = resolveModelSelection(modelId, safeResolution, sceneType);
     const payload = {
       model: selectedModel,
       prompt: enrichedPrompt,
@@ -1144,43 +764,26 @@ app.post("/api/generate-video", async (req, res) => {
       resolution: safeResolution,
       aspect_ratio: safeAspectRatio
     };
-
-    if (referenceImages.length > 0) {
-      payload.reference_images = referenceImages;
-    }
+    if (referenceImages.length > 0) payload.reference_images = referenceImages;
 
     const createResponse = await fetch(BEATAPI_CREATE_URL, {
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json"
-      },
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify(payload)
     });
 
     const createData = await createResponse.json();
     if (!createResponse.ok) {
-      const rawError =
-        createData.detail ||
-        createData.message ||
-        createData.error ||
-        "Error al crear tarea de video";
-      const errorText =
-        typeof rawError === "string" ? rawError : JSON.stringify(rawError);
-      return res.status(createResponse.status).json({ error: errorText });
+      const rawError = createData.detail || createData.message || createData.error || "Error al crear tarea de video";
+      return res.status(createResponse.status).json({ error: typeof rawError === "string" ? rawError : JSON.stringify(rawError) });
     }
 
     user.credits -= requiredCredits;
-
     const taskObj = createData.data && typeof createData.data === "object" ? createData.data : createData;
     const providerTaskId = taskObj.task_id || taskObj.id || `local_${Date.now()}`;
     const localJobId = `job_${crypto.randomBytes(8).toString("hex")}`;
     const initialVideoUrl = extractVideoUrl(createData);
-    const initialStatus = normalizeJobStatus(
-      extractRawStatus(createData, taskObj),
-      Boolean(initialVideoUrl)
-    );
-
+    const initialStatus = normalizeJobStatus(extractRawStatus(createData, taskObj), Boolean(initialVideoUrl));
     const createdAt = new Date().toISOString();
 
     const jobRecord = {
@@ -1221,7 +824,6 @@ app.post("/api/generate-video", async (req, res) => {
       createdAt
     });
     user.scenes = user.scenes.slice(0, 100);
-
     saveStore(store);
 
     return res.json({
@@ -1244,13 +846,10 @@ app.post("/api/generate-video", async (req, res) => {
       appliedReferenceImagesCount: referenceImages.length
     });
   } catch (err) {
-    return res.status(500).json({
-      error: err.message || "Error interno en el servidor"
-    });
+    return res.status(500).json({ error: err.message || "Error interno en el servidor" });
   }
 });
 
-// Consultar estado en vivo y actualizar el proyecto del usuario (con respaldo por taskId si se reinició el store)
 app.get("/api/video-status/:jobId", async (req, res) => {
   try {
     const { jobId } = req.params;
@@ -1259,40 +858,24 @@ app.get("/api/video-status/:jobId", async (req, res) => {
     let job = store.jobs[jobId];
 
     const apiKey = process.env.BEATAPI_API_KEY || process.env.VIDEO_PROVIDER_API_KEY;
-    if (!apiKey) {
-      return res.status(400).json({ error: "Falta BEATAPI_API_KEY en .env" });
-    }
+    if (!apiKey) return res.status(400).json({ error: "Falta BEATAPI_API_KEY en .env" });
 
     if (!job && fallbackTaskId) {
-      const statusResponse = await fetch(
-        `${BEATAPI_TASK_BASE_URL}/${encodeURIComponent(fallbackTaskId)}`,
-        {
-          method: "GET",
-          headers: {
-            Authorization: `Bearer ${apiKey}`
-          }
-        }
-      );
-
+      const statusResponse = await fetch(`${BEATAPI_TASK_BASE_URL}/${encodeURIComponent(fallbackTaskId)}`, {
+        method: "GET",
+        headers: { Authorization: `Bearer ${apiKey}` }
+      });
       const statusData = await statusResponse.json();
       if (!statusResponse.ok) {
         return res.status(statusResponse.status).json({
-          error:
-            statusData.detail ||
-            statusData.message ||
-            statusData.error ||
-            "Error consultando estado de generación"
+          error: statusData.detail || statusData.message || statusData.error || "Error consultando estado de generación"
         });
       }
-
       const current = statusData.data && typeof statusData.data === "object" ? statusData.data : statusData;
       const videoUrl = extractVideoUrl(statusData);
-      const normalized = normalizeJobStatus(
-        extractRawStatus(statusData, current),
-        Boolean(videoUrl)
-      );
-
+      const normalized = normalizeJobStatus(extractRawStatus(statusData, current), Boolean(videoUrl));
       const authedUser = getAuthenticatedUser(store, req) || store.users.usr_admin;
+
       job = {
         jobId,
         providerTaskId: fallbackTaskId,
@@ -1314,12 +897,9 @@ app.get("/api/video-status/:jobId", async (req, res) => {
       });
     }
 
-    if (!job) {
-      return res.status(404).json({ error: "Tarea de video no encontrada." });
-    }
+    if (!job) return res.status(404).json({ error: "Tarea de video no encontrada." });
 
     const user = store.users[job.userId] || getAuthenticatedUser(store, req);
-
     if ((job.status === "completed" || job.status === "failed") && job.videoUrl) {
       return res.json({
         success: true,
@@ -1330,41 +910,26 @@ app.get("/api/video-status/:jobId", async (req, res) => {
     }
 
     const taskToQuery = job.providerTaskId || fallbackTaskId;
-    const statusResponse = await fetch(
-      `${BEATAPI_TASK_BASE_URL}/${encodeURIComponent(taskToQuery)}`,
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${apiKey}`
-        }
-      }
-    );
-
+    const statusResponse = await fetch(`${BEATAPI_TASK_BASE_URL}/${encodeURIComponent(taskToQuery)}`, {
+      method: "GET",
+      headers: { Authorization: `Bearer ${apiKey}` }
+    });
     const statusData = await statusResponse.json();
     if (!statusResponse.ok) {
       return res.status(statusResponse.status).json({
-        error:
-          statusData.detail ||
-          statusData.message ||
-          statusData.error ||
-          "Error consultando estado de generación"
+        error: statusData.detail || statusData.message || statusData.error || "Error consultando estado de generación"
       });
     }
 
     const current = statusData.data && typeof statusData.data === "object" ? statusData.data : statusData;
     const videoUrl = extractVideoUrl(statusData);
-    const normalized = normalizeJobStatus(
-      extractRawStatus(statusData, current),
-      Boolean(videoUrl)
-    );
+    const normalized = normalizeJobStatus(extractRawStatus(statusData, current), Boolean(videoUrl));
 
     job.status = normalized;
     job.videoUrl = videoUrl || job.videoUrl;
     job.updatedAt = new Date().toISOString();
 
-    const sceneItem = user && Array.isArray(user.scenes)
-      ? user.scenes.find((s) => s.jobId === job.jobId)
-      : null;
+    const sceneItem = user && Array.isArray(user.scenes) ? user.scenes.find((s) => s.jobId === job.jobId) : null;
 
     if (normalized === "completed") {
       job.progress = 100;
@@ -1379,14 +944,10 @@ app.get("/api/video-status/:jobId", async (req, res) => {
         user.credits += Number(job.creditsCharged);
         job.refunded = true;
       }
-      if (sceneItem) {
-        sceneItem.status = "failed";
-      }
+      if (sceneItem) sceneItem.status = "failed";
     } else {
       job.progress = Math.min(92, (Number(job.progress) || 20) + 12);
-      if (sceneItem) {
-        sceneItem.status = normalized;
-      }
+      if (sceneItem) sceneItem.status = normalized;
     }
 
     saveStore(store);
@@ -1398,9 +959,7 @@ app.get("/api/video-status/:jobId", async (req, res) => {
       scenes: user ? user.scenes : []
     });
   } catch (err) {
-    return res.status(500).json({
-      error: err.message || "Error consultando progreso del video"
-    });
+    return res.status(500).json({ error: err.message || "Error consultando progreso del video" });
   }
 });
 
