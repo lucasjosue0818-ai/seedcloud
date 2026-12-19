@@ -403,7 +403,7 @@
       border: none;
     }
 
-    /* MODAL LEGAL Y GESTIÓN DE PLAN */
+    /* MODAL LEGAL, REEMBOLSOS Y CONTACTO */
     .legal-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -440,6 +440,31 @@
       line-height: 1.55;
       color: var(--muted);
       white-space: pre-line;
+    }
+
+    .contact-brand-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel-2);
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .contact-round-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--yellow);
+      color: var(--yellow-text);
+      font-weight: 900;
+      font-size: 1.05rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 2px solid rgba(250, 204, 21, 0.8);
     }
 
     /* BARRA DESLIZABLE TIPO VOLUMEN (4s A 30s) */
@@ -841,7 +866,6 @@
       font-weight: 800;
     }
 
-    /* CUADRO DINÁMICO DE FORMATO Y CÍRCULO DE COLORES CARGANDO */
     .format-preview-panel {
       margin-top: 14px;
       background: var(--panel-2);
@@ -1263,6 +1287,7 @@
           <button type="button" id="menuTermsBtn" class="profile-menu-btn">Términos y Condiciones</button>
           <button type="button" id="menuPrivacyBtn" class="profile-menu-btn">Política de Privacidad</button>
           <button type="button" id="menuRefundBtn" class="profile-menu-btn">Política de Reembolsos y Cancelaciones</button>
+          <button type="button" id="menuContactBtn" class="profile-menu-btn">Contacto</button>
           <div class="profile-menu-divider"></div>
           <button type="button" id="menuLogoutBtn" class="profile-menu-btn">Cerrar sesión</button>
         </div>
@@ -1493,6 +1518,7 @@
     const TOKEN_STORAGE_KEY = "seedcloud_session_token_v1";
     const PENDING_PURCHASES_KEY = "seedcloud_pending_purchases_v1";
     const REFUND_REQUESTS_KEY = "seedcloud_refund_requests_v1";
+    const SUPPORT_EMAIL = "seedcloud366@gmail.com";
     const BONUS_CREDITS = 100;
 
     let publicRates = { "480p": 110, "720p": 190, "1080p": 300 };
@@ -1583,6 +1609,7 @@
         menuTerms: "Términos y Condiciones",
         menuPrivacy: "Política de Privacidad",
         menuRefund: "Política de Reembolsos y Cancelaciones",
+        menuContact: "Contacto",
         menuLogout: "Cerrar sesión"
       },
       en: {
@@ -1664,45 +1691,8 @@
         menuTerms: "Terms & Conditions",
         menuPrivacy: "Privacy Policy",
         menuRefund: "Refund & Cancellation Policy",
+        menuContact: "Contact",
         menuLogout: "Sign out"
-      },
-      fr: {
-        credits: "Crédits :",
-        tabStudio: "Scènes",
-        tabProjectsPrefix: "Projets",
-        tabBilling: "Offres et Packs",
-        btnBilling: "Offres / Packs",
-        introDemoBadge: "Seedanse 2.5 · Aperçu",
-        introDemoTitle: "Découvrez Seedanse 2.5 en action",
-        introDemoSub: "Touchez la vidéo pour voir le rendu horizontal avant de vous connecter.",
-        heroSub: "Créez des clips ou <strong>scènes pour votre site web</strong>. Chaque vidéo est enregistrée dans <strong>Projets</strong>.",
-        createAccountBtn: "Créer un compte",
-        loginBtn: "Se connecter",
-        menuPlans: "Abonnements / Offres",
-        menuManagePlan: "Modifier ou annuler l'offre",
-        menuShareApp: "Partager l'application",
-        menuShareSub: "Partager le lien d'abonnement",
-        menuTerms: "Conditions générales",
-        menuPrivacy: "Politique de confidentialité",
-        menuRefund: "Remboursements et annulations",
-        menuLogout: "Se déconnecter"
-      },
-      pt: {
-        credits: "Créditos:",
-        tabStudio: "Cenas",
-        tabProjectsPrefix: "Projetos",
-        tabBilling: "Planos e Pacotes",
-        btnBilling: "Planos / Pacotes",
-        createAccountBtn: "Criar conta",
-        loginBtn: "Entrar",
-        menuPlans: "Assinaturas / Planos",
-        menuManagePlan: "Alterar ou cancelar plano",
-        menuShareApp: "Compartilhar aplicativo",
-        menuShareSub: "Compartilhar link de assinatura",
-        menuTerms: "Termos e Condições",
-        menuPrivacy: "Política de Privacidade",
-        menuRefund: "Reembolsos e Cancelamentos",
-        menuLogout: "Sair"
       }
     };
 
@@ -1846,6 +1836,7 @@
     const menuTermsBtnEl = document.getElementById("menuTermsBtn");
     const menuPrivacyBtnEl = document.getElementById("menuPrivacyBtn");
     const menuRefundBtnEl = document.getElementById("menuRefundBtn");
+    const menuContactBtnEl = document.getElementById("menuContactBtn");
     const menuLogoutBtnEl = document.getElementById("menuLogoutBtn");
 
     const legalModalBackdropEl = document.getElementById("legalModalBackdrop");
@@ -2029,6 +2020,82 @@
       });
     }
 
+    function openContactModal() {
+      const defaultSender = (currentUser && currentUser.email) ? currentUser.email : "";
+      const html = `
+        <div class="contact-brand-header">
+          <div class="contact-round-logo">SC</div>
+          <div style="min-width:0;">
+            <div style="font-weight:900; color:var(--yellow); font-size:0.98rem;">SeedCloud</div>
+            <div style="font-size:0.84rem; font-weight:800; color:var(--text);">${SUPPORT_EMAIL}</div>
+          </div>
+        </div>
+        <form id="contactForm" style="display:grid; gap:10px;">
+          <div>
+            <label style="margin-top:0;">Tu correo (para responderte) *</label>
+            <input id="contactSenderEmail" type="email" required value="${defaultSender}" placeholder="tu-correo@ejemplo.com" />
+          </div>
+          <div>
+            <label style="margin-top:0;">Asunto *</label>
+            <input id="contactSubject" type="text" required placeholder="Ej: Consulta de soporte o afiliación" />
+          </div>
+          <div>
+            <label style="margin-top:0;">Mensaje *</label>
+            <textarea id="contactMessage" rows="5" required placeholder="Escribe aquí tu mensaje..."></textarea>
+          </div>
+          <div id="contactFormMsg" style="font-size:0.85rem; font-weight:800; color:var(--yellow);"></div>
+          <button type="submit" id="contactSubmitBtn">Enviar</button>
+        </form>
+      `;
+
+      openLegalModal("Contacto", html, true);
+
+      const form = document.getElementById("contactForm");
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const senderEmail = document.getElementById("contactSenderEmail").value.trim();
+        const subject = document.getElementById("contactSubject").value.trim();
+        const message = document.getElementById("contactMessage").value.trim();
+        const msgEl = document.getElementById("contactFormMsg");
+        const submitBtn = document.getElementById("contactSubmitBtn");
+
+        if (!senderEmail || !subject || !message) {
+          msgEl.style.color = "var(--danger)";
+          msgEl.textContent = "Completa todos los campos.";
+          return;
+        }
+
+        submitBtn.disabled = true;
+        msgEl.style.color = "var(--yellow)";
+        msgEl.textContent = "Enviando...";
+
+        try {
+          const resp = await fetch("/api/contact", {
+            method: "POST",
+            headers: authHeaders(),
+            body: JSON.stringify({
+              to: SUPPORT_EMAIL,
+              fromEmail: senderEmail,
+              subject,
+              message
+            })
+          });
+          if (resp.ok) {
+            msgEl.style.color = "var(--ok)";
+            msgEl.textContent = "Mensaje enviado correctamente.";
+            form.reset();
+            return;
+          }
+        } catch (_) {}
+
+        const mailtoUrl = `mailto:${encodeURIComponent(SUPPORT_EMAIL)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`De: ${senderEmail}\n\n${message}`)}`;
+        msgEl.style.color = "var(--ok)";
+        msgEl.textContent = "Abriendo tu gestor de correo para completar el envío...";
+        window.location.href = mailtoUrl;
+        submitBtn.disabled = false;
+      });
+    }
+
     function openManagePlanModal() {
       const html = `
         <p style="margin-top:0;">Administra tu suscripción activa o cambia de nivel antes del próximo ciclo de facturación.</p>
@@ -2068,6 +2135,11 @@
     menuRefundBtnEl.onclick = () => {
       profileDropdownEl.classList.add("hidden");
       openRefundRequestModal();
+    };
+
+    menuContactBtnEl.onclick = () => {
+      profileDropdownEl.classList.add("hidden");
+      openContactModal();
     };
 
     menuManagePlanBtnEl.onclick = () => {
@@ -2300,6 +2372,7 @@
       menuTermsBtnEl.textContent = tr.menuTerms;
       menuPrivacyBtnEl.textContent = tr.menuPrivacy;
       menuRefundBtnEl.textContent = tr.menuRefund;
+      menuContactBtnEl.textContent = tr.menuContact;
       menuLogoutBtnEl.textContent = tr.menuLogout;
 
       document.getElementById("heroSubText").innerHTML = tr.heroSub;
