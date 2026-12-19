@@ -328,7 +328,6 @@
       font-size: 1.1rem;
     }
 
-    /* PERFIL SOLO CÍRCULO L Y MENÚ DESPLEGABLE */
     .profile-trigger {
       display: inline-flex;
       align-items: center;
@@ -403,7 +402,6 @@
       border: none;
     }
 
-    /* MODAL LEGAL, REEMBOLSOS Y CONTACTO */
     .legal-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -467,7 +465,6 @@
       border: 2px solid rgba(250, 204, 21, 0.8);
     }
 
-    /* BARRA DESLIZABLE TIPO VOLUMEN (4s A 30s) */
     .duration-bar-btn {
       width: 100%;
       display: flex;
@@ -1209,7 +1206,6 @@
   </style>
 </head>
 <body>
-  <!-- PANTALLA DE ENTRADA (INTRO + VIDEO HORIZONTAL) -->
   <section id="introScreen" class="intro-screen">
     <div class="intro-shell">
       <div class="intro-showcase">
@@ -1248,6 +1244,14 @@
             <button type="button" id="introEyeBtn" class="eye-toggle-btn" aria-label="Ver contraseña">🙈</button>
           </div>
 
+          <div id="introConfirmPasswordWrap">
+            <label for="introConfirmPasswordInput" id="introConfirmPasswordLabel">Confirmar contraseña</label>
+            <div class="pass-wrap">
+              <input id="introConfirmPasswordInput" type="password" placeholder="Repite tu contraseña" autocomplete="new-password" required />
+              <button type="button" id="introConfirmEyeBtn" class="eye-toggle-btn" aria-label="Ver confirmación de contraseña">🙈</button>
+            </div>
+          </div>
+
           <div id="introMsgBox" class="intro-msg"></div>
           <button type="submit" id="introSubmitBtn" style="width:100%;">Crear cuenta</button>
         </form>
@@ -1255,7 +1259,6 @@
     </div>
   </section>
 
-  <!-- APP PRINCIPAL (SE MUESTRA AL ENTRAR) -->
   <div id="mainAppShell" class="hidden">
     <header class="topbar">
       <div class="brand">
@@ -1423,7 +1426,7 @@
         </div>
 
         <div>
-          <div class="card">
+          <div class="card" id="saveCharCard">
             <h2 id="saveCharTitle">Guardar imagen</h2>
             <p class="sub" id="saveCharSub">Solo pon su nombre y sube su imagen con <strong>+</strong>. Luego úsalo con el <strong>+</strong> del guion.</p>
 
@@ -1822,7 +1825,10 @@
     const introNameInputEl = document.getElementById("introNameInput");
     const introEmailInputEl = document.getElementById("introEmailInput");
     const introPasswordInputEl = document.getElementById("introPasswordInput");
+    const introConfirmPasswordWrapEl = document.getElementById("introConfirmPasswordWrap");
+    const introConfirmPasswordInputEl = document.getElementById("introConfirmPasswordInput");
     const introEyeBtnEl = document.getElementById("introEyeBtn");
+    const introConfirmEyeBtnEl = document.getElementById("introConfirmEyeBtn");
     const introMsgBoxEl = document.getElementById("introMsgBox");
     const introSubmitBtnEl = document.getElementById("introSubmitBtn");
 
@@ -1856,6 +1862,7 @@
     const creditsDisplayEl = document.getElementById("creditsDisplay");
     const openBillingQuickBtnEl = document.getElementById("openBillingQuickBtn");
     const langToggleBtnEl = document.getElementById("langToggleBtn");
+    const saveCharCardEl = document.getElementById("saveCharCard");
     const charTagEl = document.getElementById("charTag");
     const charImageUrlEl = document.getElementById("charImageUrl");
     const charImageFileEl = document.getElementById("charImageFile");
@@ -2278,9 +2285,15 @@
     durationRangeInputEl.addEventListener("input", (e) => syncDurationUI(e.target.value));
 
     function syncEyeToggle() {
-      const isHidden = introPasswordInputEl.type === "password";
-      introEyeBtnEl.textContent = isHidden ? "🙈" : "👁️";
-      introEyeBtnEl.setAttribute("aria-label", isHidden ? "Mostrar contraseña" : "Ocultar contraseña");
+      const isPassHidden = introPasswordInputEl.type === "password";
+      introEyeBtnEl.textContent = isPassHidden ? "🙈" : "👁️";
+      introEyeBtnEl.setAttribute("aria-label", isPassHidden ? "Mostrar contraseña" : "Ocultar contraseña");
+
+      if (introConfirmPasswordInputEl && introConfirmEyeBtnEl) {
+        const isConfirmHidden = introConfirmPasswordInputEl.type === "password";
+        introConfirmEyeBtnEl.textContent = isConfirmHidden ? "🙈" : "👁️";
+        introConfirmEyeBtnEl.setAttribute("aria-label", isConfirmHidden ? "Mostrar confirmación de contraseña" : "Ocultar confirmación de contraseña");
+      }
     }
 
     function setIntroMode(nextMode) {
@@ -2289,6 +2302,13 @@
       introTabRegisterEl.classList.toggle("active", isReg);
       introTabLoginEl.classList.toggle("active", !isReg);
       introNameWrapEl.classList.toggle("hidden", !isReg);
+      if (introConfirmPasswordWrapEl) {
+        introConfirmPasswordWrapEl.classList.toggle("hidden", !isReg);
+      }
+      if (introConfirmPasswordInputEl) {
+        introConfirmPasswordInputEl.required = isReg;
+        if (!isReg) introConfirmPasswordInputEl.value = "";
+      }
       introSubmitBtnEl.textContent = isReg ? t().createAccountBtn : t().loginBtn;
       introMsgBoxEl.textContent = "";
       introMsgBoxEl.classList.remove("err");
@@ -2300,6 +2320,12 @@
       introPasswordInputEl.type = introPasswordInputEl.type === "password" ? "text" : "password";
       syncEyeToggle();
     };
+    if (introConfirmEyeBtnEl && introConfirmPasswordInputEl) {
+      introConfirmEyeBtnEl.onclick = () => {
+        introConfirmPasswordInputEl.type = introConfirmPasswordInputEl.type === "password" ? "text" : "password";
+        syncEyeToggle();
+      };
+    }
 
     function showIntroScreen() {
       stopPolling();
@@ -2433,10 +2459,17 @@
       const rawEmail = introEmailInputEl.value.trim();
       const email = rawEmail.toLowerCase();
       const password = introPasswordInputEl.value;
+      const confirmPassword = introConfirmPasswordInputEl ? introConfirmPasswordInputEl.value : password;
       const name = introNameInputEl.value.trim();
 
       if (!email || !password) {
         introMsgBoxEl.textContent = "Escribe tu correo y contraseña.";
+        introMsgBoxEl.classList.add("err");
+        return;
+      }
+
+      if (introMode === "register" && password !== confirmPassword) {
+        introMsgBoxEl.textContent = "Las contraseñas no coinciden.";
         introMsgBoxEl.classList.add("err");
         return;
       }
@@ -2478,7 +2511,9 @@
         loadCharactersForCurrentUser();
         if (typeof data.credits === "number") setCredits(data.credits);
         introPasswordInputEl.value = "";
+        if (introConfirmPasswordInputEl) introConfirmPasswordInputEl.value = "";
         introPasswordInputEl.type = "password";
+        if (introConfirmPasswordInputEl) introConfirmPasswordInputEl.type = "password";
         syncEyeToggle();
         showMainApp();
         await loadAccountState();
@@ -2699,6 +2734,14 @@
       });
     }
 
+    function scrollToSaveImageCard() {
+      if (!saveCharCardEl) return;
+      saveCharCardEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => {
+        if (charTagEl) charTagEl.focus({ preventScroll: true });
+      }, 350);
+    }
+
     pickCharImageBtnEl.onclick = () => charImageFileEl.click();
 
     charImageFileEl.onchange = async () => {
@@ -2726,6 +2769,8 @@
           charImageUrlEl.value = uploadedUrl;
           charImagePreviewEl.src = uploadedUrl;
           uploadStatusTextEl.textContent = tr.uploadReady;
+          charPickerPopoverEl.classList.remove("open");
+          scrollToSaveImageCard();
         } catch (err) {
           uploadStatusTextEl.textContent = err.message;
         }
