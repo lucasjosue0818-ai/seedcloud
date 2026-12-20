@@ -9,13 +9,13 @@ const PORT = Number(process.env.PORT) || 3000;
 
 const UPLOAD_DIR = path.join(__dirname, "uploads");
 const DATA_DIR = path.join(__dirname, "data");
+const VIDEOS_DIR = path.join(DATA_DIR, "videos");
 const STATE_FILE = path.join(DATA_DIR, "store.json");
 
-if (!fs.existsSync(UPLOAD_DIR)) {
-  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-}
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
+for (const dir of [UPLOAD_DIR, DATA_DIR, VIDEOS_DIR]) {
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
 }
 
 app.use(express.json({ limit: "25mb" }));
@@ -25,9 +25,6 @@ app.use("/uploads", express.static(UPLOAD_DIR));
 const BEATAPI_CREATE_URL = "https://api.beatapi.io/v1/videos/tasks";
 const BEATAPI_TASK_BASE_URL = "https://api.beatapi.io/v1/tasks";
 
-const FLASH_MODEL_ID = process.env.BEATAPI_FLASH_MODEL || "seedance-2.5-flash";
-const PRO_MODEL_ID = process.env.BEATAPI_PRO_MODEL || "seedance-2.5";
-
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "lucasjosue0818@gmail.com")
   .trim()
   .toLowerCase();
@@ -36,36 +33,133 @@ const SUPPORT_EMAIL = (process.env.SUPPORT_EMAIL || "seedcloud366@gmail.com")
   .trim()
   .toLowerCase();
 
-// PayPal deshabilitado en esta etapa (preparado para afiliación AZUL)
+// Pasarela en proceso de afiliación AZUL
 const PAYMENT_GATEWAY_PROVIDER = (process.env.PAYMENT_GATEWAY_PROVIDER || "azul")
   .trim()
   .toLowerCase();
 const PAYMENTS_ENABLED = false;
-
 const PAYPAL_ENV = String(process.env.PAYPAL_ENV || "sandbox")
   .trim()
   .toLowerCase();
-const PAYPAL_CLIENT_ID = "";
-const PAYPAL_CLIENT_SECRET = "";
-const PAYPAL_BASE_URL =
-  PAYPAL_ENV === "live"
-    ? "https://api-m.paypal.com"
-    : "https://api-m.sandbox.paypal.com";
 
 const BONUS_PER_PURCHASE = 100;
+const BASE_PROFIT_8S = 402.3;
 
-// Tarifas públicas por segundo (en créditos) para clientes
+// Catálogo exacto de los 7 modelos Seedance
+const SEEDANCE_MODELS_CATALOG = [
+  {
+    id: "seedance-2.5",
+    apiModel: "seedance-2.5",
+    name: "Seedance 2.5",
+    minSec: 4,
+    maxSec: 30,
+    defaultSec: 8,
+    supportsV2V: true,
+    resolutions: [
+      { value: "480p", provider8s: 774.512, profit8s: BASE_PROFIT_8S + 8.0 },
+      { value: "720p", provider8s: 1563.3, profit8s: BASE_PROFIT_8S + 10.0 },
+      { value: "1080p", provider8s: 3869.168, profit8s: BASE_PROFIT_8S + 12.0 },
+      { value: "4K", provider8s: 6612.759, profit8s: BASE_PROFIT_8S + 14.0 }
+    ]
+  },
+  {
+    id: "seedance-2.5-flash",
+    apiModel: "seedance-2.5-flash",
+    name: "Seedance 2.5 Flash",
+    minSec: 4,
+    maxSec: 30,
+    defaultSec: 8,
+    supportsV2V: true,
+    resolutions: [
+      { value: "480p", provider8s: 477.7, profit8s: BASE_PROFIT_8S, fixed8s: 880 },
+      { value: "720p", provider8s: 1027.311, profit8s: BASE_PROFIT_8S + 2.0 }
+    ]
+  },
+  {
+    id: "seedance-2.6",
+    apiModel: "seedance-2.6",
+    name: "Seedance 2.6",
+    minSec: 4,
+    maxSec: 30,
+    defaultSec: 8,
+    supportsV2V: true,
+    resolutions: [
+      { value: "720p", provider8s: 1570.248, profit8s: BASE_PROFIT_8S + 16.0 },
+      { value: "1080p", provider8s: 3876.984, profit8s: BASE_PROFIT_8S + 18.0 },
+      { value: "4K", provider8s: 6253.2, profit8s: BASE_PROFIT_8S + 20.0 }
+    ]
+  },
+  {
+    id: "seedance-2.6-flash",
+    apiModel: "seedance-2.6-flash",
+    name: "Seedance 2.6 Flash",
+    minSec: 4,
+    maxSec: 30,
+    defaultSec: 8,
+    supportsV2V: true,
+    resolutions: [
+      { value: "720p", provider8s: 1028.304, profit8s: BASE_PROFIT_8S + 4.0 },
+      { value: "1080p", provider8s: 2563.812, profit8s: BASE_PROFIT_8S + 6.0 }
+    ]
+  },
+  {
+    id: "seedance-2.0",
+    apiModel: "seedance-2.0",
+    name: "Seedance 2.0",
+    minSec: 4,
+    maxSec: 15,
+    defaultSec: 8,
+    supportsV2V: true,
+    resolutions: [
+      { value: "480p", provider8s: 508.965, profit8s: BASE_PROFIT_8S },
+      { value: "720p", provider8s: 1027.311, profit8s: BASE_PROFIT_8S },
+      { value: "1080p", provider8s: 2562.695, profit8s: BASE_PROFIT_8S },
+      { value: "4K", provider8s: 5225.889, profit8s: BASE_PROFIT_8S }
+    ]
+  },
+  {
+    id: "seedance-2.0-fast",
+    apiModel: "seedance-2.0-fast",
+    name: "Seedance 2.0 Fast",
+    minSec: 4,
+    maxSec: 15,
+    defaultSec: 6,
+    supportsV2V: true,
+    resolutions: [
+      { value: "480p", provider8s: 409.385, profit8s: BASE_PROFIT_8S },
+      { value: "720p", provider8s: 826.316, profit8s: BASE_PROFIT_8S }
+    ]
+  },
+  {
+    id: "seedance-2.0-mini",
+    apiModel: "seedance-2.0-mini",
+    name: "Seedance 2.0 Mini",
+    minSec: 4,
+    maxSec: 15,
+    defaultSec: 6,
+    supportsV2V: true,
+    resolutions: [
+      { value: "480p", provider8s: 135.995, profit8s: BASE_PROFIT_8S },
+      { value: "720p", provider8s: 287.99, profit8s: BASE_PROFIT_8S }
+    ]
+  }
+];
+
+const FLASH_MODEL_ID = process.env.BEATAPI_FLASH_MODEL || "seedance-2.5-flash";
+
+// Referencia informativa por segundo para /api/account
 const CREDIT_RATE_PER_SECOND = {
   "480p": 110,
-  "720p": 190,
-  "1080p": 300
+  "720p": 195,
+  "1080p": 488,
+  "4K": 832
 };
 
-// Costo equivalente al proveedor exclusivamente para el administrador (por segundo)
 const ADMIN_RATE_PER_SECOND = {
-  "480p": 6.7,
-  "720p": 15.5,
-  "1080p": 26.5
+  "480p": 17,
+  "720p": 36,
+  "1080p": 320,
+  "4K": 653
 };
 
 // Todos los planes activos (cuadrícula 3x2)
@@ -180,6 +274,12 @@ function createDefaultStore() {
   };
 }
 
+function saveStore(store) {
+  const tmpFile = `${STATE_FILE}.tmp`;
+  fs.writeFileSync(tmpFile, JSON.stringify(store, null, 2), "utf8");
+  fs.renameSync(tmpFile, STATE_FILE);
+}
+
 function loadStore() {
   try {
     if (!fs.existsSync(STATE_FILE)) {
@@ -198,9 +298,9 @@ function loadStore() {
       refundRequests: Array.isArray(parsed.refundRequests) ? parsed.refundRequests : []
     };
 
-    let adminFound = null;
+    let adminFound = false;
     for (const u of Object.values(store.users)) {
-      if (syncExclusiveAdminState(u)) adminFound = u;
+      if (syncExclusiveAdminState(u)) adminFound = true;
     }
     if (!adminFound) {
       store.users[base.users.usr_admin.id] = base.users.usr_admin;
@@ -209,10 +309,6 @@ function loadStore() {
   } catch (err) {
     return createDefaultStore();
   }
-}
-
-function saveStore(store) {
-  fs.writeFileSync(STATE_FILE, JSON.stringify(store, null, 2), "utf8");
 }
 
 function findUserByEmail(store, email) {
@@ -289,10 +385,6 @@ function computePricingSummary(item, couponCode) {
   return { item, coupon, originalPriceUsd, finalPriceUsd, baseCredits, bonusCredits, totalCredits };
 }
 
-function isPayPalConfigured() {
-  return false;
-}
-
 async function sendSupportEmail({ fromEmail, subject, message, meta }) {
   const resendApiKey = String(process.env.RESEND_API_KEY || "").trim();
   const fromAddress = String(process.env.MAIL_FROM || "SeedCloud <onboarding@resend.dev>").trim();
@@ -330,46 +422,34 @@ async function sendSupportEmail({ fromEmail, subject, message, meta }) {
   return { delivered: false, reason: "MAIL_NOT_CONFIGURED" };
 }
 
-function applyPurchaseToUser(store, user, summary, paymentRef) {
-  const isPlan = summary.item.id.startsWith("plan-");
-  user.credits += summary.totalCredits;
-  if (isPlan) user.activePlan = summary.item.name;
+function resolveModelAndResolution(requestedModel, requestedModelId, requestedResolution, requestedDuration) {
+  const candidate = String(requestedModel || requestedModelId || "").trim().toLowerCase();
+  const modelObj =
+    SEEDANCE_MODELS_CATALOG.find((m) => m.id === candidate || m.apiModel === candidate) ||
+    SEEDANCE_MODELS_CATALOG[0];
 
-  user.purchases.push({
-    type: isPlan ? "plan" : "credit_package",
-    itemId: summary.item.id,
-    packageId: isPlan ? undefined : summary.item.id,
-    planId: isPlan ? summary.item.id : undefined,
-    name: summary.item.name,
-    priceUsd: summary.finalPriceUsd,
-    originalPriceUsd: summary.originalPriceUsd,
-    couponCode: summary.coupon ? summary.coupon.code : null,
-    baseCredits: summary.baseCredits,
-    bonusCredits: summary.bonusCredits,
-    totalCredits: summary.totalCredits,
-    paymentRef: paymentRef || `MANUAL-${Date.now()}`,
-    createdAt: new Date().toISOString()
-  });
+  const cleanRes = String(requestedResolution || "").trim();
+  const resObj =
+    modelObj.resolutions.find((r) => r.value.toLowerCase() === cleanRes.toLowerCase()) ||
+    modelObj.resolutions[0];
 
-  saveStore(store);
+  const rawDur = Number(requestedDuration);
+  const safeDuration = Number.isFinite(rawDur)
+    ? Math.min(modelObj.maxSec, Math.max(modelObj.minSec, Math.round(rawDur)))
+    : modelObj.defaultSec;
+
+  return { modelObj, resObj, safeDuration };
 }
 
-function resolveModelSelection(requestedModelId, resolution, sceneType) {
-  const cleanReq = String(requestedModelId || "").trim();
-  const forceProByRes = resolution === "1080p";
-  const forceProByMode = sceneType === "web-scene" || cleanReq === PRO_MODEL_ID;
-  if (forceProByRes || forceProByMode) return { model: PRO_MODEL_ID, modeUsed: "pro" };
-  if (cleanReq && !cleanReq.startsWith("fal-ai/")) {
-    return { model: cleanReq, modeUsed: cleanReq.includes("flash") ? "flash" : "custom" };
+function calculateVideoCredits(modelObj, resObj, durationSec, isAdmin = false) {
+  const sec = Number(durationSec) || modelObj.defaultSec || 8;
+  if (isAdmin) {
+    return Math.max(1, Math.round((resObj.provider8s / 8) * sec));
   }
-  return { model: FLASH_MODEL_ID, modeUsed: "flash" };
-}
-
-function calculateVideoCredits(durationSec, resolution, isAdmin = false) {
-  const safeDuration = Math.min(30, Math.max(4, Number(durationSec) || 10));
-  const safeRes = CREDIT_RATE_PER_SECOND[resolution] ? resolution : "480p";
-  if (isAdmin) return Math.max(1, Math.ceil(safeDuration * ADMIN_RATE_PER_SECOND[safeRes]));
-  return Math.ceil(safeDuration * CREDIT_RATE_PER_SECOND[safeRes]);
+  const base8s = Number.isFinite(resObj.fixed8s)
+    ? resObj.fixed8s
+    : resObj.provider8s + resObj.profit8s;
+  return Math.max(1, Math.round((base8s / 8) * sec));
 }
 
 function getPublicBaseUrl(req) {
@@ -441,6 +521,112 @@ function normalizeJobStatus(rawStatus, hasVideoUrl) {
   if (["running", "processing", "in_progress", "generating", "active"].includes(s)) return "processing";
   return "queued";
 }
+
+function getCachedVideoPath(jobId) {
+  const safeId = String(jobId || "").replace(/[^a-zA-Z0-9_-]/g, "");
+  if (!safeId) return null;
+  return path.join(VIDEOS_DIR, `${safeId}.mp4`);
+}
+
+function buildProxyVideoUrl(req, jobId) {
+  return `${getPublicBaseUrl(req)}/api/video-stream/${encodeURIComponent(jobId)}`;
+}
+
+async function cacheRemoteVideoToDisk(jobId, sourceUrl) {
+  const cachedPath = getCachedVideoPath(jobId);
+  if (!cachedPath || !sourceUrl || !/^https?:\/\//i.test(sourceUrl)) return null;
+
+  if (fs.existsSync(cachedPath) && fs.statSync(cachedPath).size > 1024) {
+    return cachedPath;
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 45000);
+  try {
+    const resp = await fetch(sourceUrl, { signal: controller.signal });
+    if (!resp.ok) return null;
+    const arrBuf = await resp.arrayBuffer();
+    const buf = Buffer.from(arrBuf);
+    if (buf.length < 1024) return null;
+    const tmpPath = `${cachedPath}.tmp`;
+    fs.writeFileSync(tmpPath, buf);
+    fs.renameSync(tmpPath, cachedPath);
+    return cachedPath;
+  } catch (_) {
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+// Endpoint de streaming/proxy con soporte Range para que el video cargue directo en la pantalla
+app.get("/api/video-stream/:jobId", async (req, res) => {
+  try {
+    const { jobId } = req.params;
+    const store = loadStore();
+    const job = store.jobs[jobId];
+    const sourceUrl = job && (job.sourceVideoUrl || job.videoUrl);
+
+    let localFile = getCachedVideoPath(jobId);
+    const hasLocal = localFile && fs.existsSync(localFile) && fs.statSync(localFile).size > 1024;
+
+    if (!hasLocal && sourceUrl && /^https?:\/\//i.test(sourceUrl)) {
+      await cacheRemoteVideoToDisk(jobId, sourceUrl);
+    }
+
+    if (localFile && fs.existsSync(localFile) && fs.statSync(localFile).size > 1024) {
+      const stat = fs.statSync(localFile);
+      const total = stat.size;
+      const range = req.headers.range;
+      res.setHeader("Accept-Ranges", "bytes");
+      res.setHeader("Content-Type", "video/mp4");
+      res.setHeader("Cache-Control", "public, max-age=3600");
+
+      if (range) {
+        const parts = range.replace(/bytes=/, "").split("-");
+        const start = parseInt(parts[0], 10);
+        const end = parts[1] ? parseInt(parts[1], 10) : total - 1;
+        if (Number.isNaN(start) || start >= total || end >= total || start > end) {
+          res.status(416).setHeader("Content-Range", `bytes */${total}`).end();
+          return;
+        }
+        const chunkSize = end - start + 1;
+        res.status(206);
+        res.setHeader("Content-Range", `bytes ${start}-${end}/${total}`);
+        res.setHeader("Content-Length", chunkSize);
+        fs.createReadStream(localFile, { start, end }).pipe(res);
+        return;
+      }
+
+      res.setHeader("Content-Length", total);
+      fs.createReadStream(localFile).pipe(res);
+      return;
+    }
+
+    if (sourceUrl && /^https?:\/\//i.test(sourceUrl)) {
+      const upstream = await fetch(sourceUrl);
+      if (upstream.ok && upstream.body) {
+        res.status(200);
+        res.setHeader("Content-Type", upstream.headers.get("content-type") || "video/mp4");
+        const len = upstream.headers.get("content-length");
+        if (len) res.setHeader("Content-Length", len);
+        const reader = upstream.body.getReader();
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          res.write(Buffer.from(value));
+        }
+        res.end();
+        return;
+      }
+      return res.redirect(sourceUrl);
+    }
+
+    return res.status(404).json({ error: "Video no disponible todavía." });
+  } catch (err) {
+    return res.status(500).json({ error: err.message || "Error reproduciendo el video." });
+  }
+});
 
 app.post("/api/auth/register", (req, res) => {
   const { email, password } = req.body || {};
@@ -531,11 +717,12 @@ app.post("/api/upload-image", (req, res) => {
     fs.writeFileSync(path.join(UPLOAD_DIR, uniqueName), buffer);
 
     const fileUrl = `${getPublicBaseUrl(req)}/uploads/${uniqueName}`;
-    return res.json({ success: true, url: fileUrl, path: `/uploads/${uniqueName}`, fileName: uniqueName });
+    return res.json({ success: true, url: fileUrl, imageUrl: fileUrl, path: `/uploads/${uniqueName}`, fileName: uniqueName });
   } catch (err) {
     return res.status(500).json({ error: err.message || "Error al guardar la imagen." });
   }
 });
+
 app.get("/api/account", (req, res) => {
   const store = loadStore();
   const user = getAuthenticatedUser(store, req);
@@ -545,6 +732,7 @@ app.get("/api/account", (req, res) => {
     authenticated: Boolean(user),
     adminEmail: ADMIN_EMAIL,
     defaultModel: FLASH_MODEL_ID,
+    models: SEEDANCE_MODELS_CATALOG,
     paymentGateway: PAYMENT_GATEWAY_PROVIDER,
     paymentsEnabled: PAYMENTS_ENABLED,
     paypalConfigured: false,
@@ -562,7 +750,6 @@ app.get("/api/account", (req, res) => {
   });
 });
 
-// Contacto oficial -> seedcloud366@gmail.com (con respaldo mailto en el frontend si no hay correo configurado)
 app.post("/api/contact", async (req, res) => {
   try {
     const { fromEmail, subject, message } = req.body || {};
@@ -596,7 +783,6 @@ app.post("/api/contact", async (req, res) => {
   }
 });
 
-// Registro de solicitudes de reembolso (revisión manual)
 app.post("/api/refund-requests", async (req, res) => {
   try {
     const store = loadStore();
@@ -666,7 +852,6 @@ app.post("/api/coupons/validate", (req, res) => {
   return res.json({ success: true, coupon, pricing });
 });
 
-// Rutas de PayPal deshabilitadas en espera de afiliación AZUL
 app.post("/api/paypal/create-order", (req, res) => {
   return res.status(503).json({
     error: "PayPal está deshabilitado. Pasarela en proceso de afiliación AZUL."
@@ -687,6 +872,10 @@ app.delete("/api/scenes/:jobId", (req, res) => {
 
   user.scenes = user.scenes.filter((s) => s.jobId !== jobId);
   if (store.jobs[jobId] && store.jobs[jobId].userId === user.id) delete store.jobs[jobId];
+  const cachedFile = getCachedVideoPath(jobId);
+  if (cachedFile && fs.existsSync(cachedFile)) {
+    try { fs.unlinkSync(cachedFile); } catch (_) {}
+  }
   saveStore(store);
 
   return res.json({ success: true, scenes: user.scenes });
@@ -714,14 +903,14 @@ app.post("/api/generate-video", async (req, res) => {
     if (!user) return res.status(401).json({ error: "Inicia sesión con tu correo y contraseña para generar videos." });
 
     const isAdmin = syncExclusiveAdminState(user);
-    const { prompt, modelId, resolution, duration, aspectRatio, characters, sceneType } = req.body || {};
+    const { prompt, model, modelId, modelName, resolution, duration, aspectRatio, characters, sceneType } = req.body || {};
     const cleanRawPrompt = String(prompt || "").trim();
     if (!cleanRawPrompt) return res.status(400).json({ error: "Escribe el guion o prompt para generar la escena." });
 
-    const safeDuration = Math.min(30, Math.max(4, Number(duration) || 10));
-    const safeResolution = CREDIT_RATE_PER_SECOND[resolution] ? resolution : "480p";
+    const { modelObj, resObj, safeDuration } = resolveModelAndResolution(model, modelId, resolution, duration);
+    const safeResolution = resObj.value;
     const safeAspectRatio = aspectRatio || "9:16";
-    const requiredCredits = calculateVideoCredits(safeDuration, safeResolution, isAdmin);
+    const requiredCredits = calculateVideoCredits(modelObj, resObj, safeDuration, isAdmin);
 
     if (user.credits < requiredCredits) {
       return res.status(402).json({
@@ -756,9 +945,8 @@ app.post("/api/generate-video", async (req, res) => {
       enrichedPrompt += `\n\nReference guide (keep exact character appearance from start to finish using ONLY these reference images by order): ${referenceNotes.join("; ")}.`;
     }
 
-    const { model: selectedModel, modeUsed } = resolveModelSelection(modelId, safeResolution, sceneType);
     const payload = {
-      model: selectedModel,
+      model: modelObj.apiModel,
       prompt: enrichedPrompt,
       duration: safeDuration,
       resolution: safeResolution,
@@ -772,7 +960,7 @@ app.post("/api/generate-video", async (req, res) => {
       body: JSON.stringify(payload)
     });
 
-    const createData = await createResponse.json();
+    const createData = await createResponse.json().catch(() => ({}));
     if (!createResponse.ok) {
       const rawError = createData.detail || createData.message || createData.error || "Error al crear tarea de video";
       return res.status(createResponse.status).json({ error: typeof rawError === "string" ? rawError : JSON.stringify(rawError) });
@@ -782,10 +970,17 @@ app.post("/api/generate-video", async (req, res) => {
     const taskObj = createData.data && typeof createData.data === "object" ? createData.data : createData;
     const providerTaskId = taskObj.task_id || taskObj.id || `local_${Date.now()}`;
     const localJobId = `job_${crypto.randomBytes(8).toString("hex")}`;
-    const initialVideoUrl = extractVideoUrl(createData);
-    const initialStatus = normalizeJobStatus(extractRawStatus(createData, taskObj), Boolean(initialVideoUrl));
+    const sourceVideoUrl = extractVideoUrl(createData);
+    const initialStatus = normalizeJobStatus(extractRawStatus(createData, taskObj), Boolean(sourceVideoUrl));
     const createdAt = new Date().toISOString();
 
+    let proxiedVideoUrl = null;
+    if (sourceVideoUrl && initialStatus === "completed") {
+      await cacheRemoteVideoToDisk(localJobId, sourceVideoUrl);
+      proxiedVideoUrl = buildProxyVideoUrl(req, localJobId);
+    }
+
+    const activeModelName = String(modelName || modelObj.name);
     const jobRecord = {
       jobId: localJobId,
       providerTaskId,
@@ -794,8 +989,9 @@ app.post("/api/generate-video", async (req, res) => {
       billingMode: isAdmin ? "provider" : "client",
       prompt: cleanRawPrompt,
       usedPrompt: enrichedPrompt,
-      model: selectedModel,
-      modeUsed,
+      model: modelObj.apiModel,
+      modelId: modelObj.id,
+      modelName: activeModelName,
       duration: safeDuration,
       resolution: safeResolution,
       aspectRatio: safeAspectRatio,
@@ -804,7 +1000,8 @@ app.post("/api/generate-video", async (req, res) => {
       creditsCharged: requiredCredits,
       status: initialStatus,
       progress: initialStatus === "completed" ? 100 : 18,
-      videoUrl: initialVideoUrl,
+      sourceVideoUrl,
+      videoUrl: proxiedVideoUrl,
       createdAt,
       updatedAt: createdAt,
       error: null
@@ -814,13 +1011,15 @@ app.post("/api/generate-video", async (req, res) => {
     user.scenes.unshift({
       jobId: localJobId,
       prompt: cleanRawPrompt,
-      model: selectedModel,
+      model: modelObj.apiModel,
+      modelId: modelObj.id,
+      modelName: activeModelName,
       duration: safeDuration,
       resolution: safeResolution,
       aspectRatio: safeAspectRatio,
       creditsCharged: requiredCredits,
       status: initialStatus,
-      videoUrl: initialVideoUrl,
+      videoUrl: proxiedVideoUrl,
       createdAt
     });
     user.scenes = user.scenes.slice(0, 100);
@@ -830,8 +1029,9 @@ app.post("/api/generate-video", async (req, res) => {
       success: true,
       jobId: localJobId,
       taskId: providerTaskId,
-      model: selectedModel,
-      modeUsed,
+      model: modelObj.apiModel,
+      modelId: modelObj.id,
+      modelName: activeModelName,
       billingMode: isAdmin ? "provider" : "client",
       status: jobRecord.status,
       progress: jobRecord.progress,
@@ -865,16 +1065,22 @@ app.get("/api/video-status/:jobId", async (req, res) => {
         method: "GET",
         headers: { Authorization: `Bearer ${apiKey}` }
       });
-      const statusData = await statusResponse.json();
+      const statusData = await statusResponse.json().catch(() => ({}));
       if (!statusResponse.ok) {
         return res.status(statusResponse.status).json({
           error: statusData.detail || statusData.message || statusData.error || "Error consultando estado de generación"
         });
       }
       const current = statusData.data && typeof statusData.data === "object" ? statusData.data : statusData;
-      const videoUrl = extractVideoUrl(statusData);
-      const normalized = normalizeJobStatus(extractRawStatus(statusData, current), Boolean(videoUrl));
+      const sourceVideoUrl = extractVideoUrl(statusData);
+      const normalized = normalizeJobStatus(extractRawStatus(statusData, current), Boolean(sourceVideoUrl));
       const authedUser = getAuthenticatedUser(store, req) || store.users.usr_admin;
+
+      let proxiedVideoUrl = null;
+      if (sourceVideoUrl && normalized === "completed") {
+        await cacheRemoteVideoToDisk(jobId, sourceVideoUrl);
+        proxiedVideoUrl = buildProxyVideoUrl(req, jobId);
+      }
 
       job = {
         jobId,
@@ -882,7 +1088,8 @@ app.get("/api/video-status/:jobId", async (req, res) => {
         userId: authedUser ? authedUser.id : "usr_admin",
         status: normalized,
         progress: normalized === "completed" ? 100 : 50,
-        videoUrl: videoUrl || null,
+        sourceVideoUrl: sourceVideoUrl || null,
+        videoUrl: proxiedVideoUrl,
         updatedAt: new Date().toISOString(),
         error: null
       };
@@ -914,7 +1121,7 @@ app.get("/api/video-status/:jobId", async (req, res) => {
       method: "GET",
       headers: { Authorization: `Bearer ${apiKey}` }
     });
-    const statusData = await statusResponse.json();
+    const statusData = await statusResponse.json().catch(() => ({}));
     if (!statusResponse.ok) {
       return res.status(statusResponse.status).json({
         error: statusData.detail || statusData.message || statusData.error || "Error consultando estado de generación"
@@ -922,16 +1129,20 @@ app.get("/api/video-status/:jobId", async (req, res) => {
     }
 
     const current = statusData.data && typeof statusData.data === "object" ? statusData.data : statusData;
-    const videoUrl = extractVideoUrl(statusData);
-    const normalized = normalizeJobStatus(extractRawStatus(statusData, current), Boolean(videoUrl));
+    const sourceVideoUrl = extractVideoUrl(statusData) || job.sourceVideoUrl || null;
+    const normalized = normalizeJobStatus(extractRawStatus(statusData, current), Boolean(sourceVideoUrl));
 
     job.status = normalized;
-    job.videoUrl = videoUrl || job.videoUrl;
+    job.sourceVideoUrl = sourceVideoUrl;
     job.updatedAt = new Date().toISOString();
 
     const sceneItem = user && Array.isArray(user.scenes) ? user.scenes.find((s) => s.jobId === job.jobId) : null;
 
     if (normalized === "completed") {
+      if (sourceVideoUrl) {
+        await cacheRemoteVideoToDisk(job.jobId, sourceVideoUrl);
+        job.videoUrl = buildProxyVideoUrl(req, job.jobId);
+      }
       job.progress = 100;
       if (sceneItem) {
         sceneItem.status = "completed";
