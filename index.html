@@ -1,249 +1,414 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SeedCloud — Estudio de Video IA</title>
+  <title>SeedCloud</title>
   <style>
     :root {
-      --bg: #0b0c10;
-      --panel: #14171f;
-      --panel-2: #1b202b;
-      --text: #f3f5f8;
-      --muted: #9aa3b2;
-      --yellow: #f5c400;
-      --yellow-2: #ffd83d;
-      --border: #2a3040;
-      --danger: #ff5c5c;
-      --ok: #38d399;
+      --bg: #070708;
+      --panel: #111215;
+      --panel-2: #191b20;
+      --text: #ffffff;
+      --muted: #c4cad4;
+      --yellow: #facc15;
+      --yellow-hover: #eab308;
+      --yellow-text: #09090b;
+      --border: #272a33;
+      --danger: #ef4444;
+      --ok: #22c55e;
     }
-    * { box-sizing: border-box; }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
     body {
       margin: 0;
-      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
+      padding: 20px;
+      font-weight: 500;
     }
-    .hidden { display: none !important; }
 
-    /* Intro / Login / Register Screen */
+    .hidden {
+      display: none !important;
+    }
+
+    /* PANTALLA DE ENTRADA (INTRO CON VIDEO HORIZONTAL) */
     .intro-screen {
-      min-height: 100vh;
+      min-height: calc(100vh - 40px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px 16px;
-      background:
-        radial-gradient(circle at 18% 12%, rgba(245, 196, 0, 0.14), transparent 36%),
-        radial-gradient(circle at 82% 85%, rgba(245, 196, 0, 0.08), transparent 40%),
-        var(--bg);
+      padding: 16px;
+      background: radial-gradient(circle at top, rgba(250, 204, 21, 0.14), transparent 55%), var(--bg);
     }
-    .intro-card {
+
+    .intro-shell {
       width: 100%;
-      max-width: 960px;
+      max-width: 940px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    @media (max-width: 860px) {
+      .intro-shell {
+        grid-template-columns: 1fr;
+        max-width: 480px;
+      }
+    }
+
+    .intro-showcase {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     }
-    .intro-grid {
-      display: grid;
-      grid-template-columns: 1.08fr 0.92fr;
-      gap: 22px;
-      align-items: stretch;
-    }
-    @media (max-width: 820px) {
-      .intro-grid { grid-template-columns: 1fr; }
-    }
-    .intro-brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+
+    .intro-showcase-badge {
+      display: inline-block;
+      background: rgba(250, 204, 21, 0.16);
+      color: var(--yellow);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
       margin-bottom: 10px;
     }
-    .intro-brand-badge {
-      background: var(--yellow);
-      color: #111;
+
+    .intro-showcase-title {
+      margin: 0 0 6px;
+      font-size: 1.3rem;
       font-weight: 900;
-      border-radius: 10px;
-      padding: 7px 11px;
-      font-size: 1rem;
     }
-    .intro-demo-box {
-      background: #0e1117;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
+
+    .intro-showcase-sub {
+      margin: 0 0 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.45;
     }
-    .intro-demo-video {
+
+    .intro-video-frame {
       width: 100%;
       aspect-ratio: 16 / 9;
-      border-radius: 10px;
+      border-radius: 14px;
+      overflow: hidden;
       background: #050608;
-      border: 1px solid var(--border);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+    }
+
+    .intro-video-frame video {
+      width: 100%;
+      height: 100%;
       object-fit: cover;
+      display: block;
       cursor: pointer;
     }
-    .intro-auth-box {
-      background: #0e1117;
+
+    .intro-card {
+      width: 100%;
+      background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 12px;
+      border-radius: 18px;
+      padding: 26px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     }
-    .auth-tabs {
+
+    .intro-brand {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .intro-logo {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 10px;
+      border-radius: 16px;
+      background: var(--yellow);
+      color: var(--yellow-text);
+      font-weight: 900;
+      font-size: 1.6rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .intro-title {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 900;
+    }
+
+    .intro-sub {
+      margin: 6px 0 0;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .intro-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      background: #141822;
-      padding: 4px;
-      border-radius: 10px;
+      background: var(--panel-2);
+      padding: 5px;
+      border-radius: 11px;
       border: 1px solid var(--border);
+      margin-bottom: 16px;
     }
-    .auth-tab {
+
+    .intro-tab {
       background: transparent;
       color: var(--muted);
       border: none;
       border-radius: 8px;
       padding: 9px 10px;
       font-weight: 800;
-      cursor: pointer;
-    }
-    .auth-tab.active {
-      background: var(--yellow);
-      color: #111;
-    }
-    .auth-msg {
-      min-height: 20px;
       font-size: 0.86rem;
-      font-weight: 700;
-      color: var(--yellow);
     }
-    .auth-msg.err { color: var(--danger); }
 
-    .password-wrap {
+    .intro-tab.active {
+      background: var(--yellow);
+      color: var(--yellow-text);
+    }
+
+    .pass-wrap {
       position: relative;
       display: flex;
       align-items: center;
     }
-    .password-wrap input {
+
+    .pass-wrap input {
       padding-right: 44px;
     }
+
     .eye-toggle-btn {
       position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: transparent !important;
-      color: var(--yellow) !important;
-      border: none !important;
-      padding: 4px 6px !important;
+      right: 6px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 6px 8px;
       font-size: 1rem;
       line-height: 1;
-      cursor: pointer;
-      width: auto !important;
     }
 
-    /* Topbar */
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 14px 22px;
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 30;
+    .eye-toggle-btn:hover {
+      background: transparent;
+      border: none;
+      color: var(--yellow);
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; }
-    .brand-badge { background: var(--yellow); color: #111; padding: 4px 9px; border-radius: 6px; font-weight: 900; }
+
+    .intro-msg {
+      min-height: 20px;
+      margin: 8px 0 12px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--ok);
+    }
+
+    .intro-msg.err {
+      color: var(--danger);
+    }
+
+    .topbar {
+      max-width: 1180px;
+      margin: 0 auto 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: var(--yellow);
+      color: var(--yellow-text);
+      font-weight: 900;
+      font-size: 1.05rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-title {
+      font-weight: 900;
+      font-size: 1.15rem;
+    }
+
     .admin-badge {
       display: none;
-      background: rgba(245, 196, 0, 0.16);
-      color: var(--yellow);
-      border: 1px solid var(--yellow);
-      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.45);
       padding: 3px 9px;
-      font-size: 0.72rem;
-      font-weight: 900;
-      letter-spacing: 0.04em;
-    }
-    .admin-badge.active { display: inline-flex; align-items: center; }
-    .topbar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-    .credits-pill {
-      background: var(--panel-2);
-      border: 1px solid var(--yellow);
-      color: var(--yellow);
-      padding: 7px 13px;
       border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.92rem;
-    }
-    .lang-select {
-      width: auto;
-      min-width: 78px;
-      padding: 7px 10px;
-      border-radius: 999px;
-      background: var(--panel-2);
-      color: var(--yellow);
-      border: 1px solid var(--border);
+      font-size: 0.74rem;
       font-weight: 800;
-      font-size: 0.84rem;
-      cursor: pointer;
+      margin-left: 8px;
     }
 
-    /* Profile Avatar + Dropdown Menu */
-    .profile-menu-wrap { position: relative; }
-    .profile-avatar-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      padding: 0;
-      border: 2px solid var(--yellow);
-      background: var(--yellow);
-      color: #111;
-      font-weight: 900;
-      font-size: 0.95rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      overflow: hidden;
+    .admin-badge.active {
+      display: inline-block;
     }
-    .profile-avatar-btn img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .profile-dropdown {
-      position: absolute;
-      right: 0;
-      top: 46px;
-      width: 248px;
+
+    .subnav-bar {
+      max-width: 1180px;
+      margin: 0 auto 16px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 8px;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
-      z-index: 60;
+      padding: 8px 14px;
       display: flex;
-      flex-direction: column;
-      gap: 4px;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    .profile-menu-item {
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-left: 4px;
+    }
+
+    .home-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 36px;
+      padding: 0;
+      border-radius: 10px;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .home-icon-btn:hover,
+    .home-icon-btn.active {
+      background: var(--yellow);
+      color: var(--yellow-text);
+      border-color: var(--yellow);
+    }
+
+    .tab-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--yellow);
+      color: var(--yellow-text);
+      border-color: var(--yellow);
+    }
+
+    .credits-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel-2);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      flex-wrap: wrap;
+      position: relative;
+    }
+
+    .credits-number {
+      font-weight: 900;
+      color: var(--yellow);
+      font-size: 1.1rem;
+    }
+
+    .profile-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      color: var(--text);
+      border: none;
+      padding: 0;
+      border-radius: 999px;
+    }
+
+    .profile-trigger:hover {
+      background: transparent;
+      border: none;
+    }
+
+    .profile-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--yellow);
+      color: var(--yellow-text);
+      font-weight: 900;
+      font-size: 0.9rem;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid rgba(250, 204, 21, 0.65);
+    }
+
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-dropdown {
+      position: absolute;
+      top: 52px;
+      right: 0;
+      width: 265px;
+      background: var(--panel);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7);
+      z-index: 60;
+    }
+
+    .profile-menu-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 5px 6px;
+    }
+
+    .profile-menu-btn {
       width: 100%;
       text-align: left;
       background: transparent;
@@ -251,116 +416,104 @@
       border: none;
       border-radius: 8px;
       padding: 9px 11px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 800;
     }
-    .profile-menu-item:hover {
+
+    .profile-menu-btn:hover {
       background: var(--panel-2);
       color: var(--yellow);
-    }
-    .profile-menu-item.danger { color: var(--danger); }
-    .profile-menu-sep {
-      height: 1px;
-      background: var(--border);
-      margin: 4px 0;
-    }
-
-    /* Navigation Tabs */
-    .nav-tabs {
-      display: flex;
-      gap: 8px;
-      padding: 10px 22px;
-      background: #10131a;
-      border-bottom: 1px solid var(--border);
-      overflow-x: auto;
-    }
-    .nav-tab {
-      background: var(--panel);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 8px 15px;
-      font-size: 0.88rem;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .nav-tab.active {
-      background: var(--yellow);
-      color: #111;
-      border-color: var(--yellow);
-    }
-
-    .container { max-width: 1120px; margin: 24px auto; padding: 0 16px 48px; }
-    .section-view { display: none; }
-    .section-view.active { display: block; }
-    .grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 20px; }
-    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      margin-bottom: 18px;
-    }
-    h1, h2, h3 { margin: 0 0 10px; }
-    .sub { color: var(--muted); font-size: 0.92rem; margin: 0 0 16px; line-height: 1.45; }
-    label { display: block; font-size: 0.86rem; color: var(--muted); margin: 12px 0 6px; font-weight: 600; }
-
-    input, textarea, select {
-      width: 100%;
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 12px;
-      font-size: 0.95rem;
-      outline: none;
-    }
-    input:focus, textarea:focus, select:focus { border-color: var(--yellow); }
-    textarea { min-height: 118px; resize: vertical; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
-
-    button {
-      background: var(--yellow);
-      color: #111;
       border: none;
-      border-radius: 10px;
-      padding: 11px 16px;
-      font-weight: 800;
-      font-size: 0.94rem;
-      cursor: pointer;
     }
-    button:hover { background: var(--yellow-2); }
-    button.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
-    button.danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); padding: 6px 10px; font-size: 0.8rem; }
-    button.small { padding: 7px 11px; font-size: 0.82rem; border-radius: 8px; }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    /* Active Model Banner + Models Grid */
-    .active-model-banner {
+    .legal-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 120;
+    }
+
+    .legal-modal-card {
+      width: 100%;
+      max-width: 640px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid rgba(250, 204, 21, 0.5);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+
+    .legal-modal-head {
+      display: flex;
       justify-content: space-between;
-      gap: 10px;
-      background: #10141d;
-      border: 1px solid rgba(245, 196, 0, 0.45);
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .legal-modal-body {
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--muted);
+      white-space: pre-line;
+    }
+
+    .contact-brand-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel-2);
+      border: 1px solid rgba(250, 204, 21, 0.4);
       border-radius: 12px;
-      padding: 10px 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .contact-round-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--yellow);
+      color: var(--yellow-text);
+      font-weight: 900;
+      font-size: 1.05rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 2px solid rgba(250, 204, 21, 0.8);
+    }
+
+    /* SELECTOR DE MODELOS (ESTILO PLANES DE PAGO) */
+    .models-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
       margin-bottom: 14px;
     }
+
+    .models-search-wrap {
+      position: relative;
+      flex: 1 1 320px;
+      max-width: 460px;
+    }
+
     .models-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
       gap: 14px;
+      margin-top: 10px;
     }
-    @media (max-width: 960px) { .models-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 620px) { .models-grid { grid-template-columns: 1fr; } }
+
     .model-card {
+      position: relative;
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -368,323 +521,659 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
     }
+
+    .model-card:hover {
+      border-color: rgba(250, 204, 21, 0.72);
+      transform: translateY(-2px);
+    }
+
     .model-card.popular {
       border-color: var(--yellow);
-      box-shadow: 0 0 0 1px rgba(245, 196, 0, 0.25);
+      box-shadow: 0 12px 28px rgba(250, 204, 21, 0.12);
     }
+
     .popular-badge {
       display: inline-block;
       background: var(--yellow);
-      color: #111;
-      font-size: 0.72rem;
+      color: var(--yellow-text);
+      font-size: 0.74rem;
       font-weight: 900;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
-      margin-bottom: 8px;
-      text-transform: uppercase;
+      margin-bottom: 6px;
     }
+
     .model-specs {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
       margin-top: 10px;
     }
+
     .model-spec-chip {
-      background: #11141c;
+      background: #0b0d12;
       border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 3px 8px;
-      font-size: 0.75rem;
-      font-weight: 700;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 8px;
     }
 
-    /* Duration Bar + Slider Popover */
+    .model-active-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(250, 204, 21, 0.08);
+      border: 1px solid rgba(250, 204, 21, 0.38);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+
     .duration-bar-btn {
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 11px 12px;
-      font-size: 0.92rem;
+      padding: 10px 12px;
+      font-size: 0.94rem;
       font-weight: 800;
-      cursor: pointer;
     }
-    .duration-bar-btn:hover { border-color: var(--yellow); }
-    .duration-live-badge {
-      background: var(--yellow);
-      color: #111;
-      border-radius: 999px;
-      padding: 2px 9px;
-      font-size: 0.8rem;
-      font-weight: 900;
+
+    .duration-bar-btn:hover {
+      background: var(--panel-2);
+      border-color: var(--yellow);
+      color: var(--text);
     }
+
     .duration-slider-popover {
       margin-top: 8px;
-      background: #10131b;
-      border: 1px solid var(--yellow);
+      background: var(--panel-2);
+      border: 1px solid rgba(250, 204, 21, 0.45);
       border-radius: 12px;
       padding: 12px;
     }
-    .duration-range {
-      width: 100%;
-      accent-color: var(--yellow);
-      cursor: pointer;
-      margin: 6px 0;
-    }
-    .duration-scale {
+
+    .duration-top-bar {
       display: flex;
       justify-content: space-between;
-      font-size: 0.76rem;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 800;
       color: var(--muted);
-      font-weight: 700;
+      margin-bottom: 8px;
     }
 
-    .prompt-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 8px;
+    .duration-current-pill {
+      background: var(--yellow);
+      color: var(--yellow-text);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 900;
     }
-    .char-picker-popover {
-      margin-top: 8px;
-      background: #10131b;
+
+    .duration-track-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .duration-endpoint-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--yellow);
+      flex-shrink: 0;
+    }
+
+    input[type="range"].duration-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      padding: 0;
+      border: none;
+      border-radius: 999px;
+      background: #2b303c;
+      cursor: pointer;
+    }
+
+    input[type="range"].duration-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--yellow);
+      border: 3px solid #ffffff;
+      cursor: grab;
+    }
+
+    input[type="range"].duration-range::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--yellow);
+      border: 3px solid #ffffff;
+      cursor: grab;
+    }
+
+    .studio-grid {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.45fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .studio-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.45rem;
+      font-weight: 900;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1.06rem;
+      font-weight: 900;
+    }
+
+    p.sub {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.89rem;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin: 10px 0 6px;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.94rem;
+      font-weight: 800;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      font-weight: 600;
+      color: #9aa2b1;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--yellow);
+    }
+
+    .prompt-wrap {
+      position: relative;
+    }
+
+    .prompt-wrap textarea {
+      min-height: 118px;
+      resize: vertical;
+      padding-bottom: 46px;
+      padding-right: 48px;
+    }
+
+    .corner-plus-btn {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 7px;
+      background: var(--yellow);
+      color: var(--yellow-text);
       border: 1px solid var(--yellow);
+      font-size: 22px;
+      font-weight: 900;
+      -webkit-text-stroke: 1px var(--yellow-text);
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      z-index: 2;
+    }
+
+    .char-picker-popover {
+      display: none;
+      margin-top: 8px;
+      background: var(--panel-2);
+      border: 1px solid rgba(250, 204, 21, 0.5);
       border-radius: 12px;
       padding: 10px;
-      display: none;
     }
-    .char-picker-popover.open { display: block; }
+
+    .char-picker-popover.open {
+      display: block;
+    }
+
     .picker-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 6px 4px;
-      border-bottom: 1px solid #1f2433;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: #0d0f13;
+      margin-bottom: 6px;
     }
-    .picker-row:last-child { border-bottom: none; }
-    .picker-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .picker-left img { width: 34px; height: 34px; border-radius: 7px; object-fit: cover; border: 1px solid var(--border); }
-    .picker-actions { display: flex; align-items: center; gap: 6px; }
+
+    .picker-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .picker-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .picker-left img {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    .picker-actions {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
     .picker-remove-x {
-      background: transparent !important;
-      color: var(--danger) !important;
-      border: 1px solid rgba(255, 92, 92, 0.45) !important;
-      border-radius: 7px;
-      width: 26px;
-      height: 26px;
-      padding: 0 !important;
-      font-size: 0.95rem;
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 0 2px;
+      font-size: 13px;
       font-weight: 900;
       line-height: 1;
-      display: inline-flex;
+      cursor: pointer;
+    }
+
+    .picker-remove-x:hover {
+      background: transparent;
+      color: var(--danger);
+      border: none;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    button {
+      background: var(--yellow);
+      color: var(--yellow-text);
+      border: 1px solid var(--yellow);
+      border-radius: 10px;
+      padding: 10px 15px;
+      font-weight: 900;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    button:hover {
+      background: var(--yellow-hover);
+      border-color: var(--yellow-hover);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 800;
+    }
+
+    button.secondary:hover {
+      border-color: var(--yellow);
+      color: var(--yellow);
+      background: var(--panel-2);
+    }
+
+    button.small {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    button.danger {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .compact-char-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .upload-inline {
+      display: flex;
       align-items: center;
-      justify-content: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .plus-upload-btn {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      font-size: 22px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .action-bar {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .cost-box {
-      margin-top: 12px;
-      background: #10131a;
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--yellow);
-      border-radius: 10px;
-      padding: 11px 13px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.9rem;
-    }
-    .cost-highlight { color: var(--yellow); font-weight: 900; font-size: 1rem; }
-
-    .upload-drop {
-      border: 1px dashed var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      background: #10131a;
-      text-align: center;
-      margin-top: 8px;
-    }
-    .upload-preview {
-      max-width: 100%;
-      max-height: 170px;
-      border-radius: 10px;
-      margin-top: 10px;
-      border: 1px solid var(--border);
-      display: none;
-    }
-
-    .status-box {
-      background: #0e1015;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.84rem;
-      white-space: pre-wrap;
-      word-break: break-word;
-      margin-top: 12px;
-    }
-
-    /* Studio Generation Stage */
-    .studio-stage {
-      display: none;
-      margin-top: 14px;
-      background: #0d1017;
-      border: 1px solid var(--yellow);
-      border-radius: 14px;
-      padding: 16px;
-    }
-    .studio-stage.active { display: block; }
-    .stage-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
-    .stage-spinner {
-      width: 22px;
-      height: 22px;
-      border: 3px solid rgba(245, 196, 0, 0.25);
-      border-top-color: var(--yellow);
-      border-radius: 50%;
-      animation: spin 0.9s linear infinite;
-      flex: 0 0 auto;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .progress-track {
-      width: 100%;
-      height: 10px;
-      background: #1b202c;
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-    }
-    .progress-fill {
-      height: 100%;
-      width: 8%;
-      background: linear-gradient(90deg, var(--yellow), var(--yellow-2));
-      border-radius: 999px;
-      transition: width 0.45s ease;
-    }
-    .stage-meta {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 8px;
-      font-size: 0.84rem;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    /* Format Frame (9:16 default, 16:9, 1:1) + Circular Color Loader */
-    .format-frame-wrap {
-      margin-top: 14px;
-      background: #090b10;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .format-frame-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-      font-size: 0.82rem;
+      text-align: right;
+      font-size: 0.88rem;
       font-weight: 800;
+    }
+
+    .cost-total {
+      font-size: 1.08rem;
+      font-weight: 900;
       color: var(--yellow);
     }
+
+    .cost-rate {
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .format-preview-panel {
+      margin-top: 14px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .format-preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
     .format-stage-box {
+      position: relative;
       width: 100%;
-      max-width: 270px;
+      max-width: 300px;
       aspect-ratio: 9 / 16;
       margin: 0 auto;
       border-radius: 14px;
-      border: 2px solid rgba(245, 196, 0, 0.55);
-      background: radial-gradient(circle at 50% 35%, rgba(245, 196, 0, 0.12), rgba(14, 17, 25, 0.96));
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      padding: 16px;
-      text-align: center;
-      position: relative;
       overflow: hidden;
-      transition: max-width 0.25s ease, aspect-ratio 0.25s ease;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      background: #07080c;
+      display: grid;
+      place-items: center;
+      transition: aspect-ratio 0.25s ease, max-width 0.25s ease;
     }
+
     .format-stage-box.ratio-16-9 {
-      max-width: 100%;
+      max-width: 460px;
       aspect-ratio: 16 / 9;
     }
+
     .format-stage-box.ratio-1-1 {
-      max-width: 360px;
+      max-width: 320px;
       aspect-ratio: 1 / 1;
     }
+
     .format-idle-label {
-      font-size: 0.84rem;
+      text-align: center;
+      padding: 14px;
+      font-size: 0.86rem;
       font-weight: 800;
       color: var(--muted);
     }
+
     .color-loader-wrap {
-      display: flex;
+      display: none;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 10px;
+      padding: 16px;
+      text-align: center;
+      z-index: 2;
     }
+
+    .format-stage-box.loading .color-loader-wrap {
+      display: flex;
+    }
+
+    .format-stage-box.loading .format-idle-label {
+      display: none;
+    }
+
     .rainbow-circle-loader {
       width: 58px;
       height: 58px;
       border-radius: 50%;
-      background: conic-gradient(#ff3b30, #ff9500, #ffcc00, #34c759, #00c7be, #007aff, #af52de, #ff3b30);
-      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
-      mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
-      animation: spin 1.05s linear infinite;
-      opacity: 0.45;
-      transition: opacity 0.25s ease, transform 0.25s ease;
+      background: conic-gradient(#facc15, #ec4899, #3b82f6, #10b981, #f97316, #facc15);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+      animation: colorSpin 0.95s linear infinite;
     }
-    .format-stage-box.loading .rainbow-circle-loader {
-      opacity: 1;
-      transform: scale(1.08);
-    }
-    .color-loader-text {
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: var(--yellow);
-      letter-spacing: 0.02em;
-    }
-    .stage-ref-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .stage-ref-strip img { width: 54px; height: 54px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
 
-    video.video-916-player {
+    @keyframes colorSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .color-loader-text {
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+    }
+
+    .studio-stage {
+      display: none;
+      margin-top: 14px;
+      background: var(--panel-2);
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .studio-stage.active {
       display: block;
+    }
+
+    .stage-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .spinner-ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: conic-gradient(#facc15, #ec4899, #3b82f6, #10b981, #f97316, #facc15);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+      animation: spin 0.9s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .progress-bar-wrap {
       width: 100%;
-      max-width: 360px;
+      height: 8px;
+      background: #090a0d;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 18%;
+      background: var(--yellow);
+      transition: width 0.4s ease;
+    }
+
+    .ref-strip {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    .ref-strip img {
+      width: 58px;
+      height: 58px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid rgba(250, 204, 21, 0.5);
+    }
+
+    .video-916-player {
+      width: 100%;
+      max-width: 340px;
       aspect-ratio: 9 / 16;
       object-fit: cover;
-      margin: 12px auto 0;
+      display: block;
+      margin: 14px auto 0;
       border-radius: 14px;
-      border: 2px solid var(--yellow);
-      background: #000;
+      background: #000000;
+      border: 1px solid rgba(250, 204, 21, 0.5);
     }
-    video.video-916-player.ratio-16-9 {
-      max-width: 100%;
+
+    .video-916-player.ratio-16-9 {
+      max-width: 480px;
       aspect-ratio: 16 / 9;
     }
-    video.video-916-player.ratio-1-1 {
-      max-width: 420px;
+
+    .video-916-player.ratio-1-1 {
+      max-width: 340px;
       aspect-ratio: 1 / 1;
     }
 
-    /* Projects Grid */
-    .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin-top: 12px; }
+    .output {
+      margin-top: 14px;
+      background: #090a0d;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      white-space: pre-wrap;
+      font-size: 0.86rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .section-view {
+      display: none;
+    }
+
+    .section-view.active {
+      display: block;
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
     .project-card {
       background: var(--panel-2);
       border: 1px solid var(--border);
@@ -695,781 +1184,884 @@
       justify-content: space-between;
       gap: 10px;
     }
+
     .project-card video {
       width: 100%;
       aspect-ratio: 9 / 16;
-      max-height: 300px;
       object-fit: cover;
       border-radius: 10px;
-      background: #000;
-      border: 1px solid var(--border);
+      background: #000000;
+      border: 1px solid rgba(250, 204, 21, 0.35);
     }
+
     .project-pending-box {
       width: 100%;
       aspect-ratio: 9 / 16;
-      max-height: 240px;
       border-radius: 10px;
-      background: #10131b;
-      border: 1px dashed var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      background: #0b0c10;
+      border: 1px dashed rgba(250, 204, 21, 0.45);
+      display: grid;
+      place-items: center;
       text-align: center;
       padding: 12px;
-      color: var(--yellow);
-      font-size: 0.82rem;
+      font-size: 0.84rem;
       font-weight: 800;
+      color: var(--muted);
     }
-    .project-meta { font-size: 0.78rem; color: var(--muted); line-height: 1.35; }
-    .project-prompt { font-size: 0.86rem; color: var(--text); line-height: 1.35; max-height: 54px; overflow: hidden; }
 
-    /* Billing Plans & Packages */
-    .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .project-meta {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .project-prompt {
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.38;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .six-plans-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(200px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 820px) {
+      .six-plans-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .packages-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
     .plan-box {
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
-    .plan-price { font-size: 1.35rem; font-weight: 900; color: var(--yellow); }
+
+    .plan-box:hover {
+      border-color: rgba(250, 204, 21, 0.65);
+    }
+
+    .plan-price {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--yellow);
+    }
+
     .bonus-pill {
       display: inline-block;
-      background: rgba(56, 211, 153, 0.14);
-      color: var(--ok);
-      border: 1px solid rgba(56, 211, 153, 0.4);
-      border-radius: 999px;
-      padding: 3px 9px;
-      font-size: 0.76rem;
-      font-weight: 800;
       margin-top: 6px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--yellow-text);
+      background: var(--yellow);
+      padding: 3px 8px;
+      border-radius: 999px;
     }
 
-    /* Checkout Panel */
-    .checkout-panel {
-      margin-top: 16px;
-      background: #10141e;
-      border: 1px solid var(--yellow);
-      border-radius: 14px;
-      padding: 16px;
-    }
-    .checkout-summary {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 14px;
-      font-size: 0.9rem;
-    }
-    .payment-methods-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px;
-    }
-    .payment-method-card {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .payment-method-title { font-weight: 900; font-size: 0.98rem; color: var(--yellow); }
-    .payment-method-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.35; }
-    .paypal-hosted-box { margin-top: 8px; min-height: 44px; }
-
-    /* Recovery Banner */
-    .recovery-banner {
+    .checkout-box {
       margin-top: 14px;
-      background: rgba(245, 196, 0, 0.12);
-      border: 1px solid var(--yellow);
+      background: var(--panel-2);
+      border: 1px solid rgba(250, 204, 21, 0.55);
       border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    /* Legal Modal */
-    .legal-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       padding: 16px;
     }
-    .legal-modal-card {
-      width: 100%;
-      max-width: 680px;
-      max-height: 84vh;
-      overflow-y: auto;
-      background: var(--panel);
-      border: 1px solid var(--yellow);
-      border-radius: 14px;
-      padding: 20px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-    }
-    .legal-modal-body {
-      font-size: 0.9rem;
-      line-height: 1.55;
+
+    .checkout-notice {
+      font-size: 0.86rem;
+      font-weight: 800;
       color: var(--text);
-      white-space: pre-wrap;
-    }
-    .contact-brand-header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+      margin-bottom: 12px;
       padding: 10px 12px;
+      border-radius: 8px;
       background: #0d0f13;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      margin-bottom: 12px;
     }
-    .contact-round-logo {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: var(--yellow);
-      color: #111;
-      font-weight: 900;
-      font-size: 1rem;
+
+    .pending-recovery-banner {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(250, 204, 21, 0.1);
+      border: 1px solid rgba(250, 204, 21, 0.45);
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      justify-content: center;
-      flex: 0 0 auto;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.84rem;
+      font-weight: 800;
     }
   </style>
 </head>
 <body>
-  <!-- PANTALLA INICIAL: DEMO + REGISTRO / INICIO DE SESIÓN -->
   <section id="introScreen" class="intro-screen">
-    <div class="intro-card">
-      <div class="intro-grid">
-        <div class="intro-demo-box">
-          <div>
-            <div class="intro-brand">
-              <span class="intro-brand-badge">SC</span>
-              <div>
-                <div style="font-size:1.25rem; font-weight:900;">SeedCloud</div>
-                <div id="introDemoBadge" style="font-size:0.8rem; color:var(--yellow); font-weight:800;">DEMO EN VIVO · 9:16</div>
-              </div>
-            </div>
-            <h1 id="introDemoTitle" style="font-size:1.35rem; margin-bottom:6px;">Crea videos con continuidad de personajes</h1>
-            <p id="introDemoSub" class="sub" style="margin-bottom:10px;">Guarda tus personajes con @etiqueta, elige entre los 7 modelos Seedance y genera escenas listas para redes.</p>
-          </div>
-          <video id="introDemoVideo" class="intro-demo-video" src="/demo-seedcloud.mp4" playsinline muted loop autoplay controls preload="metadata"></video>
+    <div class="intro-shell">
+      <div class="intro-showcase">
+        <span class="intro-showcase-badge" id="introDemoBadge">Seedance 2.5 · Vista previa</span>
+        <h2 class="intro-showcase-title" id="introDemoTitle">Mira cómo genera videos Seedance 2.5</h2>
+        <p class="intro-showcase-sub" id="introDemoSub">Toca el video para reproducirlo y ver el estilo de escenas en formato horizontal antes de iniciar sesión.</p>
+        <div class="intro-video-frame">
+          <video id="introDemoVideo" src="/WhatsApp%20Video%202026-12-16%20at%201.00.22%20PM.mp4" controls muted loop playsinline preload="metadata"></video>
+        </div>
+      </div>
+
+      <div class="intro-card">
+        <div class="intro-brand">
+          <div class="intro-logo">SC</div>
+          <h1 class="intro-title">SeedCloud</h1>
+          <p class="intro-sub" id="introSubText">Crea o inicia sesión para entrar al estudio</p>
         </div>
 
-        <div class="intro-auth-box">
-          <div class="auth-tabs">
-            <button type="button" id="introTabRegister" class="auth-tab active">Crear cuenta</button>
-            <button type="button" id="introTabLogin" class="auth-tab">Iniciar sesión</button>
+        <div class="intro-tabs">
+          <button type="button" id="introTabRegister" class="intro-tab active">Crear cuenta</button>
+          <button type="button" id="introTabLogin" class="intro-tab">Iniciar sesión</button>
+        </div>
+
+        <form id="introAuthForm" novalidate>
+          <div id="introNameWrap">
+            <label for="introNameInput" id="introNameLabel">Nombre</label>
+            <input id="introNameInput" type="text" placeholder="Tu nombre" autocomplete="name" />
           </div>
 
-          <form id="introAuthForm">
-            <div id="introNameWrap">
-              <label for="introNameInput">Nombre o marca</label>
-              <input id="introNameInput" type="text" placeholder="Ej: Lucas Studio" autocomplete="name" />
+          <label for="introEmailInput" id="introEmailLabel">Correo electrónico</label>
+          <input id="introEmailInput" type="email" placeholder="correo@ejemplo.com" autocomplete="email" required />
+
+          <label for="introPasswordInput" id="introPasswordLabel">Contraseña</label>
+          <div class="pass-wrap">
+            <input id="introPasswordInput" type="password" placeholder="Tu contraseña" autocomplete="current-password" required />
+            <button type="button" id="introEyeBtn" class="eye-toggle-btn" aria-label="Ver contraseña">🙈</button>
+          </div>
+
+          <div id="introConfirmPasswordWrap">
+            <label for="introConfirmPasswordInput" id="introConfirmPasswordLabel">Confirmar contraseña</label>
+            <div class="pass-wrap">
+              <input id="introConfirmPasswordInput" type="password" placeholder="Repite tu contraseña" autocomplete="new-password" required />
+              <button type="button" id="introConfirmEyeBtn" class="eye-toggle-btn" aria-label="Ver confirmación de contraseña">🙈</button>
             </div>
+          </div>
 
-            <label for="introEmailInput">Correo electrónico</label>
-            <input id="introEmailInput" type="email" required placeholder="tu@correo.com" autocomplete="email" />
-
-            <label for="introPasswordInput">Contraseña</label>
-            <div class="password-wrap">
-              <input id="introPasswordInput" type="password" required placeholder="••••••••" autocomplete="current-password" />
-              <button type="button" id="introEyeBtn" class="eye-toggle-btn" aria-label="Mostrar u ocultar contraseña">🙈</button>
-            </div>
-
-            <div id="introConfirmPasswordWrap">
-              <label for="introConfirmPasswordInput">Confirmar contraseña</label>
-              <div class="password-wrap">
-                <input id="introConfirmPasswordInput" type="password" placeholder="Repite tu contraseña" autocomplete="new-password" />
-                <button type="button" id="introConfirmEyeBtn" class="eye-toggle-btn" aria-label="Mostrar u ocultar confirmación de contraseña">🙈</button>
-              </div>
-            </div>
-
-            <div id="introMsgBox" class="auth-msg"></div>
-            <button type="submit" id="introSubmitBtn" style="width:100%; margin-top:6px;">Crear cuenta</button>
-          </form>
-        </div>
+          <div id="introMsgBox" class="intro-msg"></div>
+          <button type="submit" id="introSubmitBtn" style="width:100%;">Crear cuenta</button>
+        </form>
       </div>
     </div>
   </section>
 
-  <!-- APP PRINCIPAL -->
   <div id="mainAppShell" class="hidden">
-    <div class="topbar">
+    <header class="topbar">
       <div class="brand">
-        <span class="brand-badge">SC</span>
-        <span>SeedCloud</span>
-        <span id="adminBadge" class="admin-badge">ADMIN · PROVEEDOR</span>
+        <div class="brand-logo">SC</div>
+        <div>
+          <div class="brand-title">
+            SeedCloud
+            <span id="adminBadge" class="admin-badge">ADMIN · PROVEEDOR</span>
+          </div>
+        </div>
       </div>
-      <div class="topbar-right">
-        <div class="credits-pill"><span id="creditsLabel">Créditos:</span> <span id="creditsBalance">0</span></div>
-        <button id="openBillingQuickBtn" class="secondary" type="button">Planes / Paquetes</button>
-        <select id="langSelect" class="lang-select" aria-label="Idioma">
+
+      <div class="credits-pill">
+        <span id="creditsLabel">Créditos:</span>
+        <span id="creditsDisplay" class="credits-number">0</span>
+        <button type="button" id="openBillingQuickBtn" class="secondary small">Planes / Paquetes</button>
+        <select id="langSelect" class="secondary small" style="width:auto; padding:6px 8px; font-size:0.8rem;" aria-label="Idioma">
           <option value="es">ES</option>
           <option value="en">EN</option>
           <option value="fr">FR</option>
         </select>
-        <div class="profile-menu-wrap">
-          <button id="profileMenuBtn" class="profile-avatar-btn" type="button" aria-label="Menú de cuenta" aria-expanded="false">
-            <span id="profileAvatarCircle">L</span>
-          </button>
-          <div id="profileDropdown" class="profile-dropdown hidden" role="menu">
-            <button id="menuGoPlansBtn" class="profile-menu-item" type="button" role="menuitem">Ver planes y paquetes</button>
-            <button id="menuManagePlanBtn" class="profile-menu-item" type="button" role="menuitem">Cambiar o cancelar plan</button>
-            <button id="menuShareAppBtn" class="profile-menu-item" type="button" role="menuitem">Compartir app</button>
-            <button id="menuShareSubBtn" class="profile-menu-item" type="button" role="menuitem">Compartir suscripción</button>
-            <div class="profile-menu-sep"></div>
-            <button id="menuTermsBtn" class="profile-menu-item" type="button" role="menuitem">Términos y condiciones</button>
-            <button id="menuPrivacyBtn" class="profile-menu-item" type="button" role="menuitem">Política de privacidad</button>
-            <button id="menuRefundBtn" class="profile-menu-item" type="button" role="menuitem">Política de reembolsos</button>
-            <button id="menuContactBtn" class="profile-menu-item" type="button" role="menuitem">Contacto</button>
-            <div class="profile-menu-sep"></div>
-            <button id="menuLogoutBtn" class="profile-menu-item danger" type="button" role="menuitem">Cerrar sesión</button>
-          </div>
+
+        <button type="button" id="profileMenuBtn" class="profile-trigger" aria-expanded="false" aria-label="Menú de cuenta">
+          <span id="profileAvatarCircle" class="profile-avatar">L</span>
+        </button>
+
+        <div id="profileDropdown" class="profile-dropdown hidden" role="menu">
+          <button type="button" id="menuGoPlansBtn" class="profile-menu-btn">Suscripciones / Planes</button>
+          <button type="button" id="menuManagePlanBtn" class="profile-menu-btn">Cambiar o cancelar plan</button>
+          <button type="button" id="menuShareAppBtn" class="profile-menu-btn">Compartir aplicación</button>
+          <button type="button" id="menuShareSubBtn" class="profile-menu-btn">Compartir enlace de suscripción</button>
+          <div class="profile-menu-divider"></div>
+          <button type="button" id="menuTermsBtn" class="profile-menu-btn">Términos y Condiciones</button>
+          <button type="button" id="menuPrivacyBtn" class="profile-menu-btn">Política de Privacidad</button>
+          <button type="button" id="menuRefundBtn" class="profile-menu-btn">Política de Reembolsos y Cancelaciones</button>
+          <button type="button" id="menuContactBtn" class="profile-menu-btn">Contacto</button>
+          <div class="profile-menu-divider"></div>
+          <button type="button" id="menuLogoutBtn" class="profile-menu-btn">Cerrar sesión</button>
         </div>
       </div>
+    </header>
+
+    <div class="subnav-bar">
+      <button type="button" class="home-icon-btn active" data-tab="models" id="homeModelsBtn" title="Inicio / Modelos" aria-label="Inicio / Modelos">🏠</button>
+      <nav class="nav-tabs">
+        <button type="button" class="tab-btn" data-tab="studio" id="tabStudioBtn">Escenas</button>
+        <button type="button" class="tab-btn" data-tab="projects" id="tabProjectsBtn">Proyectos (<span id="projectsCountBadge">0</span>)</button>
+      </nav>
     </div>
 
-    <nav class="nav-tabs" aria-label="Secciones de SeedCloud">
-      <button type="button" class="nav-tab active" data-tab="models" id="tabModelsBtn">Modelos</button>
-      <button type="button" class="nav-tab" data-tab="studio" id="tabStudioBtn">Escenas</button>
-      <button type="button" class="nav-tab" data-tab="projects" id="tabProjectsBtn">Proyectos (<span id="projectsCountBadge">0</span>)</button>
-    </nav>
-
-    <div class="container">
-      <!-- VISTA 1: MODELOS -->
-      <section id="view-models" class="section-view active">
+    <section id="view-models" class="section-view active">
+      <div style="max-width:1180px; margin:0 auto;">
         <div class="card">
-          <h1 id="modelsTitle">Elige tu modelo de video</h1>
-          <p id="modelsSub" class="sub"></p>
-          <input id="modelSearchInput" type="search" placeholder="Buscar modelo..." aria-label="Buscar modelo" />
-          <div id="modelsGrid" class="models-grid" style="margin-top:16px;"></div>
-        </div>
-      </section>
-
-      <!-- VISTA 2: ESCENAS / ESTUDIO -->
-      <section id="view-studio" class="section-view">
-        <div class="active-model-banner">
-          <div>
-            <span style="font-size:0.78rem; color:var(--muted); font-weight:800;" id="activeModelLabel">Modelo activo:</span>
-            <strong id="activeModelNameDisplay" style="color:var(--yellow); margin-left:6px;">Seedance 2.5 Flash</strong>
-            <span id="activeModelMetaDisplay" style="font-size:0.82rem; color:var(--muted); margin-left:8px;"></span>
-          </div>
-          <button type="button" class="small secondary" id="changeModelBtn">Cambiar modelo</button>
-        </div>
-
-        <div class="grid">
-          <div>
-            <div class="card">
-              <h2 id="studioModelTitle">Seedance 2.5 Flash</h2>
-              <p class="sub" id="heroSubText">Escribe tu escena y usa <strong>@etiqueta</strong> para mantener la apariencia de tus personajes guardados.</p>
-
-              <div class="row">
-                <div>
-                  <label for="sceneTypeSelect" id="sceneTypeLabel">Tipo de escena</label>
-                  <select id="sceneTypeSelect">
-                    <option value="standard" id="optStdScene">Escena estándar</option>
-                    <option value="web_promo" id="optWebScene">Promo / Web</option>
-                  </select>
-                </div>
-                <div>
-                  <label for="aspectSelect" id="aspectLabel">Formato</label>
-                  <select id="aspectSelect">
-                    <option value="9:16" id="opt916">Vertical 9:16</option>
-                    <option value="16:9" id="opt169">Horizontal 16:9</option>
-                    <option value="1:1" id="opt11">Cuadrado 1:1</option>
-                  </select>
-                </div>
-              </div>
-
-              <label for="promptInput" id="promptLabel">Guion o descripción del video</label>
-              <textarea id="promptInput" placeholder="Ej: @luxo caminando por una ciudad iluminada con luces doradas, cámara cinematográfica..."></textarea>
-
-              <div class="prompt-toolbar">
-                <button type="button" class="small secondary" id="toggleCharPickerBtn">@ Personajes</button>
-                <span id="durationSelectedLabel" style="font-size:0.82rem; color:var(--muted); font-weight:700;">8 segundos</span>
-              </div>
-
-              <div id="charPickerPopover" class="char-picker-popover">
-                <div id="pickerList"></div>
-              </div>
-
-              <div class="row">
-                <div>
-                  <label for="resolutionSelect" id="resolutionLabel">Resolución</label>
-                  <select id="resolutionSelect"></select>
-                </div>
-                <div>
-                  <label id="durationLabel">Duración</label>
-                  <button type="button" class="duration-bar-btn" id="durationBarToggleBtn">
-                    <span id="durationRangeHint">4s – 30s ▾</span>
-                    <span class="duration-live-badge" id="durationLiveBadge">8s</span>
-                  </button>
-                  <div id="durationSliderPopover" class="duration-slider-popover hidden">
-                    <input type="range" id="durationRangeInput" class="duration-range" min="4" max="30" value="8" />
-                    <div class="duration-scale">
-                      <span>4s</span>
-                      <span id="durationMaxLabel">30s</span>
-                    </div>
-                  </div>
-                  <input type="hidden" id="durationSelect" value="8" />
-                </div>
-              </div>
-
-              <div class="cost-box">
-                <div>
-                  <div class="cost-highlight" id="estimatedCostText">Costo estimado: 880 créditos</div>
-                  <div id="rateDetailText" style="font-size:0.8rem; color:var(--muted); font-weight:700;"></div>
-                </div>
-              </div>
-
-              <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
-                <button type="button" id="generateBtn">Generar video</button>
-                <button type="button" class="secondary" id="previewPromptBtn">Ver JSON</button>
-              </div>
-
-              <div id="studioStage" class="studio-stage">
-                <div class="stage-top">
-                  <div class="stage-spinner" id="stageSpinner"></div>
-                  <div>
-                    <div id="stageTitle" style="font-weight:900; color:var(--yellow);">Generando video...</div>
-                    <div id="stageStep" style="font-size:0.84rem; color:var(--muted);">Preparando solicitud</div>
-                  </div>
-                </div>
-                <div class="progress-track">
-                  <div class="progress-fill" id="progressBarFill"></div>
-                </div>
-                <div class="stage-meta">
-                  <span id="progressPercentText">8%</span>
-                  <span id="stageRefLabel">Referencias</span>
-                </div>
-                <div class="stage-ref-strip" id="stageRefStrip"></div>
-
-                <div class="format-frame-wrap">
-                  <div class="format-frame-header">
-                    <span id="formatBoxTitle">Vista previa 9:16</span>
-                    <span id="formatBoxStatus">Listo</span>
-                  </div>
-                  <div id="formatStageBox" class="format-stage-box">
-                    <div class="format-idle-label" id="formatIdleText">Esperando resultado del render</div>
-                    <div class="color-loader-wrap">
-                      <div class="rainbow-circle-loader" aria-hidden="true"></div>
-                      <div class="color-loader-text" id="colorLoaderText">Renderizando...</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div id="mediaBox"></div>
-              <div id="statusBox" class="status-box" style="display:none;"></div>
-            </div>
-          </div>
-
-          <div>
-            <div class="card" id="saveCharCard">
-              <h3 id="saveCharTitle">Guardar personaje</h3>
-              <p class="sub" id="saveCharSub">Sube una imagen de referencia y asígnale una etiqueta como <strong>@luxo</strong>.</p>
-              <label for="charTagEl" id="charTagLabel">Etiqueta</label>
-              <input id="charTagEl" type="text" placeholder="@luxo" />
-              <input id="charImageUrlEl" type="hidden" />
-              <input id="charImageFileEl" type="file" accept="image/*" style="display:none;" />
-              <div class="upload-drop">
-                <button type="button" class="small secondary" id="pickCharImageBtn">Subir imagen</button>
-                <div id="uploadStatusText" style="font-size:0.8rem; color:var(--muted); margin-top:8px;">PNG, JPG o WEBP</div>
-                <img id="charImagePreviewEl" class="upload-preview" alt="Vista previa de personaje" />
-              </div>
-              <button type="button" id="saveCharBtn" style="width:100%; margin-top:12px;">Guardar personaje</button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- VISTA 3: PROYECTOS -->
-      <section id="view-projects" class="section-view">
-        <div class="card">
-          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <div class="models-toolbar">
             <div>
-              <h2 id="projectsTitle">Mis proyectos</h2>
-              <p id="projectsSub" class="sub" style="margin-bottom:0;">Videos generados y guardados en tu cuenta.</p>
+              <h1 id="modelsTitle">Elige tu modelo de video</h1>
+              <p class="sub" id="modelsSub" style="margin-bottom:0;">Selecciona cualquiera de los 7 modelos activos de SeedCloud (BeatAPI). Los precios mantienen la proporción exacta de Seedance 2.5 Flash.</p>
             </div>
-            <button type="button" class="secondary small" id="refreshProjectsBtn">Actualizar</button>
+            <div class="models-search-wrap">
+              <input id="modelSearchInput" type="search" placeholder="Buscar modelo (ej: 2.5 Flash, 2.6, 4K, Mini)..." />
+            </div>
           </div>
-          <div id="projectsOutput" class="status-box">Cargando proyectos...</div>
-          <div id="projectsGrid" class="projects-grid"></div>
+          <div id="modelsGrid" class="models-grid"></div>
         </div>
-      </section>
-
-      <!-- VISTA 4: PLANES Y PAQUETES -->
-      <section id="view-billing" class="section-view">
-        <div class="card">
-          <h2 id="billingTitle">Planes y paquetes de créditos</h2>
-          <p id="billingSub" class="sub">Elige una suscripción mensual o una recarga directa con bono incluido.</p>
-
-          <div id="pendingRecoveryBanner" class="recovery-banner hidden">
-            <span id="pendingRecoveryText" style="font-weight:800; color:var(--yellow);"></span>
-            <button type="button" class="small" id="recoverPendingBtn">Sincronizar compra</button>
-          </div>
-
-          <h3 id="plansHeading" style="margin-top:14px;">Planes mensuales</h3>
-          <div id="plansGrid" class="plans"></div>
-
-          <h3 id="packagesHeading" style="margin-top:22px;">Paquetes de créditos</h3>
-          <p id="packagesSub" class="sub">Créditos adicionales sin vencimiento mensual.</p>
-          <div id="packagesGrid" class="plans"></div>
-
-          <div id="checkoutPanel" class="checkout-panel hidden">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
-              <div>
-                <div id="checkoutSelectedTitle" style="font-size:1.05rem; font-weight:900; color:var(--yellow);"></div>
-                <div id="checkoutSelectedDetail" style="font-size:0.85rem; color:var(--muted);"></div>
-              </div>
-              <button type="button" class="small secondary" id="closeCheckoutPanelBtn">Cerrar</button>
-            </div>
-            <div class="payment-methods-grid">
-              <div class="payment-method-card">
-                <div>
-                  <div class="payment-method-title">PayPal / Tarjeta global</div>
-                  <div class="payment-method-desc">Pago directo con acreditación automática al confirmar.</div>
-                </div>
-                <div id="paypalHostedButtonsContainer" class="paypal-hosted-box"></div>
-              </div>
-            </div>
-          </div>
-
-          <div id="billingOutput" class="status-box">Selecciona un plan o paquete para continuar.</div>
-        </div>
-      </section>
-    </div>
-  </div>
-
-  <!-- MODAL LEGAL / CONTACTO / REEMBOLSOS -->
-  <div id="legalModalBackdrop" class="legal-modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="legal-modal-card">
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;">
-        <h3 id="legalModalTitle" style="margin:0; color:var(--yellow);"></h3>
-        <button type="button" class="small secondary" id="closeLegalModalBtn">Cerrar</button>
       </div>
-      <div id="legalModalBody" class="legal-modal-body"></div>
+    </section>
+<main id="view-studio" class="section-view">
+      <div class="studio-grid">
+        <div>
+          <div class="card">
+            <div class="model-active-bar">
+              <div>
+                <span style="font-size:0.78rem; color:var(--muted); font-weight:800;" id="activeModelLabel">Modelo activo:</span>
+                <strong id="activeModelNameDisplay" style="color:var(--yellow); font-size:0.98rem; margin-left:6px;">Seedance 2.5 Flash</strong>
+                <span id="activeModelMetaDisplay" style="font-size:0.8rem; color:var(--muted); font-weight:700; margin-left:8px;">4s–30s · 480p–720p + v2v</span>
+              </div>
+              <button type="button" id="changeModelBtn" class="secondary small">Cambiar modelo</button>
+            </div>
+
+            <h1 id="studioModelTitle">Seedance 2.5 Flash</h1>
+            <p class="sub" id="heroSubText">Crea escenas para redes o <strong>escenas para tu página web</strong>. Cada video que hagas queda guardado en <strong>Proyectos</strong> para volver a verlo cuando quieras. Toca <strong>+</strong> abajo a la derecha del guion para subir tus imágenes.</p>
+
+            <div class="row">
+              <div>
+                <label for="sceneTypeSelect" id="sceneTypeLabel">Modo de escena</label>
+                <select id="sceneTypeSelect">
+                  <option value="standard" selected id="optStdScene">Escena estándar (Clips / Redes)</option>
+                  <option value="web-scene" id="optWebScene">Escenas para la página web</option>
+                </select>
+              </div>
+              <div>
+                <label for="aspectSelect" id="aspectLabel">Formato</label>
+                <select id="aspectSelect">
+                  <option value="9:16" selected id="opt916">9:16 (Vertical)</option>
+                  <option value="16:9" id="opt169">16:9 (Horizontal / Web)</option>
+                  <option value="1:1" id="opt11">1:1 (Cuadrado)</option>
+                </select>
+              </div>
+            </div>
+
+            <label for="promptInput" id="promptLabel">Guion / Descripción de la escena</label>
+            <div class="prompt-wrap">
+              <textarea id="promptInput" placeholder="Escribe la escena, luz y cámara. Toca + abajo a la derecha para subir tus imágenes..."></textarea>
+              <button type="button" id="toggleCharPickerBtn" class="corner-plus-btn" title="Subir imagen">+</button>
+            </div>
+
+            <div id="charPickerPopover" class="char-picker-popover">
+              <div id="pickerList"></div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label for="resolutionSelect" id="resolutionLabel">Resolución</label>
+                <select id="resolutionSelect"></select>
+              </div>
+              <div>
+                <label id="durationLabel">Duración (segundos)</label>
+                <input type="hidden" id="durationSelect" value="8" />
+                <button type="button" id="durationBarToggleBtn" class="duration-bar-btn">
+                  <span id="durationSelectedLabel">8 segundos</span>
+                  <span id="durationRangeHint" style="color:var(--yellow); font-size:0.82rem; font-weight:900;">4s – 30s ▾</span>
+                </button>
+
+                <div id="durationSliderPopover" class="duration-slider-popover hidden">
+                  <div class="duration-top-bar">
+                    <span>4s</span>
+                    <span id="durationLiveBadge" class="duration-current-pill">8s</span>
+                    <span id="durationMaxLabel">30s</span>
+                  </div>
+                  <div class="duration-track-row">
+                    <span class="duration-endpoint-dot"></span>
+                    <input
+                      type="range"
+                      id="durationRangeInput"
+                      class="duration-range"
+                      min="4"
+                      max="30"
+                      step="1"
+                      value="8"
+                    />
+                    <span class="duration-endpoint-dot"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="action-bar">
+              <div class="action-buttons">
+                <button id="generateBtn" type="button">Generar video</button>
+                <button id="previewPromptBtn" type="button" class="secondary">Ver costo y guion</button>
+              </div>
+              <div class="cost-box">
+                <div class="cost-total" id="estimatedCostText">Costo: 880 créditos</div>
+                <div class="cost-rate" id="rateDetailText">8s × 110 créd/seg (480p)</div>
+              </div>
+            </div>
+
+            <div class="format-preview-panel">
+              <div class="format-preview-header">
+                <span id="formatBoxTitle" style="color:var(--yellow);">Marco del formato: 9:16 (Vertical)</span>
+                <span id="formatBoxStatus" style="color:var(--muted);">Listo</span>
+              </div>
+              <div id="formatStageBox" class="format-stage-box">
+                <div class="format-idle-label" id="formatIdleText">Vista previa del formato (Vertical / Horizontal / Cuadrado)</div>
+                <div class="color-loader-wrap">
+                  <div class="rainbow-circle-loader" aria-hidden="true"></div>
+                  <div class="color-loader-text" id="colorLoaderText">Generando video...</div>
+                </div>
+              </div>
+            </div>
+
+            <div id="studioStage" class="studio-stage">
+              <div class="stage-header">
+                <div id="stageSpinner" class="spinner-ring"></div>
+                <div style="flex:1; min-width:0;">
+                  <div id="stageTitle" style="font-weight:900; color:var(--yellow); font-size:1rem;">Generando video...</div>
+                  <div id="stageStep" style="font-size:0.86rem; font-weight:800; color:var(--muted); margin-top:2px;">Paso 1/3: Enviando escena y referencias</div>
+                  <div class="progress-bar-wrap">
+                    <div id="progressBarFill" class="progress-bar-fill"></div>
+                  </div>
+                </div>
+                <div id="progressPercentText" style="font-weight:900; color:var(--yellow); font-size:1rem;">18%</div>
+              </div>
+
+              <div id="stageRefStrip" class="ref-strip"></div>
+              <div id="mediaBox"></div>
+            </div>
+
+            <div id="statusBox" class="output">Listo para generar tu escena.</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card" id="saveCharCard">
+            <h2 id="saveCharTitle">Guardar imagen</h2>
+            <p class="sub" id="saveCharSub">Solo pon su nombre y sube su imagen con <strong>+</strong>. Luego úsalo con el <strong>+</strong> del guion.</p>
+
+            <div class="compact-char-box">
+              <label for="charTag" id="charTagLabel" style="margin-top:0;">Nombre / Etiqueta</label>
+              <input id="charTag" type="text" placeholder="@morocho" />
+
+              <div class="upload-inline">
+                <button type="button" id="pickCharImageBtn" class="plus-upload-btn" title="Subir imagen">+</button>
+                <input id="charImageFile" type="file" accept="image/*" style="display:none;" />
+                <img id="charImagePreview" src="" alt="Vista previa" style="display:none; width:40px; height:40px; object-fit:cover; border-radius:8px; border:1px solid var(--border);" onerror="this.style.display='none';" />
+                <div id="uploadStatusText" style="font-size:0.82rem; font-weight:800; color:var(--muted); flex:1;">Subir imagen con +</div>
+              </div>
+              <input id="charImageUrl" type="hidden" />
+
+              <div style="margin-top:10px;">
+                <button id="saveCharBtn" type="button" class="small" style="width:100%;">Guardar imagen</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <section id="view-projects" class="section-view">
+      <div style="max-width:1180px; margin:0 auto;">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <h1 id="projectsTitle">Proyectos</h1>
+              <p class="sub" id="projectsSub" style="margin-bottom:0;">Todos los videos que se han hecho quedan guardados aquí para volver a verlos cuando quieras.</p>
+            </div>
+            <button type="button" id="refreshProjectsBtn" class="secondary small">Actualizar Proyectos</button>
+          </div>
+
+          <div id="projectsGrid" class="projects-grid"></div>
+          <div id="projectsOutput" class="output">Tus videos hechos aparecen aquí guardados.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-billing" class="section-view">
+      <div style="max-width:1180px; margin:0 auto;">
+        <div class="card">
+          <h1 id="billingTitle">Planes y Paquetes de Créditos</h1>
+          <p class="sub" id="billingSub">Cada compra suma <strong>+100 créditos de regalo</strong> automáticamente al confirmar el pago.</p>
+
+          <div id="pendingRecoveryBanner" class="pending-recovery-banner hidden">
+            <span id="pendingRecoveryText"></span>
+            <button type="button" id="recoverPendingBtn" class="small">Reclamar / Sincronizar créditos</button>
+          </div>
+
+          <div id="checkoutPanel" class="checkout-box hidden">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
+              <div>
+                <div id="checkoutSelectedTitle" style="font-weight:900; color:var(--yellow); font-size:1.05rem;"></div>
+                <div id="checkoutSelectedDetail" style="font-size:0.86rem; font-weight:800; color:var(--muted); margin-top:2px;"></div>
+              </div>
+              <button type="button" id="closeCheckoutPanelBtn" class="secondary small">Cerrar</button>
+            </div>
+            <div id="checkoutNotice" class="checkout-notice">
+              Pasarela en proceso de habilitación. Tu bono de +100 créditos de regalo se mantiene incluido.
+            </div>
+            <button type="button" id="genericPayBtn" disabled style="width:100%;">Continuar con el pago</button>
+          </div>
+
+          <h2 id="plansHeading">6 Planes ($10, $15, $20 arriba · $50, $75, $100 abajo)</h2>
+          <div id="plansGrid" class="six-plans-grid"></div>
+
+          <h2 id="packagesHeading" style="margin-top:28px;">Paquetes de Créditos ($5 USD hasta $500 USD)</h2>
+          <p class="sub" id="packagesSub">Todos los paquetes escalonados desde $5 hasta $500 USD con escala progresiva y +100 de regalo.</p>
+          <div id="packagesGrid" class="packages-grid"></div>
+
+          <div id="billingOutput" class="output">Elige un plan o paquete de créditos para ver el detalle y el bono de +100 créditos de regalo.</div>
+        </div>
+      </div>
+    </section>
+
+    <div id="legalModalBackdrop" class="legal-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle">
+      <div class="legal-modal-card">
+        <div class="legal-modal-head">
+          <h2 id="legalModalTitle" style="margin:0; color:var(--yellow);">Documento</h2>
+          <button type="button" id="closeLegalModalBtn" class="secondary small">Cerrar</button>
+        </div>
+        <div id="legalModalBody" class="legal-modal-body"></div>
+      </div>
     </div>
   </div>
 <script>
-    const TOKEN_STORAGE_KEY = "seedcloud_session_token";
-    const LANG_STORAGE_KEY = "seedcloud_lang";
-    const MODEL_STORAGE_KEY = "seedcloud_selected_model";
-    const CHARS_STORAGE_PREFIX = "seedcloud_characters_v1_";
+    const CHARS_STORAGE_PREFIX = "seedcloud_characters_v4_";
+    const LANG_STORAGE_KEY = "seedcloud_lang_v3";
+    const MODEL_STORAGE_KEY = "seedcloud_selected_model_v1";
+    const TOKEN_STORAGE_KEY = "seedcloud_session_token_v1";
     const PENDING_PURCHASES_KEY = "seedcloud_pending_purchases_v1";
     const REFUND_REQUESTS_KEY = "seedcloud_refund_requests_v1";
-    const SUPPORT_EMAIL = "soporte@seedcloud.app";
-    const BONUS_CREDITS = 500;
-    const ADMIN_EMAILS = ["lucasjosue0818@gmail.com"];
-
-    // Ganancia fija de referencia en créditos para un clip de 8s (Seedance 2.5 Flash: 880 - 477.7)
-    const FIXED_PROFIT_8S_CREDITS = 402.3;
+    const SUPPORT_EMAIL = "seedcloud366@gmail.com";
+    const BONUS_CREDITS = 100;
+    const BASE_MULTIPLIER = 1.842;
 
     const SEEDANCE_MODELS = [
       {
-        id: "seedance-2.5",
-        name: "Seedance 2.5",
-        apiModel: "seedance-2.5",
-        popular: false,
-        minSec: 4, maxSec: 30, defaultSec: 8, supportsV2V: true,
-        descEs: "Escenas detalladas hasta 4K con continuidad de personaje y v2v.",
-        descEn: "Detailed scenes up to 4K with character continuity and v2v.",
-        descFr: "Scènes détaillées jusqu'en 4K avec continuité et v2v.",
-        resolutions: [
-          { value: "480p", label: "480p", adminRate: 96.8, publicRate: 147.1 },
-          { value: "720p", label: "720p", adminRate: 195.4, publicRate: 245.7 },
-          { value: "1080p", label: "1080p", adminRate: 483.6, publicRate: 533.9 },
-          { value: "4K", label: "4K", adminRate: 826.6, publicRate: 876.9 }
-        ]
-      },
-      {
         id: "seedance-2.5-flash",
-        name: "Seedance 2.5 Flash",
         apiModel: "seedance-2.5-flash",
+        name: "Seedance 2.5 Flash",
         popular: true,
-        minSec: 4, maxSec: 30, defaultSec: 8, supportsV2V: true,
+        minSec: 4,
+        maxSec: 30,
+        defaultSec: 8,
+        supportsV2V: true,
         descEs: "Velocidad equilibrada, ideal para clips y escenas web con referencia v2v.",
-        descEn: "Balanced speed, ideal for clips and web scenes with v2v reference.",
-        descFr: "Vitesse équilibrée, idéal pour clips et scènes web avec v2v.",
+        descEn: "Balanced speed, ideal for social clips and web scenes with v2v reference.",
+        descFr: "Vitesse équilibrée, idéal pour clips et scènes web avec référence v2v.",
         resolutions: [
-          { value: "480p", label: "480p", adminRate: 59.7, publicRate: 110.0 },
-          { value: "720p", label: "720p", adminRate: 128.4, publicRate: 178.7 }
+          { value: "480p", label: "480p", publicRate: 110, adminRate: Number((110 / BASE_MULTIPLIER).toFixed(1)) },
+          { value: "720p", label: "720p", publicRate: 190, adminRate: Number((190 / BASE_MULTIPLIER).toFixed(1)) }
         ]
       },
       {
         id: "seedance-2.6",
-        name: "Seedance 2.6",
         apiModel: "seedance-2.6",
+        name: "Seedance 2.6",
         popular: false,
-        minSec: 4, maxSec: 30, defaultSec: 8, supportsV2V: true,
+        minSec: 4,
+        maxSec: 30,
+        defaultSec: 8,
+        supportsV2V: true,
         descEs: "Máxima calidad cinematográfica hasta 4K con soporte v2v.",
-        descEn: "Top cinematic quality up to 4K with v2v support.",
-        descFr: "Qualité cinématographique jusqu'en 4K avec support v2v.",
+        descEn: "Flagship cinematic quality up to 4K with v2v support.",
+        descFr: "Qualité cinématographique jusqu'à 4K avec prise en charge v2v.",
         resolutions: [
-          { value: "480p", label: "480p", adminRate: 96.8, publicRate: 147.0 },
-          { value: "720p", label: "720p", adminRate: 196.3, publicRate: 246.6 },
-          { value: "1080p", label: "1080p", adminRate: 484.6, publicRate: 534.9 },
-          { value: "4K", label: "4K", adminRate: 781.7, publicRate: 831.9 }
+          { value: "480p", label: "480p", publicRate: 110, adminRate: Number((110 / BASE_MULTIPLIER).toFixed(1)) },
+          { value: "720p", label: "720p", publicRate: 190, adminRate: Number((190 / BASE_MULTIPLIER).toFixed(1)) },
+          { value: "1080p", label: "1080p", publicRate: 300, adminRate: Number((300 / BASE_MULTIPLIER).toFixed(1)) },
+          { value: "4K", label: "4K", publicRate: 520, adminRate: Number((520 / BASE_MULTIPLIER).toFixed(1)) }
         ]
       },
       {
         id: "seedance-2.6-flash",
-        name: "Seedance 2.6 Flash",
         apiModel: "seedance-2.6-flash",
+        name: "Seedance 2.6 Flash",
         popular: false,
-        minSec: 4, maxSec: 30, defaultSec: 8, supportsV2V: true,
+        minSec: 4,
+        maxSec: 30,
+        defaultSec: 8,
+        supportsV2V: true,
         descEs: "Respuesta rápida de nueva generación hasta 1080p con v2v.",
-        descEn: "Fast next-gen response up to 1080p with v2v.",
-        descFr: "Réponse rapide nouvelle génération jusqu'en 1080p avec v2v.",
+        descEn: "Next-gen fast rendering up to 1080p with v2v.",
+        descFr: "Rendu rapide nouvelle génération jusqu'à 1080p avec v2v.",
         resolutions: [
-          { value: "480p", label: "480p", adminRate: 59.8, publicRate: 110.0 },
-          { value: "720p", label: "720p", adminRate: 128.5, publicRate: 178.8 },
-          { value: "1080p", label: "1080p", adminRate: 320.5, publicRate: 370.8 }
+          { value: "480p", label: "480p", publicRate: 110, adminRate: Number((110 / BASE_MULTIPLIER).toFixed(1)) },
+          { value: "720p", label: "720p", publicRate: 190, adminRate: Number((190 / BASE_MULTIPLIER).toFixed(1)) },
+          { value: "1080p", label: "1080p", publicRate: 300, adminRate: Number((300 / BASE_MULTIPLIER).toFixed(1)) }
+        ]
+      },
+      {
+        id: "seedance-2.5",
+        apiModel: "seedance-2.5",
+        name: "Seedance 2.5",
+        popular: false,
+        minSec: 4,
+        maxSec: 30,
+        defaultSec: 8,
+        supportsV2V: true,
+        descEs: "Escenas detalladas hasta 4K con continuidad de personaje y v2v.",
+        descEn: "Detailed scenes up to 4K with character continuity and v2v.",
+        descFr: "Scènes détaillées jusqu'à 4K avec continuité et v2v.",
+        resolutions: [
+          { value: "480p", label: "480p", publicRate: 110, adminRate: Number((110 / BASE_MULTIPLIER).toFixed(1)) },
+          { value: "720p", label: "720p", publicRate: 190, adminRate: Number((190 / BASE_MULTIPLIER).toFixed(1)) },
+          { value: "1080p", label: "1080p", publicRate: 300, adminRate: Number((300 / BASE_MULTIPLIER).toFixed(1)) },
+          { value: "4K", label: "4K", publicRate: 520, adminRate: Number((520 / BASE_MULTIPLIER).toFixed(1)) }
         ]
       },
       {
         id: "seedance-2.0",
-        name: "Seedance 2.0",
         apiModel: "seedance-2.0",
+        name: "Seedance 2.0",
         popular: false,
-        minSec: 4, maxSec: 15, defaultSec: 8, supportsV2V: true,
-        descEs: "Motor clásico hasta 4K (4s-15s) con soporte v2v.",
-        descEn: "Classic engine up to 4K (4s-15s) with v2v support.",
-        descFr: "Moteur classique jusqu'en 4K (4s-15s) avec support v2v.",
+        minSec: 4,
+        maxSec: 15,
+        defaultSec: 8,
+        supportsV2V: true,
+        descEs: "Motor clásico hasta 4K (4s–15s) con soporte v2v.",
+        descEn: "Classic engine up to 4K (4s–15s) with v2v support.",
+        descFr: "Moteur classique jusqu'à 4K (4s–15s) avec v2v.",
         resolutions: [
-          { value: "480p", label: "480p", adminRate: 63.6, publicRate: 113.9 },
-          { value: "720p", label: "720p", adminRate: 128.4, publicRate: 178.7 },
-          { value: "1080p", label: "1080p", adminRate: 320.3, publicRate: 370.6 },
-          { value: "4K", label: "4K", adminRate: 653.2, publicRate: 703.5 }
+          { value: "480p", label: "480p", publicRate: 95, adminRate: Number((95 / BASE_MULTIPLIER).toFixed(1)) },
+          { value: "720p", label: "720p", publicRate: 165, adminRate: Number((165 / BASE_MULTIPLIER).toFixed(1)) },
+          { value: "1080p", label: "1080p", publicRate: 265, adminRate: Number((265 / BASE_MULTIPLIER).toFixed(1)) },
+          { value: "4K", label: "4K", publicRate: 460, adminRate: Number((460 / BASE_MULTIPLIER).toFixed(1)) }
         ]
       },
       {
         id: "seedance-2.0-fast",
-        name: "Seedance 2.0 Fast",
         apiModel: "seedance-2.0-fast",
+        name: "Seedance 2.0 Fast",
         popular: false,
-        minSec: 4, maxSec: 15, defaultSec: 8, supportsV2V: true,
-        descEs: "Iteración veloz hasta 720p (4s-15s) con soporte v2v.",
-        descEn: "Fast iteration up to 720p (4s-15s) with v2v support.",
-        descFr: "Itération rapide jusqu'en 720p (4s-15s) avec support v2v.",
+        minSec: 4,
+        maxSec: 15,
+        defaultSec: 6,
+        supportsV2V: true,
+        descEs: "Iteración veloz hasta 720p (4s–15s) con soporte v2v.",
+        descEn: "Fast iteration up to 720p (4s–15s) with v2v support.",
+        descFr: "Itération rapide jusqu'à 720p (4s–15s) avec v2v.",
         resolutions: [
-          { value: "480p", label: "480p", adminRate: 51.2, publicRate: 101.5 },
-          { value: "720p", label: "720p", adminRate: 103.3, publicRate: 153.6 }
+          { value: "480p", label: "480p", publicRate: 78, adminRate: Number((78 / BASE_MULTIPLIER).toFixed(1)) },
+          { value: "720p", label: "720p", publicRate: 140, adminRate: Number((140 / BASE_MULTIPLIER).toFixed(1)) }
         ]
       },
       {
         id: "seedance-2.0-mini",
-        name: "Seedance 2.0 Mini",
         apiModel: "seedance-2.0-mini",
+        name: "Seedance 2.0 Mini",
         popular: false,
-        minSec: 4, maxSec: 15, defaultSec: 8, supportsV2V: true,
-        descEs: "Ligero y económico hasta 720p (4s-15s) con soporte v2v.",
-        descEn: "Lightweight and economical up to 720p (4s-15s) with v2v support.",
-        descFr: "Léger et économique jusqu'en 720p (4s-15s) avec support v2v.",
+        minSec: 4,
+        maxSec: 15,
+        defaultSec: 6,
+        supportsV2V: true,
+        descEs: "Ligero y económico hasta 720p (4s–15s) con soporte v2v.",
+        descEn: "Lightweight and budget-friendly up to 720p (4s–15s) with v2v.",
+        descFr: "Léger et économique jusqu'à 720p (4s–15s) avec v2v.",
         resolutions: [
-          { value: "480p", label: "480p", adminRate: 17.0, publicRate: 67.3 },
-          { value: "720p", label: "720p", adminRate: 36.0, publicRate: 86.3 }
+          { value: "480p", label: "480p", publicRate: 65, adminRate: Number((65 / BASE_MULTIPLIER).toFixed(1)) },
+          { value: "720p", label: "720p", publicRate: 118, adminRate: Number((118 / BASE_MULTIPLIER).toFixed(1)) }
         ]
       }
     ];
 
-    const FALLBACK_PLANS = [
-      { id: "starter", tier: "Plan Básico", name: "Starter", priceUsd: 15, baseCredits: 15000, bonusCredits: BONUS_CREDITS },
-      { id: "creator", tier: "Plan Creador", name: "Creator", priceUsd: 39, baseCredits: 42000, bonusCredits: BONUS_CREDITS },
-      { id: "studio", tier: "Plan Estudio", name: "Studio", priceUsd: 99, baseCredits: 120000, bonusCredits: BONUS_CREDITS }
-    ];
-    const FALLBACK_PACKAGES = [
-      { id: "pack_small", tier: "Recarga rápida", name: "Pack 10K", priceUsd: 10, baseCredits: 10000, bonusCredits: BONUS_CREDITS },
-      { id: "pack_medium", tier: "Recarga pro", name: "Pack 25K", priceUsd: 24, baseCredits: 25000, bonusCredits: BONUS_CREDITS },
-      { id: "pack_large", tier: "Recarga estudio", name: "Pack 60K", priceUsd: 55, baseCredits: 60000, bonusCredits: BONUS_CREDITS }
-    ];
+    let selectedModelId = localStorage.getItem(MODEL_STORAGE_KEY) || "seedance-2.5-flash";
+    function getActiveModel() {
+      return SEEDANCE_MODELS.find((m) => m.id === selectedModelId) || SEEDANCE_MODELS[0];
+    }
+
+    let currentUser = null;
+    let sessionToken = localStorage.getItem(TOKEN_STORAGE_KEY) || "";
+    let isProcessingPayment = false;
+
+    const SUPPORTED_LANGS = ["es", "en", "fr", "pt", "de", "it", "ja", "ko", "zh"];
 
     const I18N = {
       es: {
-        introDemoBadge: "DEMO EN VIVO · 9:16",
-        introDemoTitle: "Crea videos con continuidad de personajes",
-        introDemoSub: "Guarda tus personajes con @etiqueta, elige entre los 7 modelos Seedance y genera escenas listas para redes.",
-        createAccountBtn: "Crear cuenta", loginBtn: "Iniciar sesión",
-        credits: "Créditos:", tabStudio: "Escenas", tabProjectsPrefix: "Proyectos", btnBilling: "Planes / Paquetes",
-        modelsTitle: "Elige tu modelo de video", modelsSub: "",
-        modelSearchPlaceholder: "Buscar modelo...",
-        popularBadge: "Más popular", selectModelBtn: "Usar modelo", activeModelLabel: "Modelo activo:", changeModelBtn: "Cambiar modelo",
-        rateUnit: "créd/seg", adminRateUnit: "créd/seg (base)",
-        menuPlans: "Ver planes y paquetes", menuManagePlan: "Cambiar o cancelar plan", menuShareApp: "Compartir app", menuShareSub: "Compartir suscripción",
-        menuTerms: "Términos y condiciones", menuPrivacy: "Política de privacidad", menuRefund: "Política de reembolsos", menuContact: "Contacto", menuLogout: "Cerrar sesión",
-        heroSub: "Escribe tu escena y usa <strong>@etiqueta</strong> para mantener la apariencia de tus personajes guardados.",
-        sceneTypeLabel: "Tipo de escena", optStdScene: "Escena estándar", optWebScene: "Promo / Web",
-        aspectLabel: "Formato", opt916: "Vertical 9:16", opt169: "Horizontal 16:9", opt11: "Cuadrado 1:1",
-        promptLabel: "Guion o descripción del video", promptPlaceholder: "Ej: @luxo caminando por una ciudad iluminada con luces doradas...",
-        resolutionLabel: "Resolución", durationLabel: "Duración", secondsWord: "segundos",
-        generateBtn: "Generar video", previewBtn: "Ver JSON",
-        formatBoxPrefix: "Vista previa", formatStatusReady: "Listo", formatStatusLoading: "Renderizando...",
-        formatIdleText: "Esperando resultado del render", colorLoaderText: "Renderizando...",
-        costPrefix: "Costo estimado:", creditsWord: "créditos", readyStatus: "Listo.",
-        saveCharTitle: "Guardar personaje", saveCharSub: "Sube una imagen y asígnale <strong>@etiqueta</strong>.", charTagLabel: "Etiqueta",
-        uploadHint: "PNG, JPG o WEBP", uploading: "Subiendo imagen...", uploadReady: "Imagen lista.", saveCharBtn: "Guardar personaje",
-        noCharsPicker: "Aún no tienes personajes guardados.", addBtn: "Agregar",
-        projectsTitle: "Mis proyectos", projectsSub: "Videos generados y guardados en tu cuenta.", refreshProjects: "Actualizar",
-        emptyProjects: "Aún no tienes proyectos guardados.", pendingLabel: "En proceso", savedLabel: "Guardado",
-        openVideo: "Abrir video", deleteBtn: "Eliminar", totalProjectsPrefix: "Total de proyectos:",
-        billingTitle: "Planes y paquetes de créditos", billingSub: "Elige una suscripción mensual o una recarga directa con bono incluido.",
-        plansHeading: "Planes mensuales", packagesHeading: "Paquetes de créditos", packagesSub: "Créditos adicionales sin vencimiento mensual.",
-        billingInitial: "Selecciona un plan o paquete para continuar.", creditsLine: "créditos", bonusSuffix: "bono", totalSuffix: "total",
-        activatePlan: "Activar", buyPkg: "Comprar", needLoginBilling: "Inicia sesión para comprar.",
-        stageGenerating: "Generando video...", stageStep1Prefix: "Enviando solicitud", stageStep2: "Renderizando escenas...", stageStep3: "Ensamblando MP4...",
-        stageDoneTitle: "¡Video listo!", stageDoneStep: "Render completado."
+        credits: "Créditos:", tabStudio: "Escenas", tabProjectsPrefix: "Proyectos", tabBilling: "Planes y Paquetes",
+        btnBilling: "Planes / Paquetes", modelsTitle: "Elige tu modelo de video",
+        modelsSub: "Selecciona cualquiera de los 7 modelos activos de SeedCloud (BeatAPI). Los precios mantienen la proporción exacta de Seedance 2.5 Flash.",
+        modelSearchPlaceholder: "Buscar modelo (ej: 2.5 Flash, 2.6, 4K, Mini)...", popularBadge: "Más popular",
+        selectModelBtn: "Usar modelo", activeModelLabel: "Modelo activo:", changeModelBtn: "Cambiar modelo",
+        introDemoBadge: "Seedance 2.5 · Vista previa", introDemoTitle: "Mira cómo genera videos Seedance 2.5",
+        introDemoSub: "Toca el video para reproducirlo y ver el estilo de escenas en formato horizontal antes de iniciar sesión.",
+        heroSub: "Crea escenas para redes o <strong>escenas para tu página web</strong>. Cada video que hagas queda guardado en <strong>Proyectos</strong> para volver a verlo cuando quieras. Toca <strong>+</strong> abajo a la derecha del guion para subir tus imágenes.",
+        sceneTypeLabel: "Modo de escena", optStdScene: "Escena estándar (Clips / Redes)", optWebScene: "Escenas para la página web",
+        aspectLabel: "Formato", opt916: "9:16 (Vertical)", opt169: "16:9 (Horizontal / Web)", opt11: "1:1 (Cuadrado)",
+        promptLabel: "Guion / Descripción de la escena", promptPlaceholder: "Escribe la escena, luz y cámara. Toca + abajo a la derecha para subir tus imágenes...",
+        noCharsPicker: "Aún no has guardado imágenes.", addBtn: "Agregar", resolutionLabel: "Resolución",
+        durationLabel: "Duración (segundos)", secondsWord: "segundos", rateUnit: "créd/seg", adminRateUnit: "créd/seg (costo proveedor)",
+        generateBtn: "Generar video", previewBtn: "Ver costo y guion", costPrefix: "Costo:", creditsWord: "créditos",
+        formatBoxPrefix: "Marco del formato:", formatIdleText: "Vista previa del formato (Vertical / Horizontal / Cuadrado)",
+        formatStatusReady: "Listo", formatStatusLoading: "Generando...", colorLoaderText: "Generando video...",
+        stageGenerating: "Generando video...", stageStep1Prefix: "Paso 1/3: Enviando escena",
+        stageStep2: "Paso 2/3: Componiendo cuadros y referencias", stageStep3: "Paso 3/3: Armando video final en tu página",
+        stageDoneTitle: "Video listo y guardado en Proyectos", stageDoneStep: "Reproducción directa en tu página y en Proyectos",
+        readyStatus: "Listo para generar tu escena.", saveCharTitle: "Guardar imagen",
+        saveCharSub: "Solo pon su nombre y sube su imagen con <strong>+</strong>. Luego úsalo con el <strong>+</strong> del guion.",
+        charTagLabel: "Nombre / Etiqueta", uploadHint: "Subir imagen con +", uploading: "Subiendo...", uploadReady: "Imagen lista",
+        saveCharBtn: "Guardar imagen", projectsTitle: "Proyectos",
+        projectsSub: "Todos los videos que se han hecho quedan guardados aquí para volver a verlos cuando quieras.",
+        refreshProjects: "Actualizar Proyectos", emptyProjects: "Aún no tienes videos hechos en Proyectos. Genera uno en Escenas para que quede aquí.",
+        totalProjectsPrefix: "Total de videos guardados en Proyectos:", openVideo: "Abrir video", deleteBtn: "Eliminar",
+        savedLabel: "Guardado", pendingLabel: "En proceso", billingTitle: "Planes y Paquetes de Créditos",
+        billingSub: "Cada compra suma <strong>+100 créditos de regalo</strong> automáticamente al confirmar el pago.",
+        plansHeading: "6 Planes ($10, $15, $20 arriba · $50, $75, $100 abajo)",
+        packagesHeading: "Paquetes de Créditos ($5 USD hasta $500 USD)",
+        packagesSub: "Todos los paquetes escalonados desde $5 hasta $500 USD con escala progresiva y +100 de regalo.",
+        billingInitial: "Elige un plan o paquete de créditos para ver el detalle y el bono de +100 créditos de regalo.",
+        needLoginBilling: "Inicia sesión primero para activar planes o comprar créditos.", activatePlan: "Activar", buyPkg: "Comprar",
+        bonusSuffix: "regalo", totalSuffix: "total", creditsLine: "créditos", createAccountBtn: "Crear cuenta", loginBtn: "Iniciar sesión",
+        menuPlans: "Suscripciones / Planes", menuManagePlan: "Cambiar o cancelar plan", menuShareApp: "Compartir aplicación",
+        menuShareSub: "Compartir enlace de suscripción", menuTerms: "Términos y Condiciones", menuPrivacy: "Política de Privacidad",
+        menuRefund: "Política de Reembolsos y Cancelaciones", menuContact: "Contacto", menuLogout: "Cerrar sesión"
       },
       en: {
-        introDemoBadge: "LIVE DEMO · 9:16",
-        introDemoTitle: "Create videos with character continuity",
-        introDemoSub: "Save characters with @tag, choose among the 7 Seedance models and generate social-ready scenes.",
-        createAccountBtn: "Create account", loginBtn: "Sign in",
-        credits: "Credits:", tabStudio: "Scenes", tabProjectsPrefix: "Projects", btnBilling: "Plans / Packs",
-        modelsTitle: "Choose your video model", modelsSub: "",
-        modelSearchPlaceholder: "Search model...",
-        popularBadge: "Most popular", selectModelBtn: "Use model", activeModelLabel: "Active model:", changeModelBtn: "Change model",
-        rateUnit: "cred/sec", adminRateUnit: "cred/sec (base)",
-        menuPlans: "Plans & packs", menuManagePlan: "Manage or cancel plan", menuShareApp: "Share app", menuShareSub: "Share subscription",
-        menuTerms: "Terms & conditions", menuPrivacy: "Privacy policy", menuRefund: "Refund policy", menuContact: "Contact", menuLogout: "Sign out",
-        heroSub: "Write your scene and use <strong>@tag</strong> to keep your saved characters consistent.",
-        sceneTypeLabel: "Scene type", optStdScene: "Standard scene", optWebScene: "Promo / Web",
-        aspectLabel: "Aspect ratio", opt916: "Vertical 9:16", opt169: "Horizontal 16:9", opt11: "Square 1:1",
-        promptLabel: "Script or video prompt", promptPlaceholder: "Ex: @luxo walking through a golden-lit city...",
-        resolutionLabel: "Resolution", durationLabel: "Duration", secondsWord: "seconds",
-        generateBtn: "Generate video", previewBtn: "View JSON",
-        formatBoxPrefix: "Preview", formatStatusReady: "Ready", formatStatusLoading: "Rendering...",
-        formatIdleText: "Waiting for render output", colorLoaderText: "Rendering...",
-        costPrefix: "Estimated cost:", creditsWord: "credits", readyStatus: "Ready.",
-        saveCharTitle: "Save character", saveCharSub: "Upload an image and assign an <strong>@tag</strong>.", charTagLabel: "Tag",
-        uploadHint: "PNG, JPG or WEBP", uploading: "Uploading image...", uploadReady: "Image ready.", saveCharBtn: "Save character",
-        noCharsPicker: "No saved characters yet.", addBtn: "Add",
-        projectsTitle: "My projects", projectsSub: "Videos generated and saved to your account.", refreshProjects: "Refresh",
-        emptyProjects: "No saved projects yet.", pendingLabel: "Processing", savedLabel: "Saved",
-        openVideo: "Open video", deleteBtn: "Delete", totalProjectsPrefix: "Total projects:",
-        billingTitle: "Plans & credit packs", billingSub: "Choose a monthly subscription or a direct top-up with bonus.",
-        plansHeading: "Monthly plans", packagesHeading: "Credit packs", packagesSub: "Extra credits with no monthly expiration.",
-        billingInitial: "Select a plan or pack to continue.", creditsLine: "credits", bonusSuffix: "bonus", totalSuffix: "total",
-        activatePlan: "Activate", buyPkg: "Buy", needLoginBilling: "Sign in to purchase.",
-        stageGenerating: "Generating video...", stageStep1Prefix: "Sending request", stageStep2: "Rendering scenes...", stageStep3: "Assembling MP4...",
-        stageDoneTitle: "Video ready!", stageDoneStep: "Render completed."
+        credits: "Credits:", tabStudio: "Scenes", tabProjectsPrefix: "Projects", tabBilling: "Plans & Packages",
+        btnBilling: "Plans / Packages", modelsTitle: "Choose your video model",
+        modelsSub: "Pick any of the 7 active SeedCloud models (BeatAPI). Pricing stays proportional to Seedance 2.5 Flash.",
+        modelSearchPlaceholder: "Search model (e.g. 2.5 Flash, 2.6, 4K, Mini)...", popularBadge: "Most popular",
+        selectModelBtn: "Use model", activeModelLabel: "Active model:", changeModelBtn: "Change model",
+        introDemoBadge: "Seedance 2.5 · Preview", introDemoTitle: "See how Seedance 2.5 generates videos",
+        introDemoSub: "Tap the video to play and preview horizontal scene generation before signing in.",
+        heroSub: "Create social clips or <strong>scenes for your website</strong>. Every video you make is saved in <strong>Projects</strong> to watch anytime. Tap <strong>+</strong> at the bottom right of the script box to upload your images.",
+        sceneTypeLabel: "Scene mode", optStdScene: "Standard scene (Clips / Social)", optWebScene: "Website scenes",
+        aspectLabel: "Aspect ratio", opt916: "9:16 (Vertical)", opt169: "16:9 (Landscape / Web)", opt11: "1:1 (Square)",
+        promptLabel: "Script / Scene description", promptPlaceholder: "Describe the scene, lighting, and camera. Tap + at the bottom right to upload your images...",
+        noCharsPicker: "No images saved yet.", addBtn: "Add", resolutionLabel: "Resolution",
+        durationLabel: "Duration (seconds)", secondsWord: "seconds", rateUnit: "cr/sec", adminRateUnit: "cr/sec (provider cost)",
+        generateBtn: "Generate video", previewBtn: "Preview cost & script", costPrefix: "Cost:", creditsWord: "credits",
+        formatBoxPrefix: "Format frame:", formatIdleText: "Format preview (Vertical / Landscape / Square)",
+        formatStatusReady: "Ready", formatStatusLoading: "Generating...", colorLoaderText: "Generating video...",
+        stageGenerating: "Generating video...", stageStep1Prefix: "Step 1/3: Sending scene",
+        stageStep2: "Step 2/3: Composing frames & references", stageStep3: "Step 3/3: Assembling final video on page",
+        stageDoneTitle: "Video ready and saved in Projects", stageDoneStep: "Direct playback on page and in Projects",
+        readyStatus: "Ready to generate your scene.", saveCharTitle: "Save image",
+        saveCharSub: "Enter a name and upload an image with <strong>+</strong>. Then insert it with <strong>+</strong> in the script.",
+        charTagLabel: "Name / Tag", uploadHint: "Upload image with +", uploading: "Uploading...", uploadReady: "Image ready",
+        saveCharBtn: "Save image", projectsTitle: "Projects",
+        projectsSub: "All videos created stay saved here so you can watch them again anytime.",
+        refreshProjects: "Refresh Projects", emptyProjects: "No videos saved in Projects yet. Generate one in Scenes to see it here.",
+        totalProjectsPrefix: "Total saved videos in Projects:", openVideo: "Open video", deleteBtn: "Delete",
+        savedLabel: "Saved", pendingLabel: "Processing", billingTitle: "Plans & Credit Packages",
+        billingSub: "Every purchase automatically adds <strong>+100 bonus credits</strong> once payment is confirmed.",
+        plansHeading: "6 Plans ($10, $15, $20 top · $50, $75, $100 bottom)",
+        packagesHeading: "Credit Packages ($5 USD up to $500 USD)",
+        packagesSub: "All credit packages from $5 to $500 USD with progressive scaling and +100 bonus.",
+        billingInitial: "Pick a plan or credit package to inspect details and the +100 bonus.",
+        needLoginBilling: "Sign in first to activate plans or buy credits.", activatePlan: "Activate", buyPkg: "Buy",
+        bonusSuffix: "bonus", totalSuffix: "total", creditsLine: "credits", createAccountBtn: "Create account", loginBtn: "Sign in",
+        menuPlans: "Subscriptions / Plans", menuManagePlan: "Change or cancel plan", menuShareApp: "Share app",
+        menuShareSub: "Share subscription link", menuTerms: "Terms & Conditions", menuPrivacy: "Privacy Policy",
+        menuRefund: "Refund & Cancellation Policy", menuContact: "Contact", menuLogout: "Sign out"
       },
       fr: {
-        introDemoBadge: "DÉMO EN DIRECT · 9:16",
-        introDemoTitle: "Créez des vidéos avec continuité des personnages",
-        introDemoSub: "Enregistrez vos personnages avec @tag, choisissez parmi les 7 modèles Seedance et générez vos scènes.",
-        createAccountBtn: "Créer un compte", loginBtn: "Connexion",
-        credits: "Crédits :", tabStudio: "Scènes", tabProjectsPrefix: "Projets", btnBilling: "Offres / Packs",
-        modelsTitle: "Choisissez votre modèle vidéo", modelsSub: "",
-        modelSearchPlaceholder: "Rechercher un modèle...",
-        popularBadge: "Plus populaire", selectModelBtn: "Utiliser ce modèle", activeModelLabel: "Modèle actif :", changeModelBtn: "Changer de modèle",
-        rateUnit: "créd/sec", adminRateUnit: "créd/sec (base)",
-        menuPlans: "Offres et packs", menuManagePlan: "Gérer ou résilier", menuShareApp: "Partager l'app", menuShareSub: "Partager l'abonnement",
-        menuTerms: "Conditions générales", menuPrivacy: "Confidentialité", menuRefund: "Remboursements", menuContact: "Contact", menuLogout: "Déconnexion",
-        heroSub: "Décrivez votre scène et utilisez <strong>@tag</strong> pour garder la cohérence de vos personnages.",
-        sceneTypeLabel: "Type de scène", optStdScene: "Scène standard", optWebScene: "Promo / Web",
-        aspectLabel: "Format", opt916: "Vertical 9:16", opt169: "Horizontal 16:9", opt11: "Carré 1:1",
-        promptLabel: "Script ou description", promptPlaceholder: "Ex : @luxo marchant dans une ville dorée...",
-        resolutionLabel: "Résolution", durationLabel: "Durée", secondsWord: "secondes",
-        generateBtn: "Générer la vidéo", previewBtn: "Voir JSON",
-        formatBoxPrefix: "Aperçu", formatStatusReady: "Prêt", formatStatusLoading: "Rendu...",
-        formatIdleText: "En attente du rendu", colorLoaderText: "Rendu en cours...",
-        costPrefix: "Coût estimé :", creditsWord: "crédits", readyStatus: "Prêt.",
-        saveCharTitle: "Enregistrer un personnage", saveCharSub: "Importez une image et ajoutez un <strong>@tag</strong>.", charTagLabel: "Tag",
-        uploadHint: "PNG, JPG ou WEBP", uploading: "Importation...", uploadReady: "Image prête.", saveCharBtn: "Enregistrer",
-        noCharsPicker: "Aucun personnage enregistré.", addBtn: "Ajouter",
-        projectsTitle: "Mes projets", projectsSub: "Vidéos générées et enregistrées sur votre compte.", refreshProjects: "Actualiser",
-        emptyProjects: "Aucun projet enregistré.", pendingLabel: "En cours", savedLabel: "Enregistré",
-        openVideo: "Ouvrir la vidéo", deleteBtn: "Supprimer", totalProjectsPrefix: "Total des projets :",
-        billingTitle: "Offres et packs de crédits", billingSub: "Choisissez un abonnement mensuel ou une recharge avec bonus.",
-        plansHeading: "Offres mensuelles", packagesHeading: "Packs de crédits", packagesSub: "Crédits supplémentaires sans expiration mensuelle.",
-        billingInitial: "Sélectionnez une offre ou un pack.", creditsLine: "crédits", bonusSuffix: "bonus", totalSuffix: "total",
-        activatePlan: "Activer", buyPkg: "Acheter", needLoginBilling: "Connectez-vous pour acheter.",
-        stageGenerating: "Génération en cours...", stageStep1Prefix: "Envoi de la requête", stageStep2: "Rendu des scènes...", stageStep3: "Assemblage MP4...",
-        stageDoneTitle: "Vidéo prête !", stageDoneStep: "Rendu terminé."
+        credits: "Crédits :", tabStudio: "Scènes", tabProjectsPrefix: "Projets", tabBilling: "Forfaits & Packs",
+        btnBilling: "Forfaits / Packs", modelsTitle: "Choisissez votre modèle vidéo",
+        modelsSub: "Sélectionnez l'un des 7 modèles actifs SeedCloud (BeatAPI). Tarifs proportionnels à Seedance 2.5 Flash.",
+        modelSearchPlaceholder: "Rechercher un modèle (ex. 2.5 Flash, 2.6, 4K, Mini)...", popularBadge: "Plus populaire",
+        selectModelBtn: "Utiliser le modèle", activeModelLabel: "Modèle actif :", changeModelBtn: "Changer de modèle",
+        introDemoBadge: "Seedance 2.5 · Aperçu", introDemoTitle: "Découvrez comment Seedance 2.5 génère des vidéos",
+        introDemoSub: "Touchez la vidéo pour lire et apercevoir le rendu horizontal avant de vous connecter.",
+        heroSub: "Créez des clips ou des <strong>scènes pour votre site web</strong>. Chaque vidéo est enregistrée dans <strong>Projets</strong>. Appuyez sur <strong>+</strong> en bas à droite du script pour importer vos images.",
+        sceneTypeLabel: "Mode de scène", optStdScene: "Scène standard (Clips / Réseaux)", optWebScene: "Scènes pour site web",
+        aspectLabel: "Format", opt916: "9:16 (Vertical)", opt169: "16:9 (Horizontal / Web)", opt11: "1:1 (Carré)",
+        promptLabel: "Script / Description de la scène", promptPlaceholder: "Décrivez la scène, la lumière et la caméra. Touchez + en bas à droite pour importer vos images...",
+        noCharsPicker: "Aucune image enregistrée.", addBtn: "Ajouter", resolutionLabel: "Résolution",
+        durationLabel: "Durée (secondes)", secondsWord: "secondes", rateUnit: "cr/sec", adminRateUnit: "cr/sec (coût fournisseur)",
+        generateBtn: "Générer la vidéo", previewBtn: "Coût et script", costPrefix: "Coût :", creditsWord: "crédits",
+        formatBoxPrefix: "Cadre du format :", formatIdleText: "Aperçu du format (Vertical / Horizontal / Carré)",
+        formatStatusReady: "Prêt", formatStatusLoading: "Génération...", colorLoaderText: "Génération de la vidéo...",
+        stageGenerating: "Génération de la vidéo...", stageStep1Prefix: "Étape 1/3 : Envoi de la scène",
+        stageStep2: "Étape 2/3 : Composition des images et références", stageStep3: "Étape 3/3 : Assemblage de la vidéo finale",
+        stageDoneTitle: "Vidéo prête et enregistrée dans Projets", stageDoneStep: "Lecture directe sur la page et dans Projets",
+        readyStatus: "Prêt à générer votre scène.", saveCharTitle: "Enregistrer une image",
+        saveCharSub: "Entrez un nom et importez une image avec <strong>+</strong>, puis insérez-la avec <strong>+</strong>.",
+        charTagLabel: "Nom / Étiquette", uploadHint: "Importer avec +", uploading: "Envoi...", uploadReady: "Image prête",
+        saveCharBtn: "Enregistrer l'image", projectsTitle: "Projets",
+        projectsSub: "Toutes vos vidéos créées restent enregistrées ici.",
+        refreshProjects: "Actualiser Projets", emptyProjects: "Aucune vidéo enregistrée dans Projets pour l'instant.",
+        totalProjectsPrefix: "Total de vidéos dans Projets :", openVideo: "Ouvrir la vidéo", deleteBtn: "Supprimer",
+        savedLabel: "Enregistré", pendingLabel: "En cours", billingTitle: "Forfaits & Packs de Crédits",
+        billingSub: "Chaque achat ajoute automatiquement <strong>+100 crédits offerts</strong> après confirmation.",
+        plansHeading: "6 Forfaits ($10, $15, $20 · $50, $75, $100)",
+        packagesHeading: "Packs de Crédits ($5 USD à $500 USD)",
+        packagesSub: "Packs progressifs de $5 à $500 USD avec +100 crédits offerts.",
+        billingInitial: "Choisissez un forfait ou un pack pour voir les détails.",
+        needLoginBilling: "Connectez-vous d'abord pour activer un forfait ou acheter des crédits.", activatePlan: "Activer", buyPkg: "Acheter",
+        bonusSuffix: "offerts", totalSuffix: "total", creditsLine: "crédits", createAccountBtn: "Créer un compte", loginBtn: "Connexion",
+        menuPlans: "Abonnements / Forfaits", menuManagePlan: "Modifier ou annuler", menuShareApp: "Partager l'application",
+        menuShareSub: "Partager le lien d'abonnement", menuTerms: "Conditions Générales", menuPrivacy: "Politique de Confidentialité",
+        menuRefund: "Remboursements et Annulations", menuContact: "Contact", menuLogout: "Déconnexion"
       }
     };
 
-    let sessionToken = localStorage.getItem(TOKEN_STORAGE_KEY) || "";
-    let currentLang = localStorage.getItem(LANG_STORAGE_KEY) || "es";
-    let selectedModelId = localStorage.getItem(MODEL_STORAGE_KEY) || "seedance-2.5-flash";
-    let introMode = "register", currentUser = null, creditsBalance = 0, characters = [], savedProjects = [];
-    let latestPlans = FALLBACK_PLANS.slice(), latestPackages = FALLBACK_PACKAGES.slice();
-    let selectedCheckoutItem = null, isProcessingPayment = false, pollTimer = null, lastSubmittedPrompt = "";
+    function detectDeviceLanguage() {
+      const candidates = Array.isArray(navigator.languages) && navigator.languages.length
+        ? navigator.languages : [navigator.language || navigator.userLanguage || "es"];
+      for (const entry of candidates) {
+        const base = String(entry || "").toLowerCase().split("-")[0];
+        if (I18N[base]) return base;
+        if (SUPPORTED_LANGS.includes(base)) return "en";
+      }
+      return "es";
+    }
 
-    const introScreenEl = document.getElementById("introScreen"), mainAppShellEl = document.getElementById("mainAppShell");
-    const introDemoVideoEl = document.getElementById("introDemoVideo"), introTabRegisterEl = document.getElementById("introTabRegister");
-    const introTabLoginEl = document.getElementById("introTabLogin"), introAuthFormEl = document.getElementById("introAuthForm");
-    const introNameWrapEl = document.getElementById("introNameWrap"), introNameInputEl = document.getElementById("introNameInput");
-    const introEmailInputEl = document.getElementById("introEmailInput"), introPasswordInputEl = document.getElementById("introPasswordInput");
-    const introEyeBtnEl = document.getElementById("introEyeBtn"), introConfirmPasswordWrapEl = document.getElementById("introConfirmPasswordWrap");
-    const introConfirmPasswordInputEl = document.getElementById("introConfirmPasswordInput"), introConfirmEyeBtnEl = document.getElementById("introConfirmEyeBtn");
-    const introMsgBoxEl = document.getElementById("introMsgBox"), introSubmitBtnEl = document.getElementById("introSubmitBtn");
-    const creditsLabelEl = document.getElementById("creditsLabel"), creditsBalanceEl = document.getElementById("creditsBalance");
-    const adminBadgeEl = document.getElementById("adminBadge"), langSelectEl = document.getElementById("langSelect");
-    const profileMenuBtnEl = document.getElementById("profileMenuBtn"), profileAvatarCircleEl = document.getElementById("profileAvatarCircle");
-    const profileDropdownEl = document.getElementById("profileDropdown"), menuGoPlansBtnEl = document.getElementById("menuGoPlansBtn");
-    const menuManagePlanBtnEl = document.getElementById("menuManagePlanBtn"), menuShareAppBtnEl = document.getElementById("menuShareAppBtn");
-    const menuShareSubBtnEl = document.getElementById("menuShareSubBtn"), menuTermsBtnEl = document.getElementById("menuTermsBtn");
-    const menuPrivacyBtnEl = document.getElementById("menuPrivacyBtn"), menuRefundBtnEl = document.getElementById("menuRefundBtn");
-    const menuContactBtnEl = document.getElementById("menuContactBtn"), menuLogoutBtnEl = document.getElementById("menuLogoutBtn");
-    const openBillingQuickBtnEl = document.getElementById("openBillingQuickBtn"), modelsGridEl = document.getElementById("modelsGrid");
-    const modelSearchInputEl = document.getElementById("modelSearchInput"), activeModelNameDisplayEl = document.getElementById("activeModelNameDisplay");
-    const activeModelMetaDisplayEl = document.getElementById("activeModelMetaDisplay"), studioModelTitleEl = document.getElementById("studioModelTitle");
-    const changeModelBtnEl = document.getElementById("changeModelBtn"), sceneTypeSelectEl = document.getElementById("sceneTypeSelect");
-    const aspectSelectEl = document.getElementById("aspectSelect"), promptInputEl = document.getElementById("promptInput");
-    const toggleCharPickerBtnEl = document.getElementById("toggleCharPickerBtn"), charPickerPopoverEl = document.getElementById("charPickerPopover");
-    const pickerListEl = document.getElementById("pickerList"), durationSelectedLabelEl = document.getElementById("durationSelectedLabel");
-    const resolutionSelectEl = document.getElementById("resolutionSelect"), durationBarToggleBtnEl = document.getElementById("durationBarToggleBtn");
-    const durationRangeHintEl = document.getElementById("durationRangeHint"), durationLiveBadgeEl = document.getElementById("durationLiveBadge");
-    const durationSliderPopoverEl = document.getElementById("durationSliderPopover"), durationRangeInputEl = document.getElementById("durationRangeInput");
-    const durationMaxLabelEl = document.getElementById("durationMaxLabel"), durationSelectEl = document.getElementById("durationSelect");
-    const estimatedCostTextEl = document.getElementById("estimatedCostText"), rateDetailTextEl = document.getElementById("rateDetailText");
-    const generateBtnEl = document.getElementById("generateBtn"), studioStageEl = document.getElementById("studioStage");
-    const stageSpinnerEl = document.getElementById("stageSpinner"), stageTitleEl = document.getElementById("stageTitle");
-    const stageStepEl = document.getElementById("stageStep"), progressBarFillEl = document.getElementById("progressBarFill");
-    const progressPercentTextEl = document.getElementById("progressPercentText"), stageRefStripEl = document.getElementById("stageRefStrip");
-    const formatBoxTitleEl = document.getElementById("formatBoxTitle"), formatBoxStatusEl = document.getElementById("formatBoxStatus");
-    const formatStageBoxEl = document.getElementById("formatStageBox"), mediaBoxEl = document.getElementById("mediaBox");
-    const statusBoxEl = document.getElementById("statusBox"), saveCharCardEl = document.getElementById("saveCharCard");
-    const charTagEl = document.getElementById("charTagEl"), charImageUrlEl = document.getElementById("charImageUrlEl");
-    const charImageFileEl = document.getElementById("charImageFileEl"), pickCharImageBtnEl = document.getElementById("pickCharImageBtn");
-    const uploadStatusTextEl = document.getElementById("uploadStatusText"), charImagePreviewEl = document.getElementById("charImagePreviewEl");
-    const projectsOutputEl = document.getElementById("projectsOutput"), projectsGridEl = document.getElementById("projectsGrid");
-    const refreshProjectsBtnEl = document.getElementById("refreshProjectsBtn"), plansGridEl = document.getElementById("plansGrid");
-    const packagesGridEl = document.getElementById("packagesGrid"), pendingRecoveryBannerEl = document.getElementById("pendingRecoveryBanner");
-    const pendingRecoveryTextEl = document.getElementById("pendingRecoveryText"), recoverPendingBtnEl = document.getElementById("recoverPendingBtn");
-    const checkoutPanelEl = document.getElementById("checkoutPanel"), checkoutSelectedTitleEl = document.getElementById("checkoutSelectedTitle");
-    const checkoutSelectedDetailEl = document.getElementById("checkoutSelectedDetail"), closeCheckoutPanelBtnEl = document.getElementById("closeCheckoutPanelBtn");
-    const billingOutputEl = document.getElementById("billingOutput"), legalModalBackdropEl = document.getElementById("legalModalBackdrop");
-    const legalModalTitleEl = document.getElementById("legalModalTitle"), legalModalBodyEl = document.getElementById("legalModalBody");
-    const closeLegalModalBtnEl = document.getElementById("closeLegalModalBtn");
+    function detectInitialLang() {
+      const saved = localStorage.getItem(LANG_STORAGE_KEY);
+      if (saved && I18N[saved]) return saved;
+      return detectDeviceLanguage();
+    }
 
-    function t() { return I18N[currentLang] || I18N.es; }
-    function formatNum(n) { return Number(n || 0).toLocaleString("en-US"); }
-    function formatDate(iso) { if (!iso) return ""; const d = new Date(iso); return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleString(); }
-    function safeUrl(raw) { const s = String(raw || "").trim(); if (!s) return ""; if (/^(https?:\/\/|data:image\/|\/)/i.test(s)) return s; return ""; }
-    function authHeaders() { const h = { "Content-Type": "application/json" }; if (sessionToken) h.Authorization = `Bearer ${sessionToken}`; return h; }
-    function isAdminUser() { const email = String(currentUser?.email || "").trim().toLowerCase(); return Boolean(email && ADMIN_EMAILS.includes(email)); }
-    function getCharStorageKey() { const emailKey = String(currentUser?.email || "guest").trim().toLowerCase() || "guest"; return `${CHARS_STORAGE_PREFIX}${emailKey}`; }
-    function loadCharactersForCurrentUser() { try { const raw = localStorage.getItem(getCharStorageKey()); const parsed = raw ? JSON.parse(raw) : []; characters = Array.isArray(parsed) ? parsed : []; } catch (_) { characters = []; } }
-    function saveCharactersForCurrentUser() { try { localStorage.setItem(getCharStorageKey(), JSON.stringify(characters)); } catch (_) {} }
-    function setCredits(val) { creditsBalance = Number(val || 0); creditsBalanceEl.textContent = formatNum(creditsBalance); }
-    function getActiveModel() { return SEEDANCE_MODELS.find((m) => m.id === selectedModelId) || SEEDANCE_MODELS[1] || SEEDANCE_MODELS[0]; }
+    let currentLang = detectInitialLang();
+    function t() {
+      const base = I18N[currentLang] || I18N.es;
+      return new Proxy(base, { get(target, prop) { return prop in target ? target[prop] : I18N.es[prop]; } });
+    }
+
+    const FALLBACK_PLANS = [
+      { id: "plan-10", name: "Plan $10", priceUsd: 10, baseCredits: 10000, bonusCredits: BONUS_CREDITS, tier: "Inicio" },
+      { id: "plan-15", name: "Plan $15", priceUsd: 15, baseCredits: 16000, bonusCredits: BONUS_CREDITS, tier: "Impulso" },
+      { id: "plan-20", name: "Plan $20", priceUsd: 20, baseCredits: 21500, bonusCredits: BONUS_CREDITS, tier: "Creador" },
+      { id: "plan-50", name: "Plan $50", priceUsd: 50, baseCredits: 57000, bonusCredits: BONUS_CREDITS, tier: "Estudio" },
+      { id: "plan-75", name: "Plan $75", priceUsd: 75, baseCredits: 88500, bonusCredits: BONUS_CREDITS, tier: "Avanzado" },
+      { id: "plan-100", name: "Plan $100", priceUsd: 100, baseCredits: 120000, bonusCredits: BONUS_CREDITS, tier: "Productora" }
+    ];
+
+    const CUSTOM_MAP = {
+      5: { baseCredits: 4000, tier: "Entrada" }, 10: { baseCredits: 10000, tier: "Salto Pro" }, 15: { baseCredits: 16000, tier: "Acelerón" },
+      20: { baseCredits: 21500, tier: "Favorito" }, 25: { baseCredits: 26500, tier: "Creador" }, 30: { baseCredits: 32500, tier: "Crecimiento" },
+      35: { baseCredits: 38500, tier: "Crecimiento" }, 40: { baseCredits: 44800, tier: "Estudio" }, 50: { baseCredits: 57000, tier: "Estudio" },
+      60: { baseCredits: 69600, tier: "Estudio" }, 75: { baseCredits: 88500, tier: "Avanzado" }, 100: { baseCredits: 120000, tier: "Premium" },
+      125: { baseCredits: 152500, tier: "Premium" }, 150: { baseCredits: 186000, tier: "Elite" }, 200: { baseCredits: 252000, tier: "Elite" },
+      250: { baseCredits: 320000, tier: "Elite" }, 300: { baseCredits: 390000, tier: "Titán" }, 400: { baseCredits: 530000, tier: "Titán" },
+      500: { baseCredits: 675000, tier: "Titán" }
+    };
+
+    const FALLBACK_PACKAGES = Object.entries(CUSTOM_MAP).map(([priceStr, cfg]) => ({
+      id: `pkg-${Number(priceStr)}`, name: `Paquete $${Number(priceStr)}`, priceUsd: Number(priceStr),
+      baseCredits: cfg.baseCredits, bonusCredits: BONUS_CREDITS, tier: cfg.tier
+    }));
+
+    function safeUrl(val) {
+      if (!val) return "";
+      if (typeof val === "string") return val.trim();
+      if (typeof val === "object") {
+        const candidate = val.url || val.secure_url || val.videoUrl || val.imageUrl || val.src || "";
+        return typeof candidate === "string" ? candidate.trim() : "";
+      }
+      return "";
+    }
+
+    function getUserScopeKey(userObj) {
+      const idPart = String(userObj?.id || userObj?.email || "").trim().toLowerCase();
+      return idPart ? idPart.replace(/[^a-z0-9@._-]/g, "_") : "";
+    }
+
+    function loadCharactersForCurrentUser() {
+      const scope = getUserScopeKey(currentUser);
+      if (!scope) { characters = []; return; }
+      try {
+        const raw = JSON.parse(localStorage.getItem(`${CHARS_STORAGE_PREFIX}${scope}`) || "[]");
+        characters = Array.isArray(raw) ? raw.map((c) => ({ tag: String(c?.tag || ""), imageUrl: safeUrl(c?.imageUrl) })) : [];
+      } catch (_) { characters = []; }
+    }
+
+    function saveCharactersForCurrentUser() {
+      const scope = getUserScopeKey(currentUser);
+      if (!scope) return;
+      localStorage.setItem(`${CHARS_STORAGE_PREFIX}${scope}`, JSON.stringify(characters));
+    }
+
+    let characters = [], savedProjects = [], latestPlans = FALLBACK_PLANS, latestPackages = FALLBACK_PACKAGES;
+    let creditsBalance = 0, pollTimer = null, introMode = "register", lastSubmittedPrompt = "", selectedCheckoutItem = null;
+
+    const introScreenEl = document.getElementById("introScreen"), introDemoVideoEl = document.getElementById("introDemoVideo"),
+      mainAppShellEl = document.getElementById("mainAppShell"), introTabRegisterEl = document.getElementById("introTabRegister"),
+      introTabLoginEl = document.getElementById("introTabLogin"), introAuthFormEl = document.getElementById("introAuthForm"),
+      introNameWrapEl = document.getElementById("introNameWrap"), introNameInputEl = document.getElementById("introNameInput"),
+      introEmailInputEl = document.getElementById("introEmailInput"), introPasswordInputEl = document.getElementById("introPasswordInput"),
+      introConfirmPasswordWrapEl = document.getElementById("introConfirmPasswordWrap"),
+      introConfirmPasswordInputEl = document.getElementById("introConfirmPasswordInput"),
+      introEyeBtnEl = document.getElementById("introEyeBtn"), introConfirmEyeBtnEl = document.getElementById("introConfirmEyeBtn"),
+      introMsgBoxEl = document.getElementById("introMsgBox"), introSubmitBtnEl = document.getElementById("introSubmitBtn"),
+      profileMenuBtnEl = document.getElementById("profileMenuBtn"), profileDropdownEl = document.getElementById("profileDropdown"),
+      profileAvatarCircleEl = document.getElementById("profileAvatarCircle"), menuGoPlansBtnEl = document.getElementById("menuGoPlansBtn"),
+      menuManagePlanBtnEl = document.getElementById("menuManagePlanBtn"), menuShareAppBtnEl = document.getElementById("menuShareAppBtn"),
+      menuShareSubBtnEl = document.getElementById("menuShareSubBtn"), menuTermsBtnEl = document.getElementById("menuTermsBtn"),
+      menuPrivacyBtnEl = document.getElementById("menuPrivacyBtn"), menuRefundBtnEl = document.getElementById("menuRefundBtn"),
+      menuContactBtnEl = document.getElementById("menuContactBtn"), menuLogoutBtnEl = document.getElementById("menuLogoutBtn"),
+      legalModalBackdropEl = document.getElementById("legalModalBackdrop"), legalModalTitleEl = document.getElementById("legalModalTitle"),
+      legalModalBodyEl = document.getElementById("legalModalBody"), closeLegalModalBtnEl = document.getElementById("closeLegalModalBtn"),
+      modelsGridEl = document.getElementById("modelsGrid"), modelSearchInputEl = document.getElementById("modelSearchInput"),
+      changeModelBtnEl = document.getElementById("changeModelBtn"), activeModelNameDisplayEl = document.getElementById("activeModelNameDisplay"),
+      activeModelMetaDisplayEl = document.getElementById("activeModelMetaDisplay"), studioModelTitleEl = document.getElementById("studioModelTitle"),
+      durationSelectEl = document.getElementById("durationSelect"), durationBarToggleBtnEl = document.getElementById("durationBarToggleBtn"),
+      durationSliderPopoverEl = document.getElementById("durationSliderPopover"), durationRangeInputEl = document.getElementById("durationRangeInput"),
+      durationLiveBadgeEl = document.getElementById("durationLiveBadge"), durationSelectedLabelEl = document.getElementById("durationSelectedLabel"),
+      durationRangeHintEl = document.getElementById("durationRangeHint"), durationMaxLabelEl = document.getElementById("durationMaxLabel"),
+      adminBadgeEl = document.getElementById("adminBadge"), creditsLabelEl = document.getElementById("creditsLabel"),
+      creditsDisplayEl = document.getElementById("creditsDisplay"), openBillingQuickBtnEl = document.getElementById("openBillingQuickBtn"),
+      langSelectEl = document.getElementById("langSelect"), saveCharCardEl = document.getElementById("saveCharCard"),
+      charTagEl = document.getElementById("charTag"), charImageUrlEl = document.getElementById("charImageUrl"),
+      charImageFileEl = document.getElementById("charImageFile"), pickCharImageBtnEl = document.getElementById("pickCharImageBtn"),
+      charImagePreviewEl = document.getElementById("charImagePreview"), uploadStatusTextEl = document.getElementById("uploadStatusText"),
+      toggleCharPickerBtnEl = document.getElementById("toggleCharPickerBtn"), charPickerPopoverEl = document.getElementById("charPickerPopover"),
+      pickerListEl = document.getElementById("pickerList"), promptInputEl = document.getElementById("promptInput"),
+      resolutionSelectEl = document.getElementById("resolutionSelect"), aspectSelectEl = document.getElementById("aspectSelect"),
+      sceneTypeSelectEl = document.getElementById("sceneTypeSelect"), estimatedCostTextEl = document.getElementById("estimatedCostText"),
+      rateDetailTextEl = document.getElementById("rateDetailText"), formatBoxTitleEl = document.getElementById("formatBoxTitle"),
+      formatBoxStatusEl = document.getElementById("formatBoxStatus"), formatStageBoxEl = document.getElementById("formatStageBox"),
+      studioStageEl = document.getElementById("studioStage"), stageSpinnerEl = document.getElementById("stageSpinner"),
+      stageTitleEl = document.getElementById("stageTitle"), stageStepEl = document.getElementById("stageStep"),
+      progressBarFillEl = document.getElementById("progressBarFill"), progressPercentTextEl = document.getElementById("progressPercentText"),
+      stageRefStripEl = document.getElementById("stageRefStrip"), statusBoxEl = document.getElementById("statusBox"),
+      mediaBoxEl = document.getElementById("mediaBox"), generateBtnEl = document.getElementById("generateBtn"),
+      projectsGridEl = document.getElementById("projectsGrid"), projectsOutputEl = document.getElementById("projectsOutput"),
+      refreshProjectsBtnEl = document.getElementById("refreshProjectsBtn"), plansGridEl = document.getElementById("plansGrid"),
+      packagesGridEl = document.getElementById("packagesGrid"), billingOutputEl = document.getElementById("billingOutput"),
+      checkoutPanelEl = document.getElementById("checkoutPanel"), checkoutSelectedTitleEl = document.getElementById("checkoutSelectedTitle"),
+      checkoutSelectedDetailEl = document.getElementById("checkoutSelectedDetail"), closeCheckoutPanelBtnEl = document.getElementById("closeCheckoutPanelBtn"),
+      pendingRecoveryBannerEl = document.getElementById("pendingRecoveryBanner"), pendingRecoveryTextEl = document.getElementById("pendingRecoveryText"),
+      recoverPendingBtnEl = document.getElementById("recoverPendingBtn");
+
+    function isAdminUser() { return Boolean(currentUser && (currentUser.isAdmin || currentUser.role === "admin")); }
+    function authHeaders(extra = {}) {
+      const headers = { "Content-Type": "application/json", ...extra };
+      if (sessionToken) { headers["Authorization"] = `Bearer ${sessionToken}`; headers["x-session-token"] = sessionToken; }
+      return headers;
+    }
+    function formatNum(num) { return Number(num || 0).toLocaleString(); }
+    function formatDate(isoStr) {
+      if (!isoStr) return "";
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return isoStr;
+      return d.toLocaleString(currentLang === "en" ? "en-US" : currentLang === "fr" ? "fr-FR" : "es-DO", {
+        year: "numeric", month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit"
+      });
+    }
+    function setCredits(amount) { creditsBalance = Math.max(0, Number(amount) || 0); creditsDisplayEl.textContent = formatNum(creditsBalance); }
 function renderModelsGrid() {
       const tr = t();
       const q = String(modelSearchInputEl?.value || "").trim().toLowerCase();
@@ -1482,6 +2074,8 @@ function renderModelsGrid() {
       filtered.forEach((m) => {
         const isSelected = m.id === selectedModelId;
         const baseRes = m.resolutions[0], topRes = m.resolutions[m.resolutions.length - 1];
+        const rateShow = isAdminUser() ? baseRes.adminRate : baseRes.publicRate;
+        const unitShow = isAdminUser() ? tr.adminRateUnit : tr.rateUnit;
         const desc = currentLang === "en" ? m.descEn : currentLang === "fr" ? m.descFr : m.descEs;
         const card = document.createElement("div");
         card.className = `model-card ${m.popular ? "popular" : ""}`;
@@ -1489,6 +2083,7 @@ function renderModelsGrid() {
           <div>
             ${m.popular ? `<span class="popular-badge">★ ${tr.popularBadge}</span>` : ""}
             <div style="font-size:1.15rem; font-weight:900; color:var(--text);">${m.name}</div>
+            <div class="plan-price" style="margin-top:6px;">${rateShow} <span style="font-size:0.86rem; color:var(--muted);">${unitShow}</span></div>
             <p class="sub" style="margin:8px 0 0; font-size:0.84rem;">${desc}</p>
             <div class="model-specs">
               <span class="model-spec-chip">${m.minSec}s–${m.maxSec}s</span>
@@ -1729,7 +2324,8 @@ function renderModelsGrid() {
       document.getElementById("packagesHeading").textContent = tr.packagesHeading; document.getElementById("packagesSub").textContent = tr.packagesSub; billingOutputEl.textContent = tr.billingInitial;
       syncAspectBox(formatStageBoxEl.classList.contains("loading")); syncAuthUi(); renderPickerList(); renderProjects(savedProjects); renderPlans(latestPlans); renderPackages(latestPackages); syncPendingRecoveryBanner();
     }
-if (langSelectEl) langSelectEl.addEventListener("change", (e) => applyLanguage(e.target.value));
+
+    if (langSelectEl) langSelectEl.addEventListener("change", (e) => applyLanguage(e.target.value));
 
     introAuthFormEl.addEventListener("submit", async (e) => {
       e.preventDefault(); introMsgBoxEl.classList.remove("err");
