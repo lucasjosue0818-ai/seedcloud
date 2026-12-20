@@ -900,8 +900,7 @@
         <button type="button" class="tab-btn" data-tab="projects" id="tabProjectsBtn">Proyectos (<span id="projectsCountBadge">0</span>)</button>
       </nav>
     </div>
-
-    <section id="view-models" class="section-view active">
+<section id="view-models" class="section-view active">
       <div style="max-width:1180px; margin:0 auto;">
         <div class="card">
           <div class="models-toolbar">
@@ -1000,7 +999,8 @@
                 <div class="cost-rate" id="rateDetailText">8s · 480p</div>
               </div>
             </div>
-<div class="format-preview-panel">
+
+            <div class="format-preview-panel">
               <div class="format-preview-header">
                 <span id="formatBoxTitle" style="color:var(--yellow);">Marco del formato: 9:16 (Vertical)</span>
                 <span id="formatBoxStatus" style="color:var(--muted);">Listo</span>
@@ -1106,6 +1106,7 @@
           <h2 id="plansHeading">6 Planes ($10, $15, $20 arriba · $50, $75, $100 abajo)</h2>
           <div id="plansGrid" class="six-plans-grid"></div>
 
+          <div id="packagesAnchor"></div>
           <h2 id="packagesHeading" style="margin-top:28px;">Paquetes de Créditos ($5 USD hasta $500 USD)</h2>
           <p class="sub" id="packagesSub">Todos los paquetes escalonados desde $5 hasta $500 USD con escala progresiva y +100 de regalo.</p>
           <div id="packagesGrid" class="packages-grid"></div>
@@ -1138,12 +1139,8 @@
 
     const SEEDANCE_MODELS = [
       {
-        id: "seedance-2.5",
-        apiModel: "seedance-2.5",
-        name: "Seedance 2.5",
-        popular: false,
-        minSec: 4, maxSec: 30, defaultSec: 8,
-        supportsV2V: true,
+        id: "seedance-2.5", apiModel: "seedance-2.5", name: "Seedance 2.5", popular: false,
+        minSec: 4, maxSec: 30, defaultSec: 8, supportsV2V: true,
         descEs: "Escenas detalladas hasta 4K con continuidad de personaje y v2v.",
         descEn: "Detailed scenes up to 4K with character continuity and v2v.",
         descFr: "Scènes détaillées jusqu'à 4K avec continuité et v2v.",
@@ -1155,12 +1152,8 @@
         ]
       },
       {
-        id: "seedance-2.5-flash",
-        apiModel: "seedance-2.5-flash",
-        name: "Seedance 2.5 Flash",
-        popular: true,
-        minSec: 4, maxSec: 30, defaultSec: 8,
-        supportsV2V: true,
+        id: "seedance-2.5-flash", apiModel: "seedance-2.5-flash", name: "Seedance 2.5 Flash", popular: true,
+        minSec: 4, maxSec: 30, defaultSec: 8, supportsV2V: true,
         descEs: "Velocidad equilibrada, ideal para clips y escenas web con referencia v2v.",
         descEn: "Balanced speed, ideal for social clips and web scenes with v2v reference.",
         descFr: "Vitesse équilibrée, idéal pour clips et scènes web avec référence v2v.",
@@ -1170,12 +1163,8 @@
         ]
       },
       {
-        id: "seedance-2.6",
-        apiModel: "seedance-2.6",
-        name: "Seedance 2.6",
-        popular: false,
-        minSec: 4, maxSec: 30, defaultSec: 8,
-        supportsV2V: true,
+        id: "seedance-2.6", apiModel: "seedance-2.6", name: "Seedance 2.6", popular: false,
+        minSec: 4, maxSec: 30, defaultSec: 8, supportsV2V: true,
         descEs: "Máxima calidad cinematográfica hasta 4K con soporte v2v.",
         descEn: "Flagship cinematic quality up to 4K with v2v support.",
         descFr: "Qualité cinématographique jusqu'à 4K avec prise en charge v2v.",
@@ -1186,12 +1175,8 @@
         ]
       },
       {
-        id: "seedance-2.6-flash",
-        apiModel: "seedance-2.6-flash",
-        name: "Seedance 2.6 Flash",
-        popular: false,
-        minSec: 4, maxSec: 30, defaultSec: 8,
-        supportsV2V: true,
+        id: "seedance-2.6-flash", apiModel: "seedance-2.6-flash", name: "Seedance 2.6 Flash", popular: false,
+        minSec: 4, maxSec: 30, defaultSec: 8, supportsV2V: true,
         descEs: "Respuesta rápida de nueva generación hasta 1080p con v2v.",
         descEn: "Next-gen fast rendering up to 1080p with v2v.",
         descFr: "Rendu rapide nouvelle génération jusqu'à 1080p avec v2v.",
@@ -1201,12 +1186,8 @@
         ]
       },
       {
-        id: "seedance-2.0",
-        apiModel: "seedance-2.0",
-        name: "Seedance 2.0",
-        popular: false,
-        minSec: 4, maxSec: 15, defaultSec: 8,
-        supportsV2V: true,
+        id: "seedance-2.0", apiModel: "seedance-2.0", name: "Seedance 2.0", popular: false,
+        minSec: 4, maxSec: 15, defaultSec: 8, supportsV2V: true,
         descEs: "Motor clásico hasta 4K (4s–15s) con soporte v2v.",
         descEn: "Classic engine up to 4K (4s–15s) with v2v support.",
         descFr: "Moteur classique jusqu'à 4K (4s–15s) avec v2v.",
@@ -1218,12 +1199,8 @@
         ]
       },
       {
-        id: "seedance-2.0-fast",
-        apiModel: "seedance-2.0-fast",
-        name: "Seedance 2.0 Fast",
-        popular: false,
-        minSec: 4, maxSec: 15, defaultSec: 6,
-        supportsV2V: true,
+        id: "seedance-2.0-fast", apiModel: "seedance-2.0-fast", name: "Seedance 2.0 Fast", popular: false,
+        minSec: 4, maxSec: 15, defaultSec: 6, supportsV2V: true,
         descEs: "Iteración veloz hasta 720p (4s–15s) con soporte v2v.",
         descEn: "Fast iteration up to 720p (4s–15s) with v2v support.",
         descFr: "Itération rapide jusqu'à 720p (4s–15s) avec v2v.",
@@ -1233,12 +1210,8 @@
         ]
       },
       {
-        id: "seedance-2.0-mini",
-        apiModel: "seedance-2.0-mini",
-        name: "Seedance 2.0 Mini",
-        popular: false,
-        minSec: 4, maxSec: 15, defaultSec: 6,
-        supportsV2V: true,
+        id: "seedance-2.0-mini", apiModel: "seedance-2.0-mini", name: "Seedance 2.0 Mini", popular: false,
+        minSec: 4, maxSec: 15, defaultSec: 6, supportsV2V: true,
         descEs: "Ligero y económico hasta 720p (4s–15s) con soporte v2v.",
         descEn: "Lightweight and budget-friendly up to 720p (4s–15s) with v2v.",
         descFr: "Léger et économique jusqu'à 720p (4s–15s) avec v2v.",
@@ -1250,9 +1223,7 @@
     ];
 
     let selectedModelId = localStorage.getItem(MODEL_STORAGE_KEY) || "seedance-2.5";
-    function getActiveModel() {
-      return SEEDANCE_MODELS.find((m) => m.id === selectedModelId) || SEEDANCE_MODELS[0];
-    }
+    function getActiveModel() { return SEEDANCE_MODELS.find((m) => m.id === selectedModelId) || SEEDANCE_MODELS[0]; }
 
     let currentUser = null;
     let sessionToken = localStorage.getItem(TOKEN_STORAGE_KEY) || "";
@@ -1342,7 +1313,7 @@
         credits: "Crédits :", tabStudio: "Scènes", tabProjectsPrefix: "Projets", tabBilling: "Forfaits & Packs",
         btnBilling: "Forfaits / Packs", modelsTitle: "Choisissez votre modèle",
         modelsSub: "Sélectionnez l'un de ces sept modèles actifs de SeedCloud.",
-        modelSearchPlaceholder: "Buscar modelo...", popularBadge: "Plus populaire",
+        modelSearchPlaceholder: "Rechercher un modèle...", popularBadge: "Plus populaire",
         selectModelBtn: "Utiliser le modèle", activeModelLabel: "Modèle actif :", changeModelBtn: "Changer de modèle",
         introDemoBadge: "Seedance 2.5 · Aperçu", introDemoTitle: "Découvrez comment Seedance 2.5 génère des vidéos",
         introDemoSub: "Touchez la vidéo pour lire et apercevoir le rendu horizontal avant de vous connecter.",
@@ -1497,13 +1468,25 @@
       mediaBoxEl = document.getElementById("mediaBox"), generateBtnEl = document.getElementById("generateBtn"),
       projectsGridEl = document.getElementById("projectsGrid"), projectsOutputEl = document.getElementById("projectsOutput"),
       refreshProjectsBtnEl = document.getElementById("refreshProjectsBtn"), plansGridEl = document.getElementById("plansGrid"),
-      packagesGridEl = document.getElementById("packagesGrid"), billingOutputEl = document.getElementById("billingOutput"),
-      checkoutPanelEl = document.getElementById("checkoutPanel"), checkoutSelectedTitleEl = document.getElementById("checkoutSelectedTitle"),
-      checkoutSelectedDetailEl = document.getElementById("checkoutSelectedDetail"), closeCheckoutPanelBtnEl = document.getElementById("closeCheckoutPanelBtn"),
-      pendingRecoveryBannerEl = document.getElementById("pendingRecoveryBanner"), pendingRecoveryTextEl = document.getElementById("pendingRecoveryText"),
-      recoverPendingBtnEl = document.getElementById("recoverPendingBtn");
+      packagesGridEl = document.getElementById("packagesGrid"), packagesAnchorEl = document.getElementById("packagesAnchor"),
+      billingOutputEl = document.getElementById("billingOutput"), checkoutPanelEl = document.getElementById("checkoutPanel"),
+      checkoutSelectedTitleEl = document.getElementById("checkoutSelectedTitle"), checkoutSelectedDetailEl = document.getElementById("checkoutSelectedDetail"),
+      closeCheckoutPanelBtnEl = document.getElementById("closeCheckoutPanelBtn"), pendingRecoveryBannerEl = document.getElementById("pendingRecoveryBanner"),
+      pendingRecoveryTextEl = document.getElementById("pendingRecoveryText"), recoverPendingBtnEl = document.getElementById("recoverPendingBtn");
 
-    function isAdminUser() { return Boolean(currentUser && (currentUser.isAdmin || currentUser.role === "admin")); }
+    function isMobileViewport() { return window.matchMedia && window.matchMedia("(max-width: 768px)").matches; }
+    function redirectToPackagesBeforeTen(messageText = "") {
+      switchTab("billing");
+      if (messageText) billingOutputEl.textContent = messageText;
+      const pkg5Btn = packagesGridEl ? packagesGridEl.querySelector('[data-pkg-id="pkg-5"]') : null;
+      const focusTarget = pkg5Btn ? pkg5Btn.closest(".plan-box") || pkg5Btn : packagesAnchorEl || document.getElementById("packagesHeading");
+      if (focusTarget) {
+        requestAnimationFrame(() => {
+          focusTarget.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+    }
+function isAdminUser() { return Boolean(currentUser && (currentUser.isAdmin || currentUser.role === "admin")); }
     function authHeaders(extra = {}) {
       const headers = { "Content-Type": "application/json", ...extra };
       if (sessionToken) { headers["Authorization"] = `Bearer ${sessionToken}`; headers["x-session-token"] = sessionToken; }
@@ -1546,7 +1529,7 @@
             <p class="sub" style="margin:8px 0 0; font-size:0.84rem;">${desc}</p>
             <div class="model-specs">
               <span class="model-spec-chip">${m.minSec}s–${m.maxSec}s</span>
-              ${m.resolutions.map((r) => `<span class="model-spec-chip">\${r.label}</span>`).join("")}
+              ${m.resolutions.map((r) => `<span class="model-spec-chip">${r.label}</span>`).join("")}
             </div>
           </div>
           <button type="button" data-select-model="${m.id}" class="${isSelected ? "" : "secondary"}">${isSelected ? "✓ " : ""}${tr.selectModelBtn}</button>
@@ -1601,7 +1584,7 @@
     function openRefundRequestModal() {
       const existing = getRefundRequests();
       const historyHtml = existing.length
-        ? `<div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);"><div style="font-weight:900; color:var(--yellow); margin-bottom:6px;">Solicitudes registradas (${existing.length})</div>${existing.slice(-3).reverse().map((r) => `<div style="background:#0d0f13; border:1px solid var(--border); border-radius:8px; padding:8px 10px; margin-bottom:6px; font-size:0.82rem;"><strong>${r.folio}</strong> ·${r.reason} · <span style="color:var(--yellow);">En revisión</span></div>`).join("")}</div>` : "";
+        ? `<div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);"><div style="font-weight:900; color:var(--yellow); margin-bottom:6px;">Solicitudes registradas (${existing.length})</div>${existing.slice(-3).reverse().map((r) => `<div style="background:#0d0f13; border:1px solid var(--border); border-radius:8px; padding:8px 10px; margin-bottom:6px; font-size:0.82rem;"><strong>${r.folio}</strong> · ${r.reason} · <span style="color:var(--yellow);">En revisión</span></div>`).join("")}</div>` : "";
       const html = `
         <p style="margin-top:0;">Toda solicitud de reembolso requiere sustento verificable y pasa a revisión manual.</p>
         <form id="refundForm" style="display:grid; gap:10px;">
@@ -1642,10 +1625,10 @@
       openLegalModal("Contacto", html, true);
       document.getElementById("contactForm").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const senderEmail = document.getElementById("contactSenderEmail").value.trim(), subject = document.getElementById("contactSubject").value.trim(), message = document.getElementById("contactMessage").value.trim(), msgEl = document.getElementById("contactFormMsg");
+        const senderEmail = document.getElementById("contactSenderEmail").value.trim(), subject = document.getElementById("contactSubject").value.trim(), message = document.getElementById("contactMessage").value.trim();
         try {
           const resp = await fetch("/api/contact", { method: "POST", headers: authHeaders(), body: JSON.stringify({ to: SUPPORT_EMAIL, fromEmail: senderEmail, subject, message }) });
-          if (resp.ok) { msgEl.style.color = "var(--ok)"; msgEl.textContent = "Mensaje enviado correctamente."; e.target.reset(); return; }
+          if (resp.ok) { const msgEl = document.getElementById("contactFormMsg"); msgEl.style.color = "var(--ok)"; msgEl.textContent = "Mensaje enviado correctamente."; e.target.reset(); return; }
         } catch (_) {}
         window.location.href = `mailto:${encodeURIComponent(SUPPORT_EMAIL)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`De: ${senderEmail}\n\n${message}`)}`;
       });
@@ -1709,7 +1692,8 @@
       } finally { recoverPendingBtnEl.disabled = false; }
     }
     recoverPendingBtnEl.onclick = syncPendingPurchases;
-function syncDurationUI(val) {
+
+    function syncDurationUI(val) {
       const m = getActiveModel(), sec = Math.min(m.maxSec, Math.max(m.minSec, Number(val) || m.defaultSec));
       durationSelectEl.value = String(sec); durationRangeInputEl.value = String(sec);
       durationLiveBadgeEl.textContent = `${sec}s`; durationSelectedLabelEl.textContent = `${sec} ${t().secondsWord}`;
@@ -1858,19 +1842,29 @@ function syncDurationUI(val) {
       pickerListEl.querySelectorAll("[data-remove-tag]").forEach((btn) => { btn.onclick = () => removeCharacterByTag(btn.getAttribute("data-remove-tag")); });
     }
 
-    function scrollToSaveImageCard() { if (!saveCharCardEl) return; saveCharCardEl.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => { if (charTagEl) charTagEl.focus({ preventScroll: true }); }, 350); }
+    function scrollToSaveImageCard() {
+      if (!saveCharCardEl) return;
+      saveCharCardEl.scrollIntoView({ behavior: "smooth", block: isMobileViewport() ? "end" : "center" });
+      setTimeout(() => { if (charTagEl) charTagEl.focus({ preventScroll: true }); }, 350);
+    }
     pickCharImageBtnEl.onclick = () => charImageFileEl.click();
 
     charImageFileEl.onchange = async () => {
       const tr = t(), file = charImageFileEl.files && charImageFileEl.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = async () => {
-        const base64Data = String(reader.result || ""); charImagePreviewEl.src = base64Data; charImagePreviewEl.style.display = "block"; uploadStatusTextEl.textContent = tr.uploading;
+        const base64Data = String(reader.result || "");
+        charImagePreviewEl.src = base64Data;
+        charImagePreviewEl.style.display = "block";
+        uploadStatusTextEl.textContent = tr.uploading;
+        charPickerPopoverEl.classList.remove("open");
+        if (isMobileViewport()) scrollToSaveImageCard();
         try {
           const resp = await fetch("/api/upload-image", { method: "POST", headers: authHeaders(), body: JSON.stringify({ imageData: base64Data, fileName: file.name }) });
           const data = await resp.json(), uploadedUrl = safeUrl(data.url || data.imageUrl || data.secure_url || "");
           if (!resp.ok || !uploadedUrl) { uploadStatusTextEl.textContent = data.error || "Error"; return; }
-          charImageUrlEl.value = uploadedUrl; charImagePreviewEl.src = uploadedUrl; uploadStatusTextEl.textContent = tr.uploadReady; charPickerPopoverEl.classList.remove("open"); scrollToSaveImageCard();
+          charImageUrlEl.value = uploadedUrl; charImagePreviewEl.src = uploadedUrl; uploadStatusTextEl.textContent = tr.uploadReady;
+          if (!isMobileViewport()) scrollToSaveImageCard();
         } catch (err) { uploadStatusTextEl.textContent = err.message; }
       };
       reader.readAsDataURL(file);
@@ -1944,7 +1938,12 @@ function syncDurationUI(val) {
       const tr = t();
       if (!sessionToken && !currentUser) { statusBoxEl.style.display = ""; statusBoxEl.textContent = "Inicia sesión primero."; showIntroScreen(); return; }
       const prompt = promptInputEl.value.trim(); if (!prompt) { statusBoxEl.style.display = ""; statusBoxEl.textContent = "Escribe un guion o descripción primero."; return; }
-      lastSubmittedPrompt = prompt; promptInputEl.value = ""; const calc = calculateVideoCost();
+      const calc = calculateVideoCost();
+      if (creditsBalance < calc.totalCost) {
+        redirectToPackagesBeforeTen(`Créditos insuficientes: necesitas ${formatNum(calc.totalCost)} créditos y tienes ${formatNum(creditsBalance)}.`);
+        return;
+      }
+      lastSubmittedPrompt = prompt; promptInputEl.value = "";
       generateBtnEl.disabled = true; mediaBoxEl.innerHTML = ""; statusBoxEl.style.display = "none"; statusBoxEl.textContent = "";
       restoreFormatIdleView(); studioStageEl.classList.add("active"); setStageProgress(18, tr.stageGenerating, `${tr.stageStep1Prefix} (${calc.model.name} · ${calc.duration}s · ${calc.resolution})`, false); renderMatchedReferences(prompt);
       try {
@@ -1955,7 +1954,7 @@ function syncDurationUI(val) {
           stopPolling(); restoreFormatIdleView(); syncAspectBox(false); studioStageEl.classList.remove("active");
           if (lastSubmittedPrompt && !promptInputEl.value.trim()) promptInputEl.value = lastSubmittedPrompt;
           const errMsg = data.error || data.message || "No tienes créditos suficientes."; statusBoxEl.style.display = ""; statusBoxEl.textContent = errMsg;
-          if (resp.status === 402 || /cr[eé]dit|saldo|insufficient|credit/i.test(String(errMsg))) { switchTab("billing"); billingOutputEl.textContent = errMsg; }
+          if (resp.status === 402 || /cr[eé]dit|saldo|insufficient|credit/i.test(String(errMsg))) { redirectToPackagesBeforeTen(errMsg); }
           return;
         }
         const currentTaskId = data.taskId || data.providerTaskId || "", immediateUrl = safeUrl(data.videoUrl || data.url || data.outputUrl || "");
