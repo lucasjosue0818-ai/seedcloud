@@ -4,7 +4,7 @@
 <meta name="google-site-verification" content="xSjQRGlyiBe42Wq-vqzLSTx1a7M4e4hc9UdiIWfjAms" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="SeedCloud: estudio digital de generación de video con IA, planes en USD y cobro transparente en RD$ con cumplimiento Azul." />
+  <meta name="description" content="SeedCloud: estudio digital de generación de video con IA, planes en USD y cobro en DOP con cumplimiento Azul." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23facc15'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='system-ui,-apple-system,sans-serif' font-size='28' font-weight='900' fill='%2309090b'%3ESC%3C/text%3E%3C/svg%3E" />
   <title>SeedCloud</title>
   <style>
@@ -339,35 +339,6 @@
 
     .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
 
-    .profile-dropdown {
-      position: absolute;
-      top: 52px;
-      right: 0;
-      width: 265px;
-      background: var(--panel);
-      border: 1px solid rgba(250, 204, 21, 0.45);
-      border-radius: 12px;
-      padding: 6px;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7);
-      z-index: 60;
-    }
-
-    .profile-menu-divider { height: 1px; background: var(--border); margin: 5px 6px; }
-
-    .profile-menu-btn {
-      width: 100%;
-      text-align: left;
-      background: transparent;
-      color: var(--text);
-      border: none;
-      border-radius: 8px;
-      padding: 9px 11px;
-      font-size: 0.84rem;
-      font-weight: 800;
-    }
-
-    .profile-menu-btn:hover { background: var(--panel-2); color: var(--yellow); border: none; }
-
     .legal-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -381,8 +352,8 @@
 
     .legal-modal-card {
       width: 100%;
-      max-width: 680px;
-      max-height: 85vh;
+      max-width: 720px;
+      max-height: 88vh;
       overflow-y: auto;
       background: var(--panel);
       border: 1px solid rgba(250, 204, 21, 0.5);
@@ -470,6 +441,19 @@
       font-size: 0.74rem;
       font-weight: 900;
       padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      margin-right: 6px;
+    }
+
+    .new-badge-green {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.55);
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 2px 8px;
       border-radius: 999px;
       margin-bottom: 6px;
     }
@@ -799,48 +783,19 @@
     .checkout-notice { font-size: 0.86rem; font-weight: 800; color: var(--text); margin-bottom: 12px; padding: 10px 12px; border-radius: 8px; background: #0d0f13; border: 1px solid var(--border); }
     .pending-recovery-banner { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: rgba(250, 204, 21, 0.1); border: 1px solid rgba(250, 204, 21, 0.45); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 0.84rem; font-weight: 800; }
 
-    .azul-badges-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-top: 10px;
-      margin-bottom: 12px;
-    }
-    .azul-check-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 12px;
-      cursor: pointer;
-    }
-    .azul-footer-discreet {
-      max-width: 1180px;
-      margin: 22px auto 6px;
-      padding: 12px 16px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
+    .azul-badges-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; margin-bottom: 12px; }
+    .azul-check-row { display: flex; align-items: flex-start; gap: 8px; font-size: 0.84rem; font-weight: 700; color: var(--muted); margin-bottom: 12px; cursor: pointer; }
+    .azul-footer-discreet { max-width: 1180px; margin: 22px auto 6px; padding: 12px 16px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.78rem; color: var(--muted); }
     .azul-footer-links { display: flex; flex-wrap: wrap; gap: 10px; }
-    .azul-footer-links button {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 0;
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-decoration: underline;
-    }
+    .azul-footer-links button { background: transparent; border: none; color: var(--muted); padding: 0; font-size: 0.78rem; font-weight: 700; text-decoration: underline; }
     .azul-footer-links button:hover { color: var(--yellow); background: transparent; border: none; }
+
+    .split-checkout-grid { display: grid; grid-template-columns: 0.95fr 1.25fr; gap: 16px; align-items: start; }
+    @media (max-width: 720px) { .split-checkout-grid { grid-template-columns: 1fr; } }
+    .split-col-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .currency-dual-box { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .currency-pill-box { background: #0d0f13; border: 1px solid rgba(250, 204, 21, 0.35); border-radius: 10px; padding: 10px; }
+    .settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 12px; }
   </style>
 </head>
 <body>
@@ -918,24 +873,9 @@
           <option value="fr">FR</option>
         </select>
 
-        <button type="button" id="profileMenuBtn" class="profile-trigger" aria-expanded="false" aria-label="Menú de cuenta">
+        <button type="button" id="profileMenuBtn" class="profile-trigger" title="Configuración" aria-label="Ir a Configuración">
           <span id="profileAvatarCircle" class="profile-avatar">L</span>
         </button>
-
-        <div id="profileDropdown" class="profile-dropdown hidden" role="menu">
-          <button type="button" id="menuGoPlansBtn" class="profile-menu-btn">Suscripciones / Planes</button>
-          <button type="button" id="menuManagePlanBtn" class="profile-menu-btn">Cambiar o cancelar plan</button>
-          <button type="button" id="menuShareAppBtn" class="profile-menu-btn">Compartir aplicación</button>
-          <div class="profile-menu-divider"></div>
-          <button type="button" id="menuTermsBtn" class="profile-menu-btn">Términos y Condiciones</button>
-          <button type="button" id="menuPrivacyBtn" class="profile-menu-btn">Política de Privacidad</button>
-          <button type="button" id="menuDeliveryBtn" class="profile-menu-btn">Política de Entrega</button>
-          <button type="button" id="menuRefundBtn" class="profile-menu-btn">Política de Reembolsos y Cancelaciones</button>
-          <button type="button" id="menuSecurityBtn" class="profile-menu-btn">Seguridad de Tarjeta y 3D Secure</button>
-          <button type="button" id="menuContactBtn" class="profile-menu-btn">Contacto</button>
-          <div class="profile-menu-divider"></div>
-          <button type="button" id="menuLogoutBtn" class="profile-menu-btn">Cerrar sesión</button>
-        </div>
       </div>
     </header>
 
@@ -944,6 +884,7 @@
       <nav class="nav-tabs">
         <button type="button" class="tab-btn" data-tab="studio" id="tabStudioBtn">Escenas</button>
         <button type="button" class="tab-btn" data-tab="projects" id="tabProjectsBtn">Proyectos (<span id="projectsCountBadge">0</span>)</button>
+        <button type="button" class="tab-btn" data-tab="settings" id="tabSettingsBtn">Configuración</button>
       </nav>
     </div>
 
@@ -1129,7 +1070,7 @@
       <div style="max-width:1180px; margin:0 auto;">
         <div class="card">
           <h1 id="billingTitle">Planes y Paquetes de Créditos</h1>
-          <p class="sub" id="billingSub">Cada compra suma <strong>+100 créditos de regalo</strong> automáticamente al confirmar el pago. Referencia en USD; cobro final en <strong>RD$ / DOP$</strong>.</p>
+          <p class="sub" id="billingSub">Cada compra suma <strong>+100 créditos de regalo</strong> automáticamente al confirmar el pago.</p>
 
           <div id="pendingRecoveryBanner" class="pending-recovery-banner hidden">
             <span id="pendingRecoveryText"></span>
@@ -1145,7 +1086,7 @@
               <button type="button" id="closeCheckoutPanelBtn" class="secondary small">Cerrar</button>
             </div>
             <div id="checkoutNotice" class="checkout-notice">
-              El cargo final se procesará en <strong>RD$ / DOP$</strong> mediante Azul (Servicios Digitales Popular) con autenticación 3D Secure. Tu bono de +100 créditos de regalo se mantiene incluido.
+              Al confirmar, se abrirá el recuadro de pago con conversión en <strong>DOP</strong> y <strong>USD</strong> mediante Azul (3D Secure). Tu bono de +100 créditos de regalo se mantiene incluido.
             </div>
 
             <div class="azul-badges-bar" aria-label="Redes de pago y seguridad 3D Secure">
@@ -1157,10 +1098,10 @@
 
             <label class="azul-check-row">
               <input id="checkoutAcceptTerms" type="checkbox" style="width:auto; margin-top:2px;" />
-              <span>Acepto los Términos y Condiciones, Política de Privacidad, Entrega y Reembolsos (incluyendo reglas de deducción de créditos y revisión manual), y confirmo el cargo en RD$ / DOP$.</span>
+              <span>Acepto los Términos y Condiciones, Privacidad, Entrega y Reembolsos, incluyendo reglas de devolución de créditos y revisión manual, y confirmo el cargo en DOP.</span>
             </label>
 
-            <button type="button" id="genericPayBtn" disabled style="width:100%;">Confirmar y pagar en RD$ (Azul)</button>
+            <button type="button" id="genericPayBtn" disabled style="width:100%;">Confirmar y pagar (Azul)</button>
           </div>
 
           <h2 id="plansHeading">6 Planes ($10, $15, $20 arriba · $50, $75, $100 abajo)</h2>
@@ -1171,13 +1112,62 @@
           <p class="sub" id="packagesSub">Todos los paquetes escalonados desde $5 hasta $500 USD con escala progresiva y +100 de regalo.</p>
           <div id="packagesGrid" class="packages-grid"></div>
 
-          <div id="billingOutput" class="output">Elige un plan o paquete de créditos para ver el detalle en USD/RD$ y el bono de +100 créditos de regalo.</div>
+          <div id="billingOutput" class="output">Elige un plan o paquete de créditos para ver el detalle y el bono de +100 créditos de regalo.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-settings" class="section-view">
+      <div style="max-width:1180px; margin:0 auto;">
+        <div class="card">
+          <h1>Configuración</h1>
+          <p class="sub">Administra tu cuenta, suscripciones, políticas legales y soporte de SeedCloud.</p>
+
+          <div class="settings-grid">
+            <div class="plan-box">
+              <div>
+                <div style="font-size:0.8rem; color:var(--muted); font-weight:800;">Cuenta y Plan</div>
+                <div id="settingsUserEmail" style="font-weight:900; margin-top:4px; color:var(--yellow);">—</div>
+                <div style="font-size:0.84rem; color:var(--muted); margin-top:6px;">Soporte: 849-429-1816</div>
+              </div>
+              <div style="display:grid; gap:8px;">
+                <button type="button" id="settingsGoPlansBtn">Suscripciones / Planes</button>
+                <button type="button" id="settingsManagePlanBtn" class="secondary">Cambiar o cancelar plan</button>
+                <button type="button" id="settingsShareAppBtn" class="secondary">Compartir aplicación</button>
+              </div>
+            </div>
+
+            <div class="plan-box">
+              <div>
+                <div style="font-size:0.8rem; color:var(--muted); font-weight:800;">Políticas y Cumplimiento</div>
+                <div style="font-size:0.84rem; color:var(--muted); margin-top:6px;">Documentos requeridos para afiliación y usuarios.</div>
+              </div>
+              <div style="display:grid; gap:8px;">
+                <button type="button" id="settingsTermsBtn" class="secondary small">Términos y Condiciones</button>
+                <button type="button" id="settingsPrivacyBtn" class="secondary small">Política de Privacidad</button>
+                <button type="button" id="settingsDeliveryBtn" class="secondary small">Política de Entrega</button>
+                <button type="button" id="settingsRefundBtn" class="secondary small">Política de Reembolsos y Cancelaciones</button>
+                <button type="button" id="settingsSecurityBtn" class="secondary small">Seguridad de Tarjeta y 3D Secure</button>
+              </div>
+            </div>
+
+            <div class="plan-box">
+              <div>
+                <div style="font-size:0.8rem; color:var(--muted); font-weight:800;">Soporte y Sesión</div>
+                <div style="font-size:0.84rem; color:var(--muted); margin-top:6px;">Atención directa y cierre de sesión.</div>
+              </div>
+              <div style="display:grid; gap:8px;">
+                <button type="button" id="settingsContactBtn" class="secondary">Contacto</button>
+                <button type="button" id="settingsLogoutBtn" class="danger">Cerrar sesión</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
     <footer class="azul-footer-discreet">
-      <div>SeedCloud · Tel: 849-429-1816 · Cobro en RD$ / DOP$</div>
+      <div>SeedCloud · Tel: 849-429-1816 · Cobro en DOP</div>
       <div class="azul-footer-links">
         <button type="button" id="footerTermsBtn">Términos</button>
         <button type="button" id="footerPrivacyBtn">Privacidad</button>
@@ -1214,7 +1204,7 @@
 
     const SEEDANCE_MODELS = [
       {
-        id: "seedance-2.5", apiModel: "seedance-2.5", name: "Seedance 2.5", popular: false,
+        id: "seedance-2.5", apiModel: "seedance-2.5", name: "Seedance 2.5", popular: false, isNew: false,
         minSec: 4, maxSec: 30, defaultSec: 8, supportsV2V: true,
         descEs: "Escenas detalladas hasta 4K con continuidad de personaje y v2v.",
         descEn: "Detailed scenes up to 4K with character continuity and v2v.",
@@ -1227,7 +1217,7 @@
         ]
       },
       {
-        id: "seedance-2.5-flash", apiModel: "seedance-2.5-flash", name: "Seedance 2.5 Flash", popular: true,
+        id: "seedance-2.5-flash", apiModel: "seedance-2.5-flash", name: "Seedance 2.5 Flash", popular: true, isNew: false,
         minSec: 4, maxSec: 30, defaultSec: 8, supportsV2V: true,
         descEs: "Velocidad equilibrada, ideal para clips y escenas web con referencia v2v.",
         descEn: "Balanced speed, ideal for social clips and web scenes with v2v reference.",
@@ -1238,7 +1228,7 @@
         ]
       },
       {
-        id: "seedance-2.6", apiModel: "seedance-2.6", name: "Seedance 2.6", popular: false,
+        id: "seedance-2.6", apiModel: "seedance-2.6", name: "Seedance 2.6", popular: false, isNew: true,
         minSec: 4, maxSec: 30, defaultSec: 8, supportsV2V: true,
         descEs: "Máxima calidad cinematográfica hasta 4K con soporte v2v.",
         descEn: "Flagship cinematic quality up to 4K with v2v support.",
@@ -1250,7 +1240,7 @@
         ]
       },
       {
-        id: "seedance-2.6-flash", apiModel: "seedance-2.6-flash", name: "Seedance 2.6 Flash", popular: false,
+        id: "seedance-2.6-flash", apiModel: "seedance-2.6-flash", name: "Seedance 2.6 Flash", popular: false, isNew: true,
         minSec: 4, maxSec: 30, defaultSec: 8, supportsV2V: true,
         descEs: "Respuesta rápida de nueva generación hasta 1080p con v2v.",
         descEn: "Next-gen fast rendering up to 1080p with v2v.",
@@ -1261,7 +1251,7 @@
         ]
       },
       {
-        id: "seedance-2.0", apiModel: "seedance-2.0", name: "Seedance 2.0", popular: false,
+        id: "seedance-2.0", apiModel: "seedance-2.0", name: "Seedance 2.0", popular: false, isNew: false,
         minSec: 4, maxSec: 15, defaultSec: 8, supportsV2V: true,
         descEs: "Motor clásico hasta 4K (4s–15s) con soporte v2v.",
         descEn: "Classic engine up to 4K (4s–15s) with v2v support.",
@@ -1274,7 +1264,7 @@
         ]
       },
       {
-        id: "seedance-2.0-fast", apiModel: "seedance-2.0-fast", name: "Seedance 2.0 Fast", popular: false,
+        id: "seedance-2.0-fast", apiModel: "seedance-2.0-fast", name: "Seedance 2.0 Fast", popular: false, isNew: false,
         minSec: 4, maxSec: 15, defaultSec: 6, supportsV2V: true,
         descEs: "Iteración veloz hasta 720p (4s–15s) con soporte v2v.",
         descEn: "Fast iteration up to 720p (4s–15s) with v2v support.",
@@ -1285,7 +1275,7 @@
         ]
       },
       {
-        id: "seedance-2.0-mini", apiModel: "seedance-2.0-mini", name: "Seedance 2.0 Mini", popular: false,
+        id: "seedance-2.0-mini", apiModel: "seedance-2.0-mini", name: "Seedance 2.0 Mini", popular: false, isNew: false,
         minSec: 4, maxSec: 15, defaultSec: 6, supportsV2V: true,
         descEs: "Ligero y económico hasta 720p (4s–15s) con soporte v2v.",
         descEn: "Lightweight and budget-friendly up to 720p (4s–15s) with v2v.",
@@ -1307,10 +1297,10 @@
 
     const I18N = {
       es: {
-        credits: "Créditos:", tabStudio: "Escenas", tabProjectsPrefix: "Proyectos", tabBilling: "Planes y Paquetes",
+        credits: "Créditos:", tabStudio: "Escenas", tabProjectsPrefix: "Proyectos", tabSettings: "Configuración",
         btnBilling: "Planes / Paquetes", modelsTitle: "Elige tu modelo",
         modelsSub: "Selecciona cualquiera de estos siete modelos activos de SeedCloud.",
-        modelSearchPlaceholder: "Buscar modelo...", popularBadge: "Más popular",
+        modelSearchPlaceholder: "Buscar modelo...", popularBadge: "Más popular", newBadge: "Nuevo",
         selectModelBtn: "Usar modelo", activeModelLabel: "Modelo activo:", changeModelBtn: "Cambiar modelo",
         introDemoBadge: "Seedance 2.5 · Vista previa", introDemoTitle: "Mira cómo genera videos Seedance 2.5",
         introDemoSub: "Toca el video para reproducirlo y ver el estilo de escenas en formato horizontal antes de iniciar sesión.",
@@ -1319,7 +1309,7 @@
         aspectLabel: "Formato", opt916: "9:16 (Vertical)", opt169: "16:9 (Horizontal / Web)", opt11: "1:1 (Cuadrado)",
         promptLabel: "Guion / Descripción de la escena", promptPlaceholder: "Escribe la escena, luz y cámara. Toca + abajo a la derecha para subir tus imágenes...",
         noCharsPicker: "Aún no has guardado imágenes.", addBtn: "Agregar", resolutionLabel: "Resolución",
-        durationLabel: "Duración (segundos)", secondsWord: "segundos", rateUnit: "créd/seg", adminRateUnit: "créd/seg (costo proveedor)",
+        durationLabel: "Duración (segundos)", secondsWord: "segundos",
         generateBtn: "Generar video", previewBtn: "Ver costo y guion", costPrefix: "Costo:", creditsWord: "créditos",
         formatBoxPrefix: "Marco del formato:", formatIdleText: "Vista previa del formato (Vertical / Horizontal / Cuadrado)",
         formatStatusReady: "Listo", formatStatusLoading: "Generando...", colorLoaderText: "Generando video...",
@@ -1334,23 +1324,19 @@
         refreshProjects: "Actualizar Proyectos", emptyProjects: "Aún no tienes videos hechos en Proyectos. Genera uno en Escenas para que quede aquí.",
         totalProjectsPrefix: "Total de videos guardados en Proyectos:", openVideo: "Abrir video", deleteBtn: "Eliminar",
         savedLabel: "Guardado", pendingLabel: "En proceso", billingTitle: "Planes y Paquetes de Créditos",
-        billingSub: "Cada compra suma <strong>+100 créditos de regalo</strong> automáticamente al confirmar el pago. Referencia en USD; cobro final en <strong>RD$ / DOP$</strong>.",
+        billingSub: "Cada compra suma <strong>+100 créditos de regalo</strong> automáticamente al confirmar el pago.",
         plansHeading: "6 Planes ($10, $15, $20 arriba · $50, $75, $100 abajo)",
         packagesHeading: "Paquetes de Créditos ($5 USD hasta $500 USD)",
         packagesSub: "Todos los paquetes escalonados desde $5 hasta $500 USD con escala progresiva y +100 de regalo.",
-        billingInitial: "Elige un plan o paquete de créditos para ver el detalle en USD/RD$ y el bono de +100 créditos de regalo.",
+        billingInitial: "Elige un plan o paquete de créditos para ver el detalle y el bono de +100 créditos de regalo.",
         needLoginBilling: "Inicia sesión primero para activar planes o comprar créditos.", activatePlan: "Activar", buyPkg: "Comprar",
-        bonusSuffix: "regalo", totalSuffix: "total", creditsLine: "créditos", createAccountBtn: "Crear cuenta", loginBtn: "Iniciar sesión",
-        menuPlans: "Suscripciones / Planes", menuManagePlan: "Cambiar o cancelar plan", menuShareApp: "Compartir aplicación",
-        menuTerms: "Términos y Condiciones", menuPrivacy: "Política de Privacidad", menuDelivery: "Política de Entrega",
-        menuRefund: "Política de Reembolsos y Cancelaciones", menuSecurity: "Seguridad de Tarjeta y 3D Secure",
-        menuContact: "Contacto", menuLogout: "Cerrar sesión"
+        bonusSuffix: "regalo", totalSuffix: "total", creditsLine: "créditos", createAccountBtn: "Crear cuenta", loginBtn: "Iniciar sesión"
       },
       en: {
-        credits: "Credits:", tabStudio: "Scenes", tabProjectsPrefix: "Projects", tabBilling: "Plans & Packages",
+        credits: "Credits:", tabStudio: "Scenes", tabProjectsPrefix: "Projects", tabSettings: "Settings",
         btnBilling: "Plans / Packages", modelsTitle: "Choose your model",
         modelsSub: "Select any of these seven active SeedCloud models.",
-        modelSearchPlaceholder: "Search model...", popularBadge: "Most popular",
+        modelSearchPlaceholder: "Search model...", popularBadge: "Most popular", newBadge: "New",
         selectModelBtn: "Use model", activeModelLabel: "Active model:", changeModelBtn: "Change model",
         introDemoBadge: "Seedance 2.5 · Preview", introDemoTitle: "See how Seedance 2.5 generates videos",
         introDemoSub: "Tap the video to play and preview horizontal scene generation before signing in.",
@@ -1359,7 +1345,7 @@
         aspectLabel: "Aspect ratio", opt916: "9:16 (Vertical)", opt169: "16:9 (Landscape / Web)", opt11: "1:1 (Square)",
         promptLabel: "Script / Scene description", promptPlaceholder: "Describe the scene, lighting, and camera. Tap + at the bottom right to upload your images...",
         noCharsPicker: "No images saved yet.", addBtn: "Add", resolutionLabel: "Resolution",
-        durationLabel: "Duration (seconds)", secondsWord: "seconds", rateUnit: "cr/sec", adminRateUnit: "cr/sec (provider cost)",
+        durationLabel: "Duration (seconds)", secondsWord: "seconds",
         generateBtn: "Generate video", previewBtn: "Preview cost & script", costPrefix: "Cost:", creditsWord: "credits",
         formatBoxPrefix: "Format frame:", formatIdleText: "Format preview (Vertical / Landscape / Square)",
         formatStatusReady: "Ready", formatStatusLoading: "Generating...", colorLoaderText: "Generating video...",
@@ -1374,23 +1360,19 @@
         refreshProjects: "Refresh Projects", emptyProjects: "No videos saved in Projects yet. Generate one in Scenes to see it here.",
         totalProjectsPrefix: "Total saved videos in Projects:", openVideo: "Open video", deleteBtn: "Delete",
         savedLabel: "Saved", pendingLabel: "Processing", billingTitle: "Plans & Credit Packages",
-        billingSub: "Every purchase automatically adds <strong>+100 bonus credits</strong> once payment is confirmed. USD reference; final charge in <strong>RD$ / DOP$</strong>.",
+        billingSub: "Every purchase automatically adds <strong>+100 bonus credits</strong> once payment is confirmed.",
         plansHeading: "6 Plans ($10, $15, $20 top · $50, $75, $100 bottom)",
         packagesHeading: "Credit Packages ($5 USD up to $500 USD)",
         packagesSub: "All credit packages from $5 to $500 USD with progressive scaling and +100 bonus.",
-        billingInitial: "Pick a plan or credit package to inspect USD/RD$ details and the +100 bonus.",
+        billingInitial: "Pick a plan or credit package to inspect details and the +100 bonus.",
         needLoginBilling: "Sign in first to activate plans or buy credits.", activatePlan: "Activate", buyPkg: "Buy",
-        bonusSuffix: "bonus", totalSuffix: "total", creditsLine: "credits", createAccountBtn: "Create account", loginBtn: "Sign in",
-        menuPlans: "Subscriptions / Plans", menuManagePlan: "Change or cancel plan", menuShareApp: "Share app",
-        menuTerms: "Terms & Conditions", menuPrivacy: "Privacy Policy", menuDelivery: "Delivery Policy",
-        menuRefund: "Refund & Cancellation Policy", menuSecurity: "Card Security & 3D Secure",
-        menuContact: "Contact", menuLogout: "Sign out"
+        bonusSuffix: "bonus", totalSuffix: "total", creditsLine: "credits", createAccountBtn: "Create account", loginBtn: "Sign in"
       },
       fr: {
-        credits: "Crédits :", tabStudio: "Scènes", tabProjectsPrefix: "Projets", tabBilling: "Forfaits & Packs",
+        credits: "Crédits :", tabStudio: "Scènes", tabProjectsPrefix: "Projets", tabSettings: "Paramètres",
         btnBilling: "Forfaits / Packs", modelsTitle: "Choisissez votre modèle",
         modelsSub: "Sélectionnez l'un de ces sept modèles actifs de SeedCloud.",
-        modelSearchPlaceholder: "Rechercher un modèle...", popularBadge: "Plus populaire",
+        modelSearchPlaceholder: "Rechercher un modèle...", popularBadge: "Plus populaire", newBadge: "Nouveau",
         selectModelBtn: "Utiliser le modèle", activeModelLabel: "Modèle actif :", changeModelBtn: "Changer de modèle",
         introDemoBadge: "Seedance 2.5 · Aperçu", introDemoTitle: "Découvrez comment Seedance 2.5 génère des vidéos",
         introDemoSub: "Touchez la vidéo pour lire et apercevoir le rendu horizontal avant de vous connecter.",
@@ -1399,7 +1381,7 @@
         aspectLabel: "Format", opt916: "9:16 (Vertical)", opt169: "16:9 (Horizontal / Web)", opt11: "1:1 (Carré)",
         promptLabel: "Script / Description de la scène", promptPlaceholder: "Décrivez la scène, la lumière et la caméra. Touchez + en bas à droite pour importer vos images...",
         noCharsPicker: "Aucune image enregistrée.", addBtn: "Ajouter", resolutionLabel: "Résolution",
-        durationLabel: "Durée (secondes)", secondsWord: "secondes", rateUnit: "cr/sec", adminRateUnit: "cr/sec (coût fournisseur)",
+        durationLabel: "Durée (secondes)", secondsWord: "secondes",
         generateBtn: "Générer la vidéo", previewBtn: "Coût et script", costPrefix: "Coût :", creditsWord: "crédits",
         formatBoxPrefix: "Cadre du format :", formatIdleText: "Aperçu du format (Vertical / Horizontal / Carré)",
         formatStatusReady: "Prêt", formatStatusLoading: "Génération...", colorLoaderText: "Génération de la vidéo...",
@@ -1414,17 +1396,13 @@
         refreshProjects: "Actualiser Projets", emptyProjects: "Aucune vidéo enregistrée dans Projets pour l'instant.",
         totalProjectsPrefix: "Total de vidéos dans Projets :", openVideo: "Ouvrir la vidéo", deleteBtn: "Supprimer",
         savedLabel: "Enregistré", pendingLabel: "En cours", billingTitle: "Forfaits & Packs de Crédits",
-        billingSub: "Chaque achat ajoute automatiquement <strong>+100 crédits offerts</strong> après confirmation. Facturation finale en <strong>RD$ / DOP$</strong>.",
+        billingSub: "Chaque achat ajoute automatiquement <strong>+100 crédits offerts</strong> après confirmation.",
         plansHeading: "6 Forfaits ($10, $15, $20 · $50, $75, $100)",
         packagesHeading: "Packs de Crédits ($5 USD à $500 USD)",
         packagesSub: "Packs progressifs de $5 à $500 USD avec +100 crédits offerts.",
-        billingInitial: "Choisissez un forfait ou un pack pour voir les détails en USD/RD$.",
+        billingInitial: "Choisissez un forfait ou un pack pour voir les détails.",
         needLoginBilling: "Connectez-vous d'abord pour activer un forfait ou acheter des crédits.", activatePlan: "Activer", buyPkg: "Acheter",
-        bonusSuffix: "offerts", totalSuffix: "total", creditsLine: "crédits", createAccountBtn: "Créer un compte", loginBtn: "Connexion",
-        menuPlans: "Abonnements / Forfaits", menuManagePlan: "Modifier ou annuler", menuShareApp: "Partager l'application",
-        menuTerms: "Conditions Générales", menuPrivacy: "Politique de Confidentialité", menuDelivery: "Politique de Livraison",
-        menuRefund: "Remboursements et Annulations", menuSecurity: "Sécurité Carte & 3D Secure",
-        menuContact: "Contact", menuLogout: "Déconnexion"
+        bonusSuffix: "offerts", totalSuffix: "total", creditsLine: "crédits", createAccountBtn: "Créer un compte", loginBtn: "Connexion"
       }
     };
 
@@ -1512,13 +1490,7 @@
       introConfirmPasswordInputEl = document.getElementById("introConfirmPasswordInput"),
       introEyeBtnEl = document.getElementById("introEyeBtn"), introConfirmEyeBtnEl = document.getElementById("introConfirmEyeBtn"),
       introMsgBoxEl = document.getElementById("introMsgBox"), introSubmitBtnEl = document.getElementById("introSubmitBtn"),
-      profileMenuBtnEl = document.getElementById("profileMenuBtn"), profileDropdownEl = document.getElementById("profileDropdown"),
-      profileAvatarCircleEl = document.getElementById("profileAvatarCircle"), menuGoPlansBtnEl = document.getElementById("menuGoPlansBtn"),
-      menuManagePlanBtnEl = document.getElementById("menuManagePlanBtn"), menuShareAppBtnEl = document.getElementById("menuShareAppBtn"),
-      menuTermsBtnEl = document.getElementById("menuTermsBtn"), menuPrivacyBtnEl = document.getElementById("menuPrivacyBtn"),
-      menuDeliveryBtnEl = document.getElementById("menuDeliveryBtn"), menuRefundBtnEl = document.getElementById("menuRefundBtn"),
-      menuSecurityBtnEl = document.getElementById("menuSecurityBtn"), menuContactBtnEl = document.getElementById("menuContactBtn"),
-      menuLogoutBtnEl = document.getElementById("menuLogoutBtn"),
+      profileMenuBtnEl = document.getElementById("profileMenuBtn"), profileAvatarCircleEl = document.getElementById("profileAvatarCircle"),
       legalModalBackdropEl = document.getElementById("legalModalBackdrop"), legalModalTitleEl = document.getElementById("legalModalTitle"),
       legalModalBodyEl = document.getElementById("legalModalBody"), closeLegalModalBtnEl = document.getElementById("closeLegalModalBtn"),
       modelsGridEl = document.getElementById("modelsGrid"), modelSearchInputEl = document.getElementById("modelSearchInput"),
@@ -1572,7 +1544,7 @@ function isMobileViewport() { return window.matchMedia && window.matchMedia("(ma
       return headers;
     }
     function formatNum(num) { return Number(num || 0).toLocaleString(); }
-    function formatDop(amountDop) { return `RD$ ${Number(amountDop || 0).toLocaleString("es-DO", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`; }
+    function formatDop(amountDop) { return `${Number(amountDop || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DOP`; }
     function formatDate(isoStr) {
       if (!isoStr) return "";
       const d = new Date(isoStr);
@@ -1605,6 +1577,7 @@ function isMobileViewport() { return window.matchMedia && window.matchMedia("(ma
         card.innerHTML = `
           <div>
             ${m.popular ? `<span class="popular-badge">★ ${tr.popularBadge}</span>` : ""}
+            ${m.isNew ? `<span class="new-badge-green">${tr.newBadge}</span>` : ""}
             <div style="font-size:1.15rem; font-weight:900; color:var(--text);">${m.name}</div>
             <p class="sub" style="margin:8px 0 0; font-size:0.84rem;">${desc}</p>
             <div class="model-specs">
@@ -1666,7 +1639,7 @@ function isMobileViewport() { return window.matchMedia && window.matchMedia("(ma
       const historyHtml = existing.length
         ? `<div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);"><div style="font-weight:900; color:var(--yellow); margin-bottom:6px;">Solicitudes registradas (${existing.length})</div>${existing.slice(-3).reverse().map((r) => `<div style="background:#0d0f13; border:1px solid var(--border); border-radius:8px; padding:8px 10px; margin-bottom:6px; font-size:0.82rem;"><strong>${r.folio}</strong> · ${r.reason} · <span style="color:var(--yellow);">En revisión</span></div>`).join("")}</div>` : "";
       const html = `
-        <p style="margin-top:0;">Toda solicitud de reembolso requiere sustento verificable, considera las reglas de deducción de créditos consumidos y pasa a revisión manual.</p>
+        <p style="margin-top:0;">Toda solicitud de reembolso requiere sustento verificable, considera las reglas de devolución de créditos utilizados y pasa a revisión manual.</p>
         <form id="refundForm" style="display:grid; gap:10px;">
           <div><label style="margin-top:0;">ID o referencia de transacción *</label><input id="refundTxId" type="text" required placeholder="Ej: AZUL-2026-88412" /></div>
           <div class="row">
@@ -1675,7 +1648,7 @@ function isMobileViewport() { return window.matchMedia && window.matchMedia("(ma
           </div>
           <div><label style="margin-top:0;">Argumentación detallada (mínimo 100 caracteres) *</label><textarea id="refundArgument" rows="4" required minlength="100"></textarea></div>
           <div><label style="margin-top:0;">Evidencia (URL o jobId)</label><input id="refundEvidence" type="text" placeholder="https://... o job_12345" /></div>
-          <label style="display:flex; align-items:flex-start; gap:8px; font-size:0.84rem; font-weight:700; cursor:pointer;"><input id="refundSwornCheck" type="checkbox" required style="width:auto; margin-top:2px;" /><span>Declaro que la información es verídica y acepto la revisión manual y deducción de créditos utilizados.</span></label>
+          <label style="display:flex; align-items:flex-start; gap:8px; font-size:0.84rem; font-weight:700; cursor:pointer;"><input id="refundSwornCheck" type="checkbox" required style="width:auto; margin-top:2px;" /><span>Declaro que la información es verídica y acepto la revisión manual y devolución de créditos según uso.</span></label>
           <div id="refundFormMsg" style="font-size:0.85rem; font-weight:800; color:var(--yellow);"></div>
           <button type="submit">Enviar solicitud para revisión</button>
         </form>${historyHtml}`;
@@ -1728,26 +1701,82 @@ function isMobileViewport() { return window.matchMedia && window.matchMedia("(ma
           <div>Referencia / Folio: <strong>${receipt.orderId}</strong></div>
           <div>Fecha: ${formatDate(receipt.createdAt)}</div>
           <div>Concepto: ${receipt.itemName} (${receipt.totalCredits} créditos)</div>
-          <div>Referencia USD: $${receipt.priceUsd.toFixed(2)} USD</div>
-          <div>Cargo final: <strong>${formatDop(receipt.priceDop)}</strong> (DOP$)</div>
+          <div>Monto izquierda (DOP): <strong>${formatDop(receipt.priceDop)}</strong></div>
+          <div>Monto derecha (USD): <strong>$${receipt.priceUsd.toFixed(2)} USD</strong></div>
           <div>Procesador: Azul (Servicios Digitales Popular) · 3D Secure</div>
           <div>Soporte: ${SUPPORT_PHONE} · ${SUPPORT_EMAIL}</div>
         </div>`;
       openLegalModal("Comprobante de Pago", html, true);
     }
 
-    const TERMS_TEXT = `SeedCloud presta servicios digitales de generación de video por créditos. El cobro final se expresa en RD$ / DOP$ al confirmar el pago. El usuario es responsable del contenido de sus guiones e imágenes. Soporte: ${SUPPORT_PHONE}.`;
+    function openAzulSplitCheckoutModal(itemType, item, breakdown) {
+      const defaultEmail = (currentUser && currentUser.email) ? currentUser.email : "";
+      const html = `
+        <div class="split-checkout-grid">
+          <div class="split-col-card">
+            <div style="font-weight:900; color:var(--yellow); font-size:1rem;">Resumen de compra</div>
+            <div style="font-size:0.86rem; color:var(--muted); margin-top:4px;">${item.name} · ${formatNum(breakdown.totalCr)} créditos</div>
+            <div class="currency-dual-box">
+              <div class="currency-pill-box">
+                <div style="font-size:0.72rem; color:var(--muted); font-weight:800;">MONEDA (DOP)</div>
+                <div style="font-size:1.05rem; font-weight:900; color:var(--yellow); margin-top:2px;">${formatDop(breakdown.priceDop)}</div>
+              </div>
+              <div class="currency-pill-box">
+                <div style="font-size:0.72rem; color:var(--muted); font-weight:800;">REFERENCIA (USD)</div>
+                <div style="font-size:1.05rem; font-weight:900; color:#fff; margin-top:2px;">$${breakdown.finalPrice.toFixed(2)} USD</div>
+              </div>
+            </div>
+            <div style="font-size:0.78rem; color:var(--muted); margin-top:10px;">1 USD = ${DOP_PER_USD_RATE.toFixed(2)} DOP · 3D Secure habilitado</div>
+          </div>
+
+          <form id="azulSplitCardForm" class="split-col-card" style="display:grid; gap:8px;">
+            <div style="font-weight:900; color:#fff; font-size:0.95rem;">Datos de tarjeta (Azul)</div>
+            <div><label style="margin-top:0;">Correo de comprobante *</label><input id="azulCardEmail" type="email" required value="${defaultEmail}" /></div>
+            <div><label style="margin-top:0;">Titular de la tarjeta *</label><input id="azulCardHolder" type="text" required placeholder="Nombre como figura en la tarjeta" /></div>
+            <div><label style="margin-top:0;">Número de tarjeta *</label><input id="azulCardNumber" type="text" inputmode="numeric" required placeholder="0000 0000 0000 0000" maxlength="23" /></div>
+            <div class="row">
+              <div><label style="margin-top:0;">MM/AA *</label><input id="azulCardExp" type="text" required placeholder="MM/AA" maxlength="5" /></div>
+              <div><label style="margin-top:0;">CVC / 3DS *</label><input id="azulCardCvc" type="password" inputmode="numeric" required placeholder="123" maxlength="4" /></div>
+            </div>
+            <div id="azulSplitMsg" style="font-size:0.82rem; font-weight:800; color:var(--yellow);"></div>
+            <button type="submit" id="azulModalPayBtn" style="width:100%;">Pagar</button>
+          </form>
+        </div>`;
+      openLegalModal("Checkout Azul · DOP / USD", html, true);
+      document.getElementById("azulSplitCardForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const payBtn = document.getElementById("azulModalPayBtn");
+        payBtn.disabled = true;
+        const orderId = `AZUL-${Date.now().toString().slice(-8)}`;
+        const receipt = {
+          orderId,
+          createdAt: new Date().toISOString(),
+          itemName: item.name,
+          priceUsd: breakdown.finalPrice,
+          priceDop: breakdown.priceDop,
+          totalCredits: breakdown.totalCr
+        };
+        try {
+          const endpoint = itemType === "plan" ? "/api/subscribe-plan" : "/api/buy-package";
+          const payload = itemType === "plan" ? { planId: item.id, orderId, paymentConfirmed: true, currency: "DOP", amountDop: breakdown.priceDop } : { packageId: item.id, orderId, paymentConfirmed: true, currency: "DOP", amountDop: breakdown.priceDop };
+          const resp = await fetch(endpoint, { method: "POST", headers: authHeaders(), body: JSON.stringify(payload) });
+          const data = await resp.json().catch(() => ({}));
+          if (resp.ok && typeof data.credits === "number") setCredits(data.credits);
+        } catch (_) {}
+        try {
+          const receipts = JSON.parse(localStorage.getItem(RECEIPTS_STORAGE_KEY) || "[]");
+          receipts.push(receipt);
+          localStorage.setItem(RECEIPTS_STORAGE_KEY, JSON.stringify(receipts.slice(-20)));
+        } catch (_) {}
+        billingOutputEl.textContent = `Comprobante ${orderId}: ${item.name} · ${formatDop(receipt.priceDop)} / $${receipt.priceUsd.toFixed(2)} USD.`;
+        openReceiptModal(receipt);
+      });
+    }
+
+    const TERMS_TEXT = `SeedCloud presta servicios digitales de generación de video por créditos. El cobro final se expresa en DOP al confirmar el pago. El usuario es responsable del contenido de sus guiones e imágenes. Soporte: ${SUPPORT_PHONE}.`;
     const PRIVACY_TEXT = `SeedCloud trata los datos de cuenta, proyectos y referencias de pago estrictamente para operar el servicio y cumplir normativas antifraude y 3D Secure. Soporte: ${SUPPORT_PHONE}.`;
     const DELIVERY_TEXT = `La entrega de créditos es digital e inmediata tras la confirmación de la transacción. Los videos generados se entregan en la sección Proyectos dentro de la plataforma.`;
     const SECURITY_TEXT = `Las transacciones con tarjeta están protegidas mediante cifrado TLS/SSL, certificado CSR de 4096 bits y autenticación 3D Secure (Visa Secure / Mastercard ID Check) a través de Azul.`;
-
-    menuTermsBtnEl.onclick = () => { profileDropdownEl.classList.add("hidden"); openLegalModal("Términos y Condiciones", TERMS_TEXT); };
-    menuPrivacyBtnEl.onclick = () => { profileDropdownEl.classList.add("hidden"); openLegalModal("Política de Privacidad", PRIVACY_TEXT); };
-    menuDeliveryBtnEl.onclick = () => { profileDropdownEl.classList.add("hidden"); openLegalModal("Política de Entrega", DELIVERY_TEXT); };
-    menuRefundBtnEl.onclick = () => { profileDropdownEl.classList.add("hidden"); openRefundRequestModal(); };
-    menuSecurityBtnEl.onclick = () => { profileDropdownEl.classList.add("hidden"); openLegalModal("Seguridad de Tarjeta y 3D Secure", SECURITY_TEXT); };
-    menuContactBtnEl.onclick = () => { profileDropdownEl.classList.add("hidden"); openContactModal(); };
-    menuManagePlanBtnEl.onclick = () => { profileDropdownEl.classList.add("hidden"); openManagePlanModal(); };
 
     document.getElementById("footerTermsBtn").onclick = () => openLegalModal("Términos y Condiciones", TERMS_TEXT);
     document.getElementById("footerPrivacyBtn").onclick = () => openLegalModal("Política de Privacidad", PRIVACY_TEXT);
@@ -1755,6 +1784,17 @@ function isMobileViewport() { return window.matchMedia && window.matchMedia("(ma
     document.getElementById("footerRefundBtn").onclick = () => openRefundRequestModal();
     document.getElementById("footerSecurityBtn").onclick = () => openLegalModal("Seguridad de Tarjeta y 3D Secure", SECURITY_TEXT);
     document.getElementById("footerContactBtn").onclick = () => openContactModal();
+
+    document.getElementById("settingsGoPlansBtn").onclick = () => switchTab("billing");
+    document.getElementById("settingsManagePlanBtn").onclick = openManagePlanModal;
+    document.getElementById("settingsShareAppBtn").onclick = async () => { try { if (navigator.share) await navigator.share({ title: "SeedCloud", url: window.location.origin }); else if (navigator.clipboard) await navigator.clipboard.writeText(window.location.origin); } catch (_) {} };
+    document.getElementById("settingsTermsBtn").onclick = () => openLegalModal("Términos y Condiciones", TERMS_TEXT);
+    document.getElementById("settingsPrivacyBtn").onclick = () => openLegalModal("Política de Privacidad", PRIVACY_TEXT);
+    document.getElementById("settingsDeliveryBtn").onclick = () => openLegalModal("Política de Entrega", DELIVERY_TEXT);
+    document.getElementById("settingsRefundBtn").onclick = openRefundRequestModal;
+    document.getElementById("settingsSecurityBtn").onclick = () => openLegalModal("Seguridad de Tarjeta y 3D Secure", SECURITY_TEXT);
+    document.getElementById("settingsContactBtn").onclick = openContactModal;
+    document.getElementById("settingsLogoutBtn").onclick = doLogout;
 
     if (introDemoVideoEl) {
       introDemoVideoEl.addEventListener("click", () => { if (introDemoVideoEl.paused) introDemoVideoEl.play().catch(() => {}); else introDemoVideoEl.pause(); });
@@ -1830,13 +1870,15 @@ function isMobileViewport() { return window.matchMedia && window.matchMedia("(ma
     introEyeBtnEl.onclick = () => { introPasswordInputEl.type = introPasswordInputEl.type === "password" ? "text" : "password"; syncEyeToggle(); };
     if (introConfirmEyeBtnEl && introConfirmPasswordInputEl) introConfirmEyeBtnEl.onclick = () => { introConfirmPasswordInputEl.type = introConfirmPasswordInputEl.type === "password" ? "text" : "password"; syncEyeToggle(); };
 
-    function showIntroScreen() { stopPolling(); profileDropdownEl.classList.add("hidden"); mainAppShellEl.classList.add("hidden"); introScreenEl.classList.remove("hidden"); }
+    function showIntroScreen() { stopPolling(); mainAppShellEl.classList.add("hidden"); introScreenEl.classList.remove("hidden"); }
     function showMainApp() { if (introDemoVideoEl && !introDemoVideoEl.paused) introDemoVideoEl.pause(); introScreenEl.classList.add("hidden"); mainAppShellEl.classList.remove("hidden"); }
 
     function syncProfileBadge() {
       const label = (currentUser?.name || currentUser?.fullName || (currentUser?.email ? currentUser.email.split("@")[0] : "L")).trim();
       const initial = label.charAt(0).toUpperCase() || "L", photoUrl = safeUrl(currentUser?.avatarUrl || currentUser?.picture || "");
       profileAvatarCircleEl.innerHTML = photoUrl ? `<img src="${photoUrl}" alt="${initial}" onerror="this.style.display='none';" />` : initial;
+      const emailEl = document.getElementById("settingsUserEmail");
+      if (emailEl) emailEl.textContent = currentUser?.email || label;
     }
     function syncAuthUi() { adminBadgeEl.classList.toggle("active", isAdminUser()); syncProfileBadge(); syncModelStudioUI(); renderModelsGrid(); calculateVideoCost(); }
 
@@ -1848,11 +1890,9 @@ function isMobileViewport() { return window.matchMedia && window.matchMedia("(ma
       introTabRegisterEl.textContent = tr.createAccountBtn; introTabLoginEl.textContent = tr.loginBtn; introSubmitBtnEl.textContent = introMode === "register" ? tr.createAccountBtn : tr.loginBtn;
       creditsLabelEl.textContent = tr.credits; document.getElementById("tabStudioBtn").textContent = tr.tabStudio;
       document.getElementById("tabProjectsBtn").innerHTML = `${tr.tabProjectsPrefix} (<span id="projectsCountBadge">${savedProjects.length}</span>)`;
+      document.getElementById("tabSettingsBtn").textContent = tr.tabSettings;
       openBillingQuickBtnEl.textContent = tr.btnBilling; document.getElementById("modelsTitle").textContent = tr.modelsTitle; document.getElementById("modelsSub").textContent = tr.modelsSub;
       modelSearchInputEl.placeholder = tr.modelSearchPlaceholder; document.getElementById("activeModelLabel").textContent = tr.activeModelLabel; changeModelBtnEl.textContent = tr.changeModelBtn;
-      menuGoPlansBtnEl.textContent = tr.menuPlans; menuManagePlanBtnEl.textContent = tr.menuManagePlan; menuShareAppBtnEl.textContent = tr.menuShareApp;
-      menuTermsBtnEl.textContent = tr.menuTerms; menuPrivacyBtnEl.textContent = tr.menuPrivacy; menuDeliveryBtnEl.textContent = tr.menuDelivery;
-      menuRefundBtnEl.textContent = tr.menuRefund; menuSecurityBtnEl.textContent = tr.menuSecurity; menuContactBtnEl.textContent = tr.menuContact; menuLogoutBtnEl.textContent = tr.menuLogout;
       document.getElementById("heroSubText").innerHTML = tr.heroSub; document.getElementById("sceneTypeLabel").textContent = tr.sceneTypeLabel; document.getElementById("optStdScene").textContent = tr.optStdScene; document.getElementById("optWebScene").textContent = tr.optWebScene;
       document.getElementById("aspectLabel").textContent = tr.aspectLabel; document.getElementById("opt916").textContent = tr.opt916; document.getElementById("opt169").textContent = tr.opt169; document.getElementById("opt11").textContent = tr.opt11;
       document.getElementById("promptLabel").textContent = tr.promptLabel; promptInputEl.placeholder = tr.promptPlaceholder; document.getElementById("resolutionLabel").textContent = tr.resolutionLabel; document.getElementById("durationLabel").textContent = tr.durationLabel;
@@ -1888,11 +1928,7 @@ function isMobileViewport() { return window.matchMedia && window.matchMedia("(ma
     });
 
     function doLogout() { sessionToken = ""; currentUser = null; characters = []; savedProjects = []; localStorage.removeItem(TOKEN_STORAGE_KEY); setCredits(0); renderPickerList(); renderProjects([]); syncAuthUi(); showIntroScreen(); }
-    profileMenuBtnEl.addEventListener("click", (e) => { e.stopPropagation(); const isOpen = !profileDropdownEl.classList.toggle("hidden"); profileMenuBtnEl.setAttribute("aria-expanded", String(isOpen)); });
-    document.addEventListener("click", () => { profileDropdownEl.classList.add("hidden"); profileMenuBtnEl.setAttribute("aria-expanded", "false"); });
-    menuGoPlansBtnEl.addEventListener("click", () => { profileDropdownEl.classList.add("hidden"); switchTab("billing"); });
-    menuShareAppBtnEl.addEventListener("click", async () => { profileDropdownEl.classList.add("hidden"); try { if (navigator.share) await navigator.share({ title: "SeedCloud", url: window.location.origin }); else if (navigator.clipboard) await navigator.clipboard.writeText(window.location.origin); } catch (_) {} });
-    menuLogoutBtnEl.addEventListener("click", doLogout);
+    profileMenuBtnEl.addEventListener("click", () => switchTab("settings"));
 
     function switchTab(tabName) {
       document.querySelectorAll("[data-tab]").forEach((el) => el.classList.toggle("active", el.getAttribute("data-tab") === tabName));
@@ -1900,6 +1936,7 @@ function isMobileViewport() { return window.matchMedia && window.matchMedia("(ma
       if (tabName === "models") renderModelsGrid();
       if (tabName === "projects") loadAccountState();
       if (tabName === "billing") syncPendingRecoveryBanner();
+      if (tabName === "settings") syncProfileBadge();
     }
     document.querySelectorAll("[data-tab]").forEach((el) => { el.onclick = () => switchTab(el.getAttribute("data-tab")); });
     openBillingQuickBtnEl.onclick = () => switchTab("billing");
@@ -2097,49 +2134,22 @@ function isMobileViewport() { return window.matchMedia && window.matchMedia("(ma
         checkoutAcceptTermsEl.checked = false;
         syncCheckoutPayButton();
         checkoutPanelEl.classList.remove("hidden");
-        checkoutSelectedTitleEl.textContent = `${item.name} — ${formatDop(b.priceDop)} (Ref. $${b.finalPrice.toFixed(2)} USD)`;
+        checkoutSelectedTitleEl.textContent = `${item.name} — $${b.finalPrice.toFixed(2)} USD`;
         checkoutSelectedDetailEl.textContent = `${formatNum(b.baseCr)} + ${formatNum(b.bonusCr)} ${tr.bonusSuffix} = ${formatNum(b.totalCr)} ${tr.creditsLine} ${tr.totalSuffix}`;
         checkoutPanelEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
       } finally { isProcessingPayment = false; }
     }
 
-    genericPayBtnEl.onclick = async () => {
+    genericPayBtnEl.onclick = () => {
       if (!selectedCheckoutItem || !checkoutAcceptTermsEl.checked || isProcessingPayment) return;
-      isProcessingPayment = true;
-      syncCheckoutPayButton();
-      const { itemType, item, breakdown } = selectedCheckoutItem;
-      const orderId = `AZUL-${Date.now().toString().slice(-8)}`;
-      const receipt = {
-        orderId,
-        createdAt: new Date().toISOString(),
-        itemName: item.name,
-        priceUsd: breakdown.finalPrice,
-        priceDop: breakdown.priceDop,
-        totalCredits: breakdown.totalCr
-      };
-      try {
-        const endpoint = itemType === "plan" ? "/api/subscribe-plan" : "/api/buy-package";
-        const payload = itemType === "plan" ? { planId: item.id, orderId, paymentConfirmed: true, currency: "DOP", amountDop: breakdown.priceDop } : { packageId: item.id, orderId, paymentConfirmed: true, currency: "DOP", amountDop: breakdown.priceDop };
-        const resp = await fetch(endpoint, { method: "POST", headers: authHeaders(), body: JSON.stringify(payload) });
-        const data = await resp.json().catch(() => ({}));
-        if (resp.ok && typeof data.credits === "number") setCredits(data.credits);
-      } catch (_) {}
-      try {
-        const receipts = JSON.parse(localStorage.getItem(RECEIPTS_STORAGE_KEY) || "[]");
-        receipts.push(receipt);
-        localStorage.setItem(RECEIPTS_STORAGE_KEY, JSON.stringify(receipts.slice(-20)));
-      } catch (_) {}
-      billingOutputEl.textContent = `Comprobante ${orderId}: ${item.name} · Cargo final ${formatDop(receipt.priceDop)} (Ref. $${receipt.priceUsd.toFixed(2)} USD).`;
-      openReceiptModal(receipt);
-      isProcessingPayment = false;
-      syncCheckoutPayButton();
+      openAzulSplitCheckoutModal(selectedCheckoutItem.itemType, selectedCheckoutItem.item, selectedCheckoutItem.breakdown);
     };
 
     function renderPlans(plansList) {
       latestPlans = Array.isArray(plansList) && plansList.length ? plansList : FALLBACK_PLANS; const tr = t(); plansGridEl.innerHTML = "";
       latestPlans.forEach((plan) => {
         const b = computeItemBreakdown(plan), box = document.createElement("div"); box.className = "plan-box";
-        box.innerHTML = `<div><div style="font-size:0.8rem; color:var(--muted); font-weight:800;">${plan.tier || "Plan"}</div><div style="font-size:1.05rem; font-weight:900; margin-top:2px;">${plan.name}</div><div class="plan-price" style="margin-top:6px;">$${plan.priceUsd} USD</div><div style="font-size:0.8rem; color:var(--muted); font-weight:800;">Ref. ${formatDop(b.priceDop)}</div><div style="font-size:0.88rem; font-weight:800; margin-top:8px;">${formatNum(b.baseCr)} ${tr.creditsLine}</div><div class="bonus-pill">+${formatNum(b.bonusCr)} ${tr.bonusSuffix}</div><div style="font-size:0.84rem; color:var(--yellow); font-weight:900; margin-top:6px;">${formatNum(b.totalCr)} ${tr.creditsLine} ${tr.totalSuffix}</div></div><button type="button" data-plan-id="${plan.id}">${tr.activatePlan} ${plan.name}</button>`;
+        box.innerHTML = `<div><div style="font-size:0.8rem; color:var(--muted); font-weight:800;">${plan.tier || "Plan"}</div><div style="font-size:1.05rem; font-weight:900; margin-top:2px;">${plan.name}</div><div class="plan-price" style="margin-top:6px;">$${plan.priceUsd} USD</div><div style="font-size:0.88rem; font-weight:800; margin-top:8px;">${formatNum(b.baseCr)} ${tr.creditsLine}</div><div class="bonus-pill">+${formatNum(b.bonusCr)} ${tr.bonusSuffix}</div><div style="font-size:0.84rem; color:var(--yellow); font-weight:900; margin-top:6px;">${formatNum(b.totalCr)} ${tr.creditsLine} ${tr.totalSuffix}</div></div><button type="button" data-plan-id="${plan.id}">${tr.activatePlan} ${plan.name}</button>`;
         plansGridEl.appendChild(box);
       });
       plansGridEl.querySelectorAll("[data-plan-id]").forEach((btn) => { btn.onclick = () => { const plan = latestPlans.find((p) => p.id === btn.getAttribute("data-plan-id")); if (plan) openCheckoutPanel("plan", plan); }; });
@@ -2149,7 +2159,7 @@ function isMobileViewport() { return window.matchMedia && window.matchMedia("(ma
       latestPackages = Array.isArray(packagesList) && packagesList.length ? packagesList : FALLBACK_PACKAGES; const tr = t(); packagesGridEl.innerHTML = "";
       latestPackages.forEach((pkg) => {
         const b = computeItemBreakdown(pkg), box = document.createElement("div"); box.className = "plan-box";
-        box.innerHTML = `<div><div style="font-size:0.78rem; color:var(--muted); font-weight:800;">${pkg.tier || "Paquete"}</div><div class="plan-price">$${pkg.priceUsd} USD</div><div style="font-size:0.8rem; color:var(--muted); font-weight:800;">Ref. ${formatDop(b.priceDop)}</div><div style="font-size:0.88rem; font-weight:800; margin-top:8px;">${formatNum(b.baseCr)} ${tr.creditsLine}</div><div class="bonus-pill">+${formatNum(b.bonusCr)} ${tr.bonusSuffix}</div><div style="font-size:0.84rem; color:var(--yellow); font-weight:900; margin-top:6px;">${formatNum(b.totalCr)} ${tr.creditsLine} ${tr.totalSuffix}</div></div><button type="button" data-pkg-id="${pkg.id}">${tr.buyPkg} $${pkg.priceUsd}</button>`;
+        box.innerHTML = `<div><div style="font-size:0.78rem; color:var(--muted); font-weight:800;">${pkg.tier || "Paquete"}</div><div class="plan-price">$${pkg.priceUsd} USD</div><div style="font-size:0.88rem; font-weight:800; margin-top:8px;">${formatNum(b.baseCr)} ${tr.creditsLine}</div><div class="bonus-pill">+${formatNum(b.bonusCr)} ${tr.bonusSuffix}</div><div style="font-size:0.84rem; color:var(--yellow); font-weight:900; margin-top:6px;">${formatNum(b.totalCr)} ${tr.creditsLine} ${tr.totalSuffix}</div></div><button type="button" data-pkg-id="${pkg.id}">${tr.buyPkg} $${pkg.priceUsd}</button>`;
         packagesGridEl.appendChild(box);
       });
       packagesGridEl.querySelectorAll("[data-pkg-id]").forEach((btn) => { btn.onclick = () => { const pkg = latestPackages.find((p) => p.id === btn.getAttribute("data-pkg-id")); if (pkg) openCheckoutPanel("package", pkg); }; });
